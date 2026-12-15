@@ -66,7 +66,10 @@ test.describe("R-ROOM-01 and R-ROOM-03 rooms through the real backend", () => {
     const code = await createRoomThroughTheForm(page, "Asha");
 
     expect(code).toMatch(/^[A-HJ-KM-NP-Z2-9]{5}$/);
-    await expect(page.getByRole("list", { name: "Players" })).toContainText("Asha (host) (you)");
+    const players = page.getByRole("list", { name: "Players" });
+    await expect(players).toContainText("Asha");
+    await expect(players).toContainText("Host");
+    await expect(players).toContainText("You");
     const room = await (await request.get(`${API}/api/rooms/${code}`)).json();
     expect(room.settings.rounds).toBe(3);
     expect(room.players).toHaveLength(1);
@@ -126,8 +129,16 @@ test.describe("R-ROOM-01 and R-ROOM-03 rooms through the real backend", () => {
     await form.getByRole("button", { name: "Join room" }).click();
 
     await expect(friendPage).toHaveURL(`/room/${code}`);
-    await expect(friendPage.getByRole("list", { name: "Players" })).toContainText("Ravi (you)");
-    await expect(friendPage.getByRole("list", { name: "Players" })).toContainText("Asha (host)");
+    const friendList = friendPage.getByRole("list", { name: "Players" });
+    await expect(friendList).toContainText("Ravi");
+    await expect(friendList).toContainText("You");
+    await expect(friendList).toContainText("Asha");
+    await expect(friendList).toContainText("Host");
+
+    // The first player sees the newcomer without reloading the page.
+    await expect(page.getByRole("list", { name: "Players" })).toContainText("Ravi", {
+      timeout: 8000,
+    });
     await friend.close();
   });
 

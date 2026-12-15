@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Button } from "@/components/common/Button";
+import { Field, inputClass } from "@/components/common/Field";
+import { Panel } from "@/components/common/Panel";
 import { errorText } from "@/lib/errorText";
 import { api } from "@/services/api";
 import type { SettingsRequest } from "@/types/api";
@@ -39,68 +42,66 @@ export function CreateRoomForm() {
   }
 
   return (
-    <form
-      onSubmit={submit}
-      className="flex flex-col gap-3 rounded border p-4"
-      aria-label="Create a room"
-    >
-      <h2 className="text-xl font-semibold">Create a room</h2>
-      <label className="flex flex-col">
-        Your name
-        <input
-          className="rounded border p-2"
-          value={name}
-          maxLength={20}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </label>
-      <label className="flex flex-col">
-        Number of rounds
-        <input
-          className="rounded border p-2"
-          type="number"
-          min={1}
-          value={rounds}
-          onChange={(e) => setRounds(Number(e.target.value))}
-        />
-      </label>
-      <details>
-        <summary className="cursor-pointer">More settings</summary>
-        <div className="mt-2 flex flex-col gap-2">
-          <label className="flex flex-col">
-            Full circles before Cambio may be called
-            <select
-              className="rounded border p-2"
-              value={minCircles}
-              onChange={(e) => setMinCircles(Number(e.target.value))}
-            >
-              <option value={1}>1</option>
-              <option value={2}>2</option>
-            </select>
-          </label>
-          {FIELDS.map((f) => (
-            <label key={f.key} className="flex flex-col">
-              {f.label}
+    <form onSubmit={submit} aria-label="Create a room">
+      <Panel title="Play with friends">
+        <div className="flex flex-col gap-3">
+          <div className="grid gap-3 sm:grid-cols-[1fr_8rem]">
+            <Field label="Your name">
               <input
-                className="rounded border p-2"
-                type="number"
-                min={f.min}
-                max={"max" in f ? f.max : undefined}
-                value={extra[f.key]}
-                onChange={(e) => setExtra({ ...extra, [f.key]: Number(e.target.value) })}
+                className={inputClass}
+                value={name}
+                maxLength={20}
+                onChange={(e) => setName(e.target.value)}
               />
-            </label>
-          ))}
+            </Field>
+            <Field label="Number of rounds">
+              <input
+                className={inputClass}
+                type="number"
+                min={1}
+                value={rounds}
+                onChange={(e) => setRounds(Number(e.target.value))}
+              />
+            </Field>
+          </div>
+          <details className="rounded-xl bg-black/20 px-3 py-2">
+            <summary className="cursor-pointer font-bold text-cream-200">More settings</summary>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <Field label="Full circles before Cambio may be called">
+                <select
+                  className={inputClass}
+                  value={minCircles}
+                  onChange={(e) => setMinCircles(Number(e.target.value))}
+                >
+                  <option value={1}>1</option>
+                  <option value={2}>2</option>
+                </select>
+              </Field>
+              {FIELDS.map((f) => (
+                <Field key={f.key} label={f.label}>
+                  <input
+                    className={inputClass}
+                    type="number"
+                    min={f.min}
+                    max={"max" in f ? f.max : undefined}
+                    value={extra[f.key]}
+                    onChange={(e) => setExtra({ ...extra, [f.key]: Number(e.target.value) })}
+                  />
+                </Field>
+              ))}
+            </div>
+          </details>
+          {error && (
+            <p
+              role="alert"
+              className="rounded-lg bg-ruby/20 px-3 py-2 font-semibold text-[#ffb4bc]"
+            >
+              {error}
+            </p>
+          )}
+          <Button disabled={busy}>Create room</Button>
         </div>
-      </details>
-      {error && (
-        <p role="alert" className="text-red-700">
-          {error}
-        </p>
-      )}
-      <button className="rounded bg-green-700 p-2 text-white disabled:opacity-50" disabled={busy}>
-        Create room
-      </button>
+      </Panel>
     </form>
   );
 }

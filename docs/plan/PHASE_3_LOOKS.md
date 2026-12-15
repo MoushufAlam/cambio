@@ -15,6 +15,8 @@
 
 ---
 
+> **Note from 2026-12-16 (D-047):** the home page and room page already have a finished look (felt theme, fonts, avatars, decorative cards in `frontend/src/components/common`). Steps 3.2 to 3.5 should build the real cards, table and animations in that same style and replace `DecorativeCard`.
+
 ### Step 3.1 — Reference study (read only)
 
 **Manual verify:** YES (you read and choose)

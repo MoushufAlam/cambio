@@ -15,6 +15,18 @@ We are not forking any whole game. We reuse ideas, and small pieces where the li
 | Yaniv on Board Game Arena | https://en.boardgamearena.com/gamepanel?game=yaniv | Feel and layout of a similar lowest-score game | Proprietary site | Look only, never copy | 3.1 | |
 | bga-cards docs | https://en.boardgamearena.com/doc/BgaCards | Ideas on stocks, moving, flipping, rotating | Documentation | Look only | 3.1 | |
 
+## Visual references studied for the home and room pages (2026-12-16, look only)
+
+Opened in a browser and looked at; no code, art, logo, text or layout was copied. The ideas below were taken and everything on our pages is drawn or written by us.
+
+| Site | What we took as an idea | Licence |
+|---|---|---|
+| https://skribbl.io | One friendly centre panel, a big bright primary button, a patterned background, chunky playful title | Proprietary, look only |
+| https://colonist.io | A large picture of the game itself on one side and a bold headline with two big buttons on the other | Proprietary, look only |
+| https://playingcards.io | The room-code box close to the top so that joining takes one glance; no sign-up needed | Proprietary, look only |
+
+Also read (general advice only): Unity's lobby sample documentation (a room code field and a clear room list), and Board Game Arena's lobby news (grouping by game; readability complaints about hard-to-see card movement, which matters for Phase 3).
+
 ## Free assets (verify licence page of each asset before use)
 
 | Source | For | Licence | Notes |
@@ -23,6 +35,8 @@ We are not forking any whole game. We reuse ideas, and small pieces where the li
 | Kenney | Sounds and UI bits | CC0 | Check each asset page |
 
 ## Original assets we make ourselves
+
+- The home page card fan, suit shapes, card back and the "Cambio" wordmark (drawn in code in `frontend/src/components/common`; replaced by the real card set in Phase 3)
 
 - Card back design (original, our own)
 - Table felt gradient and vignette

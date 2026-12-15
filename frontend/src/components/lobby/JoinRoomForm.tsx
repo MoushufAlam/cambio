@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Button } from "@/components/common/Button";
+import { Field, inputClass } from "@/components/common/Field";
+import { Panel } from "@/components/common/Panel";
 import { errorText } from "@/lib/errorText";
 import { api } from "@/services/api";
 import { useEnterRoom } from "./useJoinedRoom";
@@ -25,39 +28,42 @@ export function JoinRoomForm() {
   }
 
   return (
-    <form
-      onSubmit={submit}
-      className="flex flex-col gap-3 rounded border p-4"
-      aria-label="Join a room"
-    >
-      <h2 className="text-xl font-semibold">Join a room</h2>
-      <label className="flex flex-col">
-        Your name
-        <input
-          className="rounded border p-2"
-          value={name}
-          maxLength={20}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </label>
-      <label className="flex flex-col">
-        Room code
-        <input
-          className="rounded border p-2 uppercase"
-          value={code}
-          autoCapitalize="characters"
-          autoComplete="off"
-          onChange={(e) => setCode(e.target.value.replace(/\s/g, ""))}
-        />
-      </label>
-      {error && (
-        <p role="alert" className="text-red-700">
-          {error}
-        </p>
-      )}
-      <button className="rounded bg-blue-700 p-2 text-white disabled:opacity-50" disabled={busy}>
-        Join room
-      </button>
+    <form onSubmit={submit} aria-label="Join a room">
+      <Panel title="Join a room">
+        <div className="flex flex-col gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Your name">
+              <input
+                className={inputClass}
+                value={name}
+                maxLength={20}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </Field>
+            <Field label="Room code">
+              <input
+                className={`${inputClass} font-mono uppercase tracking-[0.3em]`}
+                value={code}
+                autoCapitalize="characters"
+                autoComplete="off"
+                placeholder="ABCDE"
+                onChange={(e) => setCode(e.target.value.replace(/\s/g, ""))}
+              />
+            </Field>
+          </div>
+          {error && (
+            <p
+              role="alert"
+              className="rounded-lg bg-ruby/20 px-3 py-2 font-semibold text-[#ffb4bc]"
+            >
+              {error}
+            </p>
+          )}
+          <Button look="light" disabled={busy}>
+            Join room
+          </Button>
+        </div>
+      </Panel>
     </form>
   );
 }

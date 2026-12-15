@@ -31,6 +31,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0015 | 2026-12-15 | 2.2 | INTEGRATION | CLAUDE | PASS | none | step/2.2 branch |
 | T-0016 | 2026-12-15 | 2.3 | INTEGRATION | CLAUDE | PASS | B-0003 | step/2.3 branch |
 | T-0017 | 2026-12-15 | 2.4 | E2E | CLAUDE | PASS | none | step/2.4 branch |
+| T-0018 | 2026-12-16 | 2.4b | E2E | CLAUDE | PASS | none | step/2.4b branch |
 
 ## Templates
 
@@ -392,6 +393,22 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: PASS
 - Bugs raised: none
 - Limits: only a laptop-size Chromium and emulated phone and tablet screens were used, not real devices; the page is deliberately plain.
+
+### T-0018 — New look for the home and room pages (owner request, D-047)
+- Date/time: 2026-12-16
+- Step / phase: 2.4b (a visual pass on step 2.4's pages) / Phase 2
+- Type: E2E, unit, and screenshots
+- Tester: CLAUDE (owner delegated, D-030 and D-040). The owner has seen and approved the plain version working in two windows and asked for this change.
+- Command(s) run: `cd frontend && npm run lint`; `npm run typecheck`; `npm run format:check`; `npm test`; `npm run build`; `npx playwright test` (against the production build and the real backend)
+- Counts: frontend unit 30 passed (was 24); Playwright 9 passed; lint, type-check, Prettier and build clean. The backend was not changed.
+- New: the room page now refreshes itself every 3 seconds, so a friend who joins appears without a reload (unit test with fake timers; Playwright test: the first player sees the second one arrive by itself). The room page shows avatars with initials, a Host badge and a You badge, empty seats, and a Copy code button.
+- Reference research: three real sites looked at in a browser and screenshots read by Claude (skribbl.io, Colonist, PlayingCards.io); notes in docs/REFERENCES.md.
+- Screenshots read by Claude: laptop home page and tablet home page (both fine) and the room page with 5 players (code tiles, table, avatars, badges, empty seats). Saved as docs/evidence/T-0018_look_home-laptop.png, _home-tablet.png and _room-laptop.png.
+- Failures along the way: my first screenshots were taken while the page was still fading in (the buttons looked grey); retaken after the animation. Two of my first mutation checks proved nothing: a unit test unmounted the page before its timer started, and the host-badge test only checked that "Host" appeared somewhere; both tests were fixed and the mutations now fail them.
+- Mutation checks (each restored, each caught): room page never refreshes; page keeps asking after it is closed; Host badge for everybody; You badge for everybody; initials from the whole name.
+- Result: PASS
+- Bugs raised: none
+- Limits: the real playing screen (cards on a table) is still to come (2.6, Phase 3); the look was checked on a laptop and a tablet screen size in Chromium only.
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
