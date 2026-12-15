@@ -1,0 +1,73 @@
+package com.cambio.game.engine;
+
+import java.util.Optional;
+
+/**
+ * Something that happened in the game, in the order it happened. Public events may go to everyone
+ * and never contain a face-down card. Events that do carry a hidden card say who may see it through
+ * {@link #visibleOnlyTo()} (H2, R-SEC-02).
+ */
+public sealed interface GameEvent {
+
+	/** Empty for a public event; otherwise the one player who may see this event. */
+	default Optional<String> visibleOnlyTo() {
+		return Optional.empty();
+	}
+
+	/** R-PEEK-05: every start-of-round peek window has ended. */
+	record PeekEnded() implements GameEvent {
+	}
+
+	record TurnStarted(String playerId) implements GameEvent {
+	}
+
+	/** The player took a card from the draw pile. Public: nobody else is told which card. */
+	record DrewFromDeck(String playerId) implements GameEvent {
+	}
+
+	/** Private to the drawer: the card they drew (R-TURN-02). */
+	record DrawnCardRevealed(String playerId, CardInstance card) implements GameEvent {
+		@Override
+		public Optional<String> visibleOnlyTo() {
+			return Optional.of(playerId);
+		}
+	}
+
+	/** The player took the discard top. Public: everyone already saw that card (R-DECK-01). */
+	record TookDiscard(String playerId, CardInstance card) implements GameEvent {
+	}
+
+	/**
+	 * The held card went into a slot and the old card went face up onto the discard pile. Public: it
+	 * shows the replaced card (now on the discard pile) and never the card that went in (R-TURN-05).
+	 */
+	record SwappedIntoSlot(String playerId, int slot, CardInstance replacedCard) implements GameEvent {
+	}
+
+	/** The drawn card was thrown face up onto the discard pile. */
+	record ThrewDrawnCard(String playerId, CardInstance card) implements GameEvent {
+	}
+
+	/** R-DECK-02: the draw pile ran out and was rebuilt from the discard pile. */
+	record DrawPileReshuffled(int newDrawPileSize) implements GameEvent {
+	}
+
+	/** R-TURN-09: the turn timer ran out while the player held a card; the card went face up on the discard pile. */
+	record HeldCardReleased(String playerId, CardInstance card) implements GameEvent {
+	}
+
+	enum SkipReason {
+		TIMEOUT, AWAY
+	}
+
+	/** R-TURN-09: a turn was skipped. */
+	record TurnSkipped(String playerId, SkipReason reason) implements GameEvent {
+	}
+
+	/** R-TURN-09: three skips in a row. */
+	record PlayerMarkedAway(String playerId) implements GameEvent {
+	}
+
+	record PlayerReturned(String playerId) implements GameEvent {
+	}
+}

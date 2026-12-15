@@ -24,12 +24,12 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-SETUP-01 | [C] one deck, [D] no jokers | One standard 52-card deck, no jokers. | DeckFactoryTest#r_setup_01_*, GameSetupTest#r_setup_01_* |
+| R-SETUP-01 | [C] one deck, [D] no jokers | One standard 52-card deck, no jokers. | DeckFactoryTest#r_setup_01_*, GameSetupTest#r_setup_01_*, RandomPlayInvariantTest#r_setup_01_* |
 | R-SETUP-02 | [C] max 8, [D] min 2 | 2 to 8 players per room. | GameSetupTest#r_setup_02_* |
 | R-SETUP-03 | [C] | Each player is dealt 5 cards face down into slots 1 to 5. Slot numbers are fixed for the whole round. | GameSetupTest#r_setup_03_* |
 | R-SETUP-04 | [D] | After dealing, the top card of the draw pile is flipped face up to start the discard pile. It triggers no power and opens no stack window. | GameSetupTest#r_setup_04_* (power/window part in 1.5, 1.6) |
 | R-SETUP-05 | [C] | The host chooses the number of rounds when creating the party. The game ends after that many rounds. | GameSetupTest#r_setup_05_roundsAreKept (round counting: 1.7) |
-| R-SETUP-06 | [D] | Round 1 starts with a random player. Each later round starts with the next player clockwise from the previous round's starter. Turn order is clockwise by seat. | GameSetupTest#r_setup_06_* (round 1 only; later rounds in 1.7) |
+| R-SETUP-06 | [D] | Round 1 starts with a random player. Each later round starts with the next player clockwise from the previous round's starter. Turn order is clockwise by seat. | GameSetupTest#r_setup_06_* (round 1 only; later rounds in 1.7), TurnFlowTest#r_setup_06_* (turn order) |
 
 ## 3. Peek (start of round)
 
@@ -39,30 +39,30 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 | R-PEEK-02 | [D] | The two cards are slots 1 and 2. The window is 8 seconds (host setting 3 to 15). | GameSetupTest#r_peek_02_*, GameSettingsTest#r_peek_02_* (timing: 1.4) |
 | R-PEEK-03 | [C] | A player may never look at their own cards at any other time, except through a Queen power, a drawn card they are holding, or an Ace power view. | — |
 | R-PEEK-04 | [D] | If a player leaves the screen (tab hidden, window blurred, full screen exited) during any reveal, the reveal is hidden at once and the table is told "<name> left the screen during a reveal". | — |
-| R-PEEK-05 | [D] | The first turn starts when every player's peek window has ended. | — |
+| R-PEEK-05 | [D] | The first turn starts when every player's peek window has ended. | TurnFlowTest#r_peek_05_* |
 
 ## 4. Piles and reshuffling
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
 | R-DECK-01 | [C] | The draw pile is face down. The discard pile is face up and only its top card can be taken. Everyone can see the discard top. | GameSetupTest#r_deck_01_* (take rules: 1.4) |
-| R-DECK-02 | [C] | When the draw pile runs out, every card in the discard pile except its top card is shuffled and becomes the new draw pile, so play never stops. | — |
-| R-DECK-03 | [D] | If the draw pile is still empty after a reshuffle (all other cards are in hands), drawing from the deck is unavailable; the player may only take the discard top. Penalty cards fall back to R-PEN-02. | — |
+| R-DECK-02 | [C] | When the draw pile runs out, every card in the discard pile except its top card is shuffled and becomes the new draw pile, so play never stops. | TurnFlowTest#r_deck_02_* |
+| R-DECK-03 | [D] | If the draw pile is still empty after a reshuffle (all other cards are in hands), drawing from the deck is unavailable; the player may only take the discard top. Penalty cards fall back to R-PEN-02. | TurnFlowTest#r_deck_03_* |
 | R-DECK-04 | [D] | Shuffles use a per-round seed generated from a secure random source. The seed is logged only under the `dev` profile so a bug can be replayed. | DeckShufflerTest#r_deck_04_*, EngineIsolationTest#r_deck_04_* (seed logging: later) |
 
 ## 5. Turns
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-TURN-01 | [D] | On their turn a player must either call Cambio (if allowed, R-CAMBIO-01) or take a card (R-TURN-02). | — |
-| R-TURN-02 | [C] | A player takes either the top card of the draw pile (only they see it) or the top card of the discard pile (everyone already sees it). | — |
-| R-TURN-03 | [C] | A card drawn from the draw pile can be swapped into any one of the player's occupied slots (the old card goes face up onto the discard pile) or thrown straight onto the discard pile. | — |
-| R-TURN-04 | [C] swap, [D] no put-back | A card taken from the discard pile must be swapped into one of the player's occupied slots, known or unknown. It cannot be put back. | — |
-| R-TURN-05 | [C] | A card swapped into a hand stays face down to everyone, including its owner. The owner only knows it if they remember it. | — |
+| R-TURN-01 | [D] | On their turn a player must either call Cambio (if allowed, R-CAMBIO-01) or take a card (R-TURN-02). | TurnFlowTest#r_turn_01_* |
+| R-TURN-02 | [C] | A player takes either the top card of the draw pile (only they see it) or the top card of the discard pile (everyone already sees it). | TurnFlowTest#r_turn_02_* |
+| R-TURN-03 | [C] | A card drawn from the draw pile can be swapped into any one of the player's occupied slots (the old card goes face up onto the discard pile) or thrown straight onto the discard pile. | TurnFlowTest#r_turn_03_* |
+| R-TURN-04 | [C] swap, [D] no put-back | A card taken from the discard pile must be swapped into one of the player's occupied slots, known or unknown. It cannot be put back. | TurnFlowTest#r_turn_04_* |
+| R-TURN-05 | [C] | A card swapped into a hand stays face down to everyone, including its owner. The owner only knows it if they remember it. | TurnFlowTest#r_turn_05_* |
 | R-TURN-06 | [C] | Any card that goes onto the discard pile through a normal action (thrown drawn card, or old card replaced by a swap) triggers its power if it is an Ace, Jack, Queen or King. This is true even if it was an unknown card from a slot. Stacked cards never trigger powers (R-POWER-06). | — |
 | R-TURN-07 | [C] | Positions are absolute. Slot numbers never change. A stacked card leaves its slot empty. A penalty card gets a new slot number at the end. A returned wrong-stack card goes back to its original slot. | — |
-| R-TURN-08 | [D] | A card cannot be swapped into an empty slot. Powers can only target occupied slots. | — |
-| R-TURN-09 | [D] | Turn timer 60 seconds (host setting, 0 = off). On timeout the turn is skipped. Three skips in a row marks the player away (their turns are skipped automatically until they act). | — |
+| R-TURN-08 | [D] | A card cannot be swapped into an empty slot. Powers can only target occupied slots. | TurnFlowTest#r_turn_08_* |
+| R-TURN-09 | [D] | Turn timer 60 seconds (host setting, 0 = off). On timeout the turn is skipped. Three skips in a row marks the player away (their turns are skipped automatically until they act). | TurnFlowTest#r_turn_09_* (engine only; timers in 2.3) |
 
 ## 6. Powers
 
@@ -154,8 +154,8 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
 | R-SEC-01 | [C] | The server holds all game state and validates every command. | — |
-| R-SEC-02 | [C] | Hidden card values are sent only to the player allowed to see them, only for the reveal window, and nowhere else. Face-down cards are blank slots on the wire. | — |
-| R-SEC-03 | [C] | A player can act only on their own turn (for turn actions) and only on their own cards (for stacking). Identity comes from the token on every command, never from a field the client fills in. | — |
+| R-SEC-02 | [C] | Hidden card values are sent only to the player allowed to see them, only for the reveal window, and nowhere else. Face-down cards are blank slots on the wire. | TurnFlowTest#r_sec_02_* (engine events only; wire views in 1.8) |
+| R-SEC-03 | [C] | A player can act only on their own turn (for turn actions) and only on their own cards (for stacking). Identity comes from the token on every command, never from a field the client fills in. | TurnFlowTest#r_sec_03_* (engine only; token check in 2.2) |
 | R-SEC-04 | [D] | Card instance IDs are random per game and reveal nothing about the card or deck order. | DeckFactoryTest#r_sec_04_* (ids only; wire check in 1.8) |
 | R-SEC-05 | [D] | Dev and test endpoints (event log, ground truth, fixed seeds) do not exist in production. | — |
 | R-SEC-06 | [D] | We cannot prevent photos, screen recording or most screenshots. We hide reveals when the player leaves the screen, try to detect the PrintScreen key, keep reveals short, and tell the table. This is documented as a known limit. | — |
@@ -185,6 +185,8 @@ Answer in step 0.7. "Accept" means the default stays. Anything unanswered keeps 
 | OQ-13 | Minimum players? | 2 | 1.3 | |
 | OQ-14 | Can a player who took the discard top put it back? | No | 1.4 | |
 | OQ-15 | Cambio only at the start of a turn (before taking a card)? | Yes | 1.7 | |
+| OQ-16 | The turn timer runs out while a player holds a card they took. What happens to it? | A drawn card goes face up on the discard pile with no power; a taken discard goes back on the discard pile; the turn is skipped | 2.3 | |
+| OQ-17 | How does an away player (3 skipped turns, R-TURN-09) come back? | Any action by them clears away (in the app: a "I'm back" button or any move), the engine has `playerReturned` | 2.3 | |
 
 ---
 

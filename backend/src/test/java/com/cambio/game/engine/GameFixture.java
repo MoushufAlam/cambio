@@ -29,4 +29,19 @@ public final class GameFixture {
 		return GameSetup.create(ids(count), GameSettings.defaults(3), DeckBuilder.of(topFirstCodes),
 				new SplittableRandom(starterSeed));
 	}
+
+	/** A game from an exact deck where the seat at starterIndex (0-based) takes the first turn. */
+	public static Game withDeckStartingAt(int count, int starterIndex, String... topFirstCodes) {
+		for (long seed = 1; seed < 10_000; seed++) {
+			if (new SplittableRandom(seed).nextInt(count) == starterIndex) {
+				return withDeck(count, seed, topFirstCodes);
+			}
+		}
+		throw new IllegalStateException("no seed found");
+	}
+
+	/** An engine whose shuffles are repeatable. */
+	public static GameEngine engine(long seed) {
+		return new GameEngine(new SplittableRandom(seed));
+	}
 }

@@ -20,6 +20,8 @@ public final class Game {
 	private int roundNumber = 1;
 	private int currentPlayerIndex;
 	private Phase phase = Phase.PEEK;
+	private CardInstance heldCard;
+	private boolean heldFromDiscard;
 
 	Game(GameSettings settings, List<PlayerState> players, Deck drawPile, int starterIndex) {
 		this.settings = settings;
@@ -62,8 +64,63 @@ public final class Game {
 		return phase;
 	}
 
+	/** True while the current player holds a card they took and have not placed yet. */
+	public boolean isHoldingCard() {
+		return heldCard != null;
+	}
+
+	PlayerState playerById(String playerId) {
+		return players.stream().filter(p -> p.playerId().equals(playerId)).findFirst().orElse(null);
+	}
+
+	/** H2: the held card is private to its holder; only the engine reads it. */
+	CardInstance heldCard() {
+		return heldCard;
+	}
+
+	boolean isHeldFromDiscard() {
+		return heldFromDiscard;
+	}
+
+	void hold(CardInstance card, boolean fromDiscard) {
+		this.heldCard = card;
+		this.heldFromDiscard = fromDiscard;
+		this.phase = Phase.AWAITING_PLACEMENT;
+	}
+
+	/** Gives up the held card and returns it. */
+	CardInstance releaseHeldCard() {
+		CardInstance card = heldCard;
+		heldCard = null;
+		heldFromDiscard = false;
+		return card;
+	}
+
+	void setPhase(Phase phase) {
+		this.phase = phase;
+	}
+
+	/** R-SETUP-06: turns go clockwise, so the next seat is the next list position, wrapping round. */
+	void advanceToNextPlayer() {
+		currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
+	}
+
 	void putOnDiscard(CardInstance card) {
 		discardPile.add(card);
+	}
+
+	/** Removes and returns the top discard card. */
+	CardInstance takeDiscardTop() {
+		return discardPile.remove(discardPile.size() - 1);
+	}
+
+	/** R-DECK-02: removes every discard card except the top one and returns them (bottom first). */
+	List<CardInstance> takeAllDiscardExceptTop() {
+		List<CardInstance> underTop = new ArrayList<>(discardPile.subList(0, discardPile.size() - 1));
+		CardInstance top = discardTop();
+		discardPile.clear();
+		discardPile.add(top);
+		return underTop;
 	}
 
 	/** Engine bookkeeping only (card-count checks). Never use this to build a view for a player. */

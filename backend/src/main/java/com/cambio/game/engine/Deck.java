@@ -36,4 +36,12 @@ public final class Deck {
 	List<CardInstance> cardsTopFirst() {
 		return List.copyOf(cards);
 	}
+
+	/** R-DECK-02: the reshuffled discard cards become the new draw pile. Only valid while the pile is empty. */
+	void refill(List<CardInstance> topFirst) {
+		if (!cards.isEmpty()) {
+			throw new IllegalStateException("Only an empty deck can be refilled");
+		}
+		cards.addAll(topFirst);
+	}
 }

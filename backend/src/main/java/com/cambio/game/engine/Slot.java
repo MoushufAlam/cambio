@@ -27,4 +27,13 @@ public final class Slot {
 	public CardInstance card() {
 		return card;
 	}
+
+	void place(CardInstance newCard) {
+		this.card = newCard;
+	}
+
+	/** R-TURN-07: the slot stays, only its card goes. */
+	void clear() {
+		this.card = null;
+	}
 }

@@ -19,6 +19,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0003 | 2026-12-15 | 1.1 | SERVICE | CLAUDE | PASS | none | step/1.1 branch |
 | T-0004 | 2026-12-15 | 1.2 | UNIT | CLAUDE | PASS | none | step/1.2 branch |
 | T-0005 | 2026-12-15 | 1.3 | UNIT | CLAUDE | PASS | none | step/1.3 branch |
+| T-0006 | 2026-12-15 | 1.4 | UNIT | CLAUDE | PASS | none | step/1.4 branch |
 
 ## Templates
 
@@ -169,6 +170,23 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: PASS
 - Bugs raised: none
 - Notes: uses defaults OQ-01 (peek slots 1 and 2), OQ-02 (flip start card), OQ-13 (min 2 players), all provisional until 0.7. Settings ranges only where RULES.md gives them; see PROGRESS open questions.
+
+### T-0006 — Peek and turn flow
+- Date/time: 2026-12-15
+- Step / phase: 1.4 / Phase 1
+- Type: UNIT
+- Tester: CLAUDE
+- Commit: see `git log` on branch step/1.4-turn-flow
+- Environment: Java 21.0.12.1, Maven wrapper, Spring Boot 4.2.0, Windows 11
+- Command(s) run: `cd backend && ./mvnw test`
+- Rules covered: R-PEEK-05, R-TURN-01 to R-TURN-05, R-TURN-08, R-TURN-09 (engine), R-DECK-02, R-DECK-03, R-SETUP-06, R-SEC-02, R-SEC-03 (engine parts)
+- Counts: passed 106, failed 0, skipped 0 (TurnFlowTest 21, RandomPlayInvariantTest 1, earlier tests 84)
+- Failures: first run had 1 failure, `TurnFlowTest.r_turn_08_noSwapIntoEmptyOrMissingSlot`: my test emptied a slot on purpose, so its own 24-card check counted 23. Test-setup flaw, not an engine bug; the test now calls the engine directly for that step. No assertion was loosened.
+- Invariant: RandomPlayInvariantTest plays 600 random legal actions for 2 to 8 players and 20 seeds each (84,000 actions, reshuffles included) and checks all 52 cards after every action.
+- Mutation checks (each restored afterwards): (1) turn passes two seats ahead -> 8 TurnFlowTest failures; (2) allow throwing a taken discard -> `r_turn_04_takenDiscardCannotBeThrown`; (3) normal turn does not reset skips -> `r_turn_09_normalTurnResetsSkips`; (4) reshuffle includes the discard top -> `r_deck_02_reshuffleWhenDrawPileEmpty` and `RandomPlayInvariantTest`.
+- Result: PASS
+- Bugs raised: none
+- Notes: two new open questions added to RULES.md section 14: OQ-16 (timeout while holding a card) and OQ-17 (how an away player returns); the engine uses the stated defaults. Power and stack hooks are marked in `GameEngine.finishTurn` for 1.5 and 1.6.
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
