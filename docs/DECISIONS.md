@@ -33,6 +33,7 @@ Status: ACCEPTED, PROPOSED (needs owner confirmation), SUPERSEDED by D-xxx.
 | D-026 | 2026-12-15 | Risk levels low, medium, high, extreme (CLAUDE.md section 13). Low and medium: keep working without pausing. High: small verified steps, then ask before commit or push. Extreme: stop and ask. | Owner wants fewer stops; git allows rollback. H1 to H11 still apply. | ACCEPTED |
 | D-027 | 2026-12-15 | No `Co-Authored-By` trailer and no Claude or AI attribution in commits, PRs or files. Commits use only the owner's git identity. | Owner saw Claude listed as a contributor on GitHub and did not want it. The first three commits had the trailer by mistake; owner is recreating the GitHub repo. | ACCEPTED |
 | D-028 | 2026-12-15 | Backend uses Spring Boot 4.2.0 (latest stable on Maven Central 2026-12-15; CLAUDE.md allows "3.x or newer"), Maven wrapper, Java 21. Base `application.yml` is production-safe (health endpoint only); `dev` and `test` profiles only raise log level for now. | Checked with Context7, Spring Initializr and Maven Central. Initializr names it `4.2.0.RELEASE` but Central publishes `4.2.0`. | ACCEPTED |
+| D-029 | 2026-12-15 | R-POWER-05: power time is a host setting from 5 to 30 seconds, default 12. R-SETUP-05: number of rounds has no maximum (1 or more), the host decides. The test `r_power_05_powerTimeMustBePositive` (accepted 1 second or more) was replaced by range tests, with the owner's agreement (H4). | Owner delegated the range to Claude. | ACCEPTED |
 
 ## Template for new decisions
 

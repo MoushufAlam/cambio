@@ -8,7 +8,7 @@ package com.cambio.game.engine;
  * @param minCircles                R-CAMBIO-02: full circles before Cambio may be called (1 or 2)
  * @param peekSeconds               R-PEEK-02: start-of-round peek window (3 to 15)
  * @param stackSeconds              R-STACK-07: stack window (3 to 10)
- * @param powerSeconds              R-POWER-05: time to use a power
+ * @param powerSeconds              R-POWER-05: time to use a power (5 to 30)
  * @param turnSeconds               R-TURN-09: turn timer, 0 = off
  * @param wrongCambioPenalty        R-SCORE-03: points added to a wrong caller
  * @param correctCambioOthersBonus  R-SCORE-04: points added to every other player after a correct call
@@ -30,7 +30,7 @@ public record GameSettings(
 		require(minCircles >= 1 && minCircles <= 2, "minCircles must be 1 or 2");
 		require(peekSeconds >= 3 && peekSeconds <= 15, "peekSeconds must be 3 to 15");
 		require(stackSeconds >= 3 && stackSeconds <= 10, "stackSeconds must be 3 to 10");
-		require(powerSeconds >= 1, "powerSeconds must be at least 1");
+		require(powerSeconds >= 5 && powerSeconds <= 30, "powerSeconds must be 5 to 30");
 		require(turnSeconds >= 0, "turnSeconds must be 0 (off) or more");
 		require(wrongCambioPenalty >= 0, "wrongCambioPenalty must not be negative");
 		require(correctCambioOthersBonus >= 0, "correctCambioOthersBonus must not be negative");

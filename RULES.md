@@ -74,7 +74,7 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | R-POWER-02 | [C] | **King (blind swap):** choose any one of your own occupied slots and any occupied slot of an opponent and swap them. Nobody sees either card. | — |
 | R-POWER-03 | [C] | **Queen:** privately view one of your own occupied slots. | — |
 | R-POWER-04 | [C] | **Jack:** privately view one occupied slot of an opponent. | — |
-| R-POWER-05 | [D] | The power must be used within 12 seconds (host setting). Expiry counts as a skip. | — |
+| R-POWER-05 | [D] | The power must be used within 12 seconds (host setting 5 to 30). Expiry counts as a skip. | — |
 | R-POWER-06 | [C] | A card thrown by stacking never triggers its power, even if it is an Ace, Jack, Queen or King. | — |
 | R-POWER-07 | [D] | When a swap (Ace or King) happens, everyone is told which two slots swapped places (as they would see cards move on a real table), but not what the cards are. | — |
 | R-POWER-08 | [D] | If no opponent has an occupied slot, a power that needs a target is skipped automatically. | — |
@@ -193,3 +193,4 @@ Answer in step 0.7. "Accept" means the default stays. Anything unanswered keeps 
 | Date | Rule | Change | Reason | Decision ID |
 |---|---|---|---|---|
 | 2026-12-15 | all | Initial rulebook written from owner's description | — | D-001 |
+| 2026-12-15 | R-POWER-05 | Host setting range 5 to 30 seconds (default stays 12). Number of rounds (R-SETUP-05) has no maximum: the host decides. | Owner asked Claude to choose a realistic power time and said rounds are the host's choice | D-029 |

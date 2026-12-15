@@ -108,11 +108,8 @@ None.
 
 See `RULES.md` section 14 (OQ-01 to OQ-15). Answer in step 0.7.
 
-Found while building 1.3: RULES.md gives no limits for these settings, so the code only refuses nonsense. Please say if you want limits.
-- Rounds (R-SETUP-05): accepted 1 or more, no maximum.
-- Power time (R-POWER-05): accepted 1 second or more, no maximum.
-- Turn timer (R-TURN-09): 0 (off) or more, no maximum.
-- The three penalty values: 0 or more, no maximum.
+Answered by the owner (D-029): rounds have no maximum; power time is 5 to 30 s.
+Still without limits, so the code only refuses nonsense: turn timer (R-TURN-09) is 0 (off) or more; the three penalty values are 0 or more. Say if you want limits.
 
 ## Parking lot (ideas and not-now items)
 

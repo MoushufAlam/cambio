@@ -74,10 +74,18 @@ class GameSettingsTest {
 		assertThatThrownBy(() -> with(1, 8, 5, 12, -1)).isInstanceOf(InvalidGameSetupException.class);
 	}
 
-	@Test
-	@DisplayName("R-POWER-05 the power time must be at least 1 second")
-	void r_power_05_powerTimeMustBePositive() {
-		assertThatThrownBy(() -> with(1, 8, 5, 0, 60)).isInstanceOf(InvalidGameSetupException.class);
+	@ParameterizedTest
+	@ValueSource(ints = {5, 12, 30})
+	@DisplayName("R-POWER-05 power time 5 to 30 seconds is accepted")
+	void r_power_05_powerRangeAccepted(int seconds) {
+		assertThatCode(() -> with(1, 8, 5, seconds, 60)).doesNotThrowAnyException();
+	}
+
+	@ParameterizedTest
+	@ValueSource(ints = {-1, 0, 4, 31})
+	@DisplayName("R-POWER-05 power time outside 5 to 30 seconds is refused")
+	void r_power_05_powerRangeRefused(int seconds) {
+		assertThatThrownBy(() -> with(1, 8, 5, seconds, 60)).isInstanceOf(InvalidGameSetupException.class);
 	}
 
 	@Test
