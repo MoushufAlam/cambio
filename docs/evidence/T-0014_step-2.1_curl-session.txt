@@ -1,11 +1,11 @@
 ### 1 create a room as Asha with 3 rounds
 $ curl -X POST /api/rooms -d '{"name":"Asha","settings":{"rounds":3}}'
-{"code":"MEB3N","playerId":"p_1e37acf1","token":"yY2eKQqRftQYORdqLa6oFg"}
+{"code":"MEB3N","playerId":"p_1e37acf1","token":"<redacted>"}
 [HTTP 201]
 
 ### 2 join as Ravi, then fetch room info
 $ curl -X POST /api/rooms/MEB3N/join -d '{"name":"Ravi"}'
-{"code":"MEB3N","playerId":"p_6392af8e","token":"WjqnHiOS3uKGW6bx8pnc0Q"}
+{"code":"MEB3N","playerId":"p_6392af8e","token":"<redacted>"}
 [HTTP 200]
 
 $ curl /api/rooms/MEB3N

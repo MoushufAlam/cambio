@@ -19,6 +19,7 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 | ID | Title | Severity | Status | Found in step | Found by | Opened | Closed |
 |---|---|---|---|---|---|---|---|
 | B-0001 | A power can be left waiting on a player who just left | S2 | FIXED | 1.9 | CLAUDE (fuzz) | 2026-12-15 | |
+| B-0002 | Two player tokens were committed in an evidence file | S3 | FIXED | 2.1 | OWNER (GitGuardian alert) | 2026-12-15 | |
 
 ## Template (copy for each new bug)
 
@@ -46,6 +47,15 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 ```
 
 ## Bugs
+
+### B-0002 — Two player tokens were committed in an evidence file
+- Severity: S3 (breaks H9, but the tokens were already useless)
+- Status: FIXED
+- Found: 2026-12-15 after step 2.1, by the OWNER through a GitGuardian alert on the GitHub repo
+- What happened: Claude saved raw curl output, including the "token" values of two test players, in docs/evidence/T-0014_step-2.1_curl-session.txt and pushed it (commit 407b58d).
+- Risk: none left. The tokens only worked in room MEB3N on a local test server that was stopped before the commit; rooms live in memory only, so both room and tokens are gone.
+- Fix summary: the values are replaced with <redacted>. The old commit still shows them; removing it would need a history rewrite and force-push, which only the owner can decide.
+- Prevention: evidence files are redacted when they are written, and the files being committed are searched for tokens before every push.
 
 ### B-0001 — A power can be left waiting on a player who just left
 - Severity: S2
