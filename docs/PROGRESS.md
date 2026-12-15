@@ -10,7 +10,7 @@ Claude Code: update this file at the end of every session. It is how the project
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
 - **Branches (not merged, not pushed):** stacked `step/1.1-backend-scaffold` -> `1.2-cards-deck` -> `1.3-setup-dealing` -> `1.4-turn-flow` -> `1.5-powers` -> `1.6-stack-penalties` -> `1.7-cambio-scoring` -> `1.8-views-leak-tests` (current). `main` is at `830a780` and is pushed to https://github.com/MoushufAlam/cambio (private).
-- **Latest commit:** see `git log -1` on `step/1.8-views-leak-tests`. 170 backend tests pass.
+- **Latest commit:** see `git log -1` on `step/1.8-views-leak-tests`. 172 backend tests pass.
 - **Latest tag:** none
 
 ## Next action (exact)
@@ -19,7 +19,7 @@ Claude Code: update this file at the end of every session. It is how the project
 
 Owner (when back, none urgent):
 1. Step 1.8: read the two sample payloads in `docs/evidence/T-0011_step-1.8_sample-payloads.txt`: p1's `reveals` shows the 8 of spades in their own slot 3, p2's `reveals` is empty. Confirm p2's payload has no value for p1's hidden cards.
-2. OQ-21: a card seen through a power stays visible for 8 seconds, like the start-of-round peek. OK, or another time?
+2. OQ-21 is answered (R-POWER-10): a card seen through a power is hidden when the time is up or the turn is over, whichever is first. Only the length is still a default: 8 seconds, like the peek. Tell me if you want another length.
 
 Then paste:
 
@@ -63,7 +63,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 1.5 | Powers | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0007. Owner confirmed who sees what when a power is used (D-033). |
 | 1.6 | Stack window and penalties | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0009. Owner answers built in (D-031 to D-034). |
 | 1.7 | Cambio, scoring, multi-round game | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0010. Owner confirmed the scoring rules in OQ-20 (+10 to others for a correct call, +20 to a wrong caller). The owner did not hand-check the example numbers; Claude did. |
-| 1.8 | Player views and leak tests | TESTING | Claude | 2026-12-15 | 170 tests pass (T-0011). Manual verify: YES: read the sample payloads in docs/evidence/T-0011_step-1.8_sample-payloads.txt. |
+| 1.8 | Player views and leak tests | TESTING | Claude | 2026-12-15 | 172 tests pass (T-0011). Manual verify: YES: read the sample payloads in docs/evidence/T-0011_step-1.8_sample-payloads.txt. |
 | 1.9 | Simulator and fuzz tests | TODO | | | |
 | 1.10 | Phase 1 exit review | TODO | | | |
 | 2.1 | Rooms and guest identity (REST) | TODO | | | |

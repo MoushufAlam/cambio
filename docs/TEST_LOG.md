@@ -268,7 +268,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Environment: Java 21.0.12.1, Maven wrapper, Spring Boot 4.2.0 (Jackson 3 for the JSON), Windows 11
 - Command(s) run: `cd backend && ./mvnw test`
 - Rules covered: R-SEC-01, R-SEC-02, R-SEC-04, R-PEEK-01, R-PEEK-03, R-PEN-03, R-PEN-04 (flash ends), R-DECK-01
-- Counts: passed 170, failed 0, skipped 0 (ViewLeakTest 5, others 165)
+- Counts: passed 172, failed 0, skipped 0 (ViewLeakTest 7, others 165). Two tests were added after the owner's rule R-POWER-10 (a power view or the peek is hidden when the turn or peek is over, even with time left); without that rule's code both fail.
 - Method: a scripted 3-player game with a known deck of 24 distinct cards. At each of 20 checkpoints, for each of the 3 viewers, the view JSON plus the events JSON they would receive is searched for every card in the game. A card the viewer may know must be found; any other card must not be found.
 - Scenarios (each checked for p1, p2 and p3): peek (own slots 1 and 2 only); peek over, after the reveal expired; draw (only the drawer sees the card); the thrown Queen (earlier discards not shown); Queen view of own slot 3 (only p1), also checked on the view alone; that view expired; wrong stack (everyone sees the card, also checked on the view alone; the penalty card stays hidden even from its owner); the flash over; Ace draw, throw, view of an opponent slot (only the viewer) and swap (both cards stay face down, the old reveal is dropped); King draw, throw, skip; Cambio called (every hand shown, draw pile and old discards not).
 - Also: the slot type has only a number and FACE_DOWN or EMPTY (checked by reflection); views contain no card instance ids; the detector is proven to find a known card.

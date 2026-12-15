@@ -5,8 +5,13 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.cambio.game.engine.GameEvent.PeekEnded;
+import com.cambio.game.engine.GameEvent.RoundScored;
+import com.cambio.game.engine.GameEvent.RoundStarted;
 import com.cambio.game.engine.GameEvent.SlotViewed;
 import com.cambio.game.engine.GameEvent.SlotsSwapped;
+import com.cambio.game.engine.GameEvent.StackWindowClosed;
+import com.cambio.game.engine.GameEvent.TurnStarted;
 import com.cambio.game.engine.GameEvent.WrongStackRevealed;
 
 /** Turns "this player may see that card" facts into time-limited {@link Reveal}s. One job: who sees what, and until when. */
@@ -29,12 +34,18 @@ public final class RevealFactory {
 	}
 
 	/**
-	 * The reveals still valid after these events: expired ones are dropped, any reveal on a slot that
-	 * was just swapped is dropped (it no longer describes what is there), and new ones are added.
+	 * The reveals still valid after these events: expired ones are dropped; private reveals (peek and
+	 * power views) are dropped as soon as the peek or the turn is over, even if time is left (R-POWER-10);
+	 * any reveal on a slot that was just swapped is dropped (it no longer describes what is there); and
+	 * new ones are added. The wrong-stack flash is public and runs its own 3 seconds (R-PEN-04).
 	 */
 	public List<Reveal> update(Game game, List<Reveal> current, List<GameEvent> events, Instant now) {
 		List<Reveal> kept = new ArrayList<>(current.stream().filter(r -> r.expiresAt().isAfter(now)).toList());
 		for (GameEvent event : events) {
+			if (event instanceof PeekEnded || event instanceof StackWindowClosed || event instanceof TurnStarted
+					|| event instanceof RoundScored || event instanceof RoundStarted) {
+				kept.removeIf(r -> r.viewerId() != null);
+			}
 			if (event instanceof SlotsSwapped swap) {
 				kept.removeIf(r -> isSlot(r, swap.playerA(), swap.slotA()) || isSlot(r, swap.playerB(), swap.slotB()));
 			}
@@ -48,8 +59,8 @@ public final class RevealFactory {
 	}
 
 	/**
-	 * Reveals created by events: a power view for the viewer alone (OQ-21: it lasts as long as a peek) and
-	 * a wrong stack for everyone.
+	 * Reveals created by events: a power view for the viewer alone (R-POWER-10: hidden when its time is up
+	 * or the turn is over, whichever is first; the time is the peek window, OQ-21) and a wrong stack for everyone.
 	 */
 	public List<Reveal> fromEvents(Game game, List<GameEvent> events, Instant now) {
 		List<Reveal> reveals = new ArrayList<>();

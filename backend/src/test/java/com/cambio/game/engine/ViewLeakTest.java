@@ -193,6 +193,39 @@ class ViewLeakTest {
 	}
 
 	@Test
+	@DisplayName("R-POWER-10 a power view is hidden when the turn is over, even with time left; during the stack window it is still visible")
+	void r_power_10_viewIsHiddenWhenTheTurnIsOver() throws Exception {
+		game = GameSetup.create(GameFixture.ids(3), GameSettings.defaults(3), DeckBuilder.of(DECK), forcedStarter());
+		lastEvents = engine.endPeek(game);
+		afterEvents();
+		act(new DrawFromDeck("p1"));
+		act(new DiscardDrawn("p1"));
+		act(new UseQueen("p1", 3));
+		checkViewOnly("window open, 0 s used: p1 still sees the card (R-POWER-09 lets them stack it)", cards("8S"), Set.of(), Set.of());
+		clock.advance(Duration.ofSeconds(2));
+
+		lastEvents = engine.closeStackWindow(game, game.stackWindow().id());
+		afterEvents();
+
+		check("turn over after 2 s of 8: hidden", Set.of());
+	}
+
+	@Test
+	@DisplayName("R-PEEK-01 when the peek ends the start cards are hidden, even with time left")
+	void r_peek_01_peekEndsEarly() throws Exception {
+		game = GameSetup.create(GameFixture.ids(3), GameSettings.defaults(3), DeckBuilder.of(DECK), forcedStarter());
+		for (String viewer : VIEWERS) {
+			active.addAll(revealFactory.forPeek(game, viewer, clock.instant()));
+		}
+		clock.advance(Duration.ofSeconds(1));
+
+		lastEvents = engine.endPeek(game);
+		afterEvents();
+
+		check("peek ended after 1 s of 8", Set.of());
+	}
+
+	@Test
 	@DisplayName("R-SEC-02 the view's slot type cannot hold a card: a slot is only a number and FACE_DOWN or EMPTY")
 	void r_sec_02_slotViewCannotHoldACard() {
 		assertThat(SlotView.class.getRecordComponents()).extracting(RecordComponent::getName, c -> c.getType())
