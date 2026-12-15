@@ -5,16 +5,25 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 0 (Setup)
-- **Step:** 0.1
+- **Step:** 0.3 (0.1 to 0.3 are waiting on the owner, see "Next action"); then 0.4
 - **Phase file to read:** `docs/plan/PHASE_0_SETUP.md`
-- **Overall status:** NOT STARTED
-- **Last updated:** 2026-12-15 by Claude (chat), before the repo existed
-- **Latest commit:** none
+- **Overall status:** IN PROGRESS
+- **Last updated:** 2026-12-15 by Claude Code
+- **Latest commit:** see `git log -1` (first commit `8204bdb`). Remote `origin` added locally, nothing pushed yet.
 - **Latest tag:** none
 
 ## Next action (exact)
 
-You (the owner) do step 0.1 yourself with no Claude Code: install and check tools as listed in `docs/plan/PHASE_0_SETUP.md`. When the commands in that step print versions, continue to step 0.2.
+**Recommended model:** opusplan
+
+1. Owner: run `/model opusplan`, then `/model` again to confirm (closes 0.3).
+2. Owner: paste this prompt:
+
+```
+Model is set to opusplan. I confirm the Environment table for step 0.1, and Claude Code through the VS Code extension is fine. Mark 0.1 and 0.3 done, commit the docs, then do step 0.4 (Playwright and Context7 MCPs) for me.
+```
+
+Left for later, owner only: create the private GitHub repo and push (rest of 0.2). Deferred by D-023.
 
 ## Environment (fill in at step 0.1)
 
@@ -35,9 +44,9 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 
 | Step | Title | Status | Verified by | Date | Notes |
 |---|---|---|---|---|---|
-| 0.1 | Install and check tools | TODO | | | |
-| 0.2 | Create repo and place files | TODO | | | |
-| 0.3 | Start Claude Code and set model | TODO | | | |
+| 0.1 | Install and check tools | TESTING | Claude | 2026-12-15 | All tools found. `claude` is not on PATH; the copy inside the VS Code extension prints 2.1.347. Needs owner confirmation. Second Chrome profile NOT CHECKED (needed from Phase 2). |
+| 0.2 | Create repo and place files | BLOCKED | Claude | 2026-12-15 | Local part finished: repo on `main`, `.gitignore`, all files in place, first commit. Left: owner creates the GitHub repo and pushes (deferred, D-023). Does not block 0.3 to 0.7. |
+| 0.3 | Start Claude Code and set model | TESTING | Claude | 2026-12-15 | Files listed, Environment table filled. Left: owner sets `/model opusplan` (session ran on Opus 5.5). |
 | 0.4 | Add MCPs (Playwright, Context7) | TODO | | | |
 | 0.5 | Permissions | TODO | | | |
 | 0.6 | Orientation check | TODO | | | |
@@ -84,11 +93,11 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 
 ## Last session summary
 
-(none yet)
+2026-12-15: Added CLAUDE.md section 12 (model reminder). Checked tools, filled the Environment table, created the git repo and `.gitignore`, confirmed the folder layout, made the first commit. No code and no automated tests yet.
 
 ## Blockers
 
-(none)
+None for steps 0.3 to 0.7. Step 0.8 lists "Repo pushed to GitHub" on its exit checklist, so by then the owner either pushes or agrees to waive that item (D-023).
 
 ## Open questions for the owner
 
@@ -108,3 +117,4 @@ See `RULES.md` section 14 (OQ-01 to OQ-15). Answer in step 0.7.
 | # | Date | Phase/Step | What was done | Tests run (T-ids) | Bugs (B-ids) | Next |
 |---|---|---|---|---|---|---|
 | 0 | 2026-12-15 | planning | Rules, plan and docs written in the Claude chat | — | — | Step 0.1 |
+| 1 | 2026-12-15 | 0 / 0.1 to 0.3 | Tool check, local repo, first commit, model reminder rule | none | none | Owner sets opusplan, then 0.4 |

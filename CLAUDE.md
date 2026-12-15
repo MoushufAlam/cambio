@@ -236,6 +236,4 @@ Every game action writes one structured line (INFO), and the room keeps an in-me
 
 ## 12. Model reminder
 
-At the start of every session, and again at the start and end of every step, print one line: MODEL: running <the model you are running> | recommended for the next action: <model> | switch with /model <name> if different. Recommendations: planning, rules, concurrency design, stubborn bugs (after 3 failed fixes) = opus; normal day-to-day = opusplan; bulk mechanical edits and many small tests = sonnet. I will switch models myself. If you think a different model is needed, say so and why. Also put a 'Recommended model' line in the 'Next action' section of docs/PROGRESS.md at every session end.
-
-Also ask me when the effort level should change, and say why.
+Print the MODEL line only at the start of a session and at the start and end of a step, in this form: MODEL: running <the model you are running> | recommended for the next action: <model> | switch with /model <name> if different. Do not add it to ordinary replies. Outside those moments, print it only if you think a different model or effort level is needed, and give the reason in one short sentence. Recommendations: planning, rules, concurrency design, stubborn bugs (after 3 failed fixes) = opus; normal day-to-day = opusplan; bulk mechanical edits and many small tests = sonnet. I will switch models myself. If you think a different model is needed, say so and why. Also put a 'Recommended model' line in the 'Next action' section of docs/PROGRESS.md at every session end.
