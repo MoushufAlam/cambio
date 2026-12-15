@@ -7,6 +7,8 @@ public final class PlayerState {
 	private final Hand hand = new Hand();
 	private int consecutiveSkips;
 	private boolean away;
+	private boolean left;
+	private int penaltyPoints;
 
 	PlayerState(String playerId) {
 		this.playerId = playerId;
@@ -27,6 +29,25 @@ public final class PlayerState {
 	/** R-TURN-09: marked away after three skipped turns in a row; their turns are then skipped automatically. */
 	public boolean isAway() {
 		return away;
+	}
+
+	/** R-ROOM-08: left the game for good; the seat stays in the list but is never played. */
+	public boolean hasLeft() {
+		return left;
+	}
+
+	/** R-PEN-02: points this round for penalty cards that could not be dealt. */
+	public int penaltyPoints() {
+		return penaltyPoints;
+	}
+
+	void addPenaltyPoints(int points) {
+		penaltyPoints += points;
+	}
+
+	void markLeft() {
+		left = true;
+		away = false;
 	}
 
 	void recordSkip() {

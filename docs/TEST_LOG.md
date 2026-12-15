@@ -21,6 +21,8 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0005 | 2026-12-15 | 1.3 | UNIT | CLAUDE | PASS | none | step/1.3 branch |
 | T-0006 | 2026-12-15 | 1.4 | UNIT | CLAUDE | PASS | none | step/1.4 branch |
 | T-0007 | 2026-12-15 | 1.5 | UNIT | CLAUDE | PASS | none | step/1.5 branch |
+| T-0008 | 2026-12-15 | 0.2, 1.1 | AUDIT | CLAUDE (delegated) | PASS | none | 199c9a4 |
+| T-0009 | 2026-12-15 | 1.6 | UNIT | CLAUDE | PASS | none | step/1.6 branch |
 
 ## Templates
 
@@ -206,6 +208,33 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - The 6 key assertions for the owner to confirm: (1) a thrown Queen lets the thrower view own slot 3; only the thrower gets the value; (2) Jack views an opponent slot privately; (3) Ace views an opponent slot, then may swap with own slot 4 (both stay face down) or skip the swap; the table is told only "slots swapped"; (4) King swaps own slot 1 with an opponent slot 5 blind; (5) a power starts also from a card swapped OUT of a hand (even an unknown Jack) and from a swap after taking the discard; (6) a power skipped, timed out, or with no valid target ends with no effect and the turn passes.
 - Bugs raised: none
 - Notes: OQ-06, OQ-08, OQ-10 defaults applied; new OQ-18 (public "who looked at which slot") added to RULES.md section 14.
+
+### T-0008 — Owner checks done by Claude (delegated, D-030)
+- Date/time: 2026-12-15
+- Step / phase: 0.2 and 1.1
+- Type: AUDIT
+- Tester: CLAUDE, because the owner said to do these checks itself. The owner did not run them.
+- Commit: 199c9a4
+- GitHub: `git fetch` then `git ls-tree origin/main` lists CLAUDE.md, RULES.md, PLAN.md, .gitignore and docs/. The web page itself was not opened.
+- Backend: packaged jar started, `/actuator/health` returned `{"groups":["liveness","readiness"],"status":"UP"}`, app stopped. `./mvnw spring-boot:run` NOT RUN (the jar was used instead).
+- Result: PASS
+- Bugs raised: none
+
+### T-0009 — Stack window, penalties, timeout penalty, leaving
+- Date/time: 2026-12-15
+- Step / phase: 1.6 / Phase 1
+- Type: UNIT
+- Tester: CLAUDE
+- Commit: see `git log` on branch step/1.6-stack-penalties
+- Environment: Java 21.0.12.1, Maven wrapper, Spring Boot 4.2.0, Windows 11
+- Command(s) run: `cd backend && ./mvnw test`
+- Rules covered: R-STACK-01 to R-STACK-11, R-PEN-01 to R-PEN-03, R-POWER-06, R-POWER-09, R-TURN-07, R-TURN-09, R-ROOM-08. R-PEN-04 (3-second flash) is NOT covered; it needs the service timers (2.3).
+- Counts: passed 147, failed 0, skipped 0 (StackTest 17, PlayerLeftTest 7, TurnFlowTest 21, PowerTest 17, RandomPlayInvariantTest 1, others 84)
+- Changed older tests (H4): TurnFlowTest and PowerTest now close the stack window after a throw, because the turn no longer passes at once (R-STACK-08). The timeout tests expect the new penalty card (D-031). One filler card in the TurnFlowTest deck changed from JH to 2C so it starts no power.
+- Random play now also stacks at random and lets players leave, with the 52-card check after every action.
+- Mutation checks (each restored): any rank may be stacked -> 6 or more failures; old window ids accepted -> 1; empty hand does not end the round -> 1; timeout costs nothing -> 2; leaver's cards on top of the draw pile -> 1; penalty points not counted -> 1.
+- Result: PASS (automated). Step 1.6 is Manual verify: YES.
+- Bugs raised: none
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10

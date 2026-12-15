@@ -100,6 +100,41 @@ public sealed interface GameEvent {
 	record SlotLookedAt(String viewerId, String ownerId, int slot) implements GameEvent {
 	}
 
+	/** R-STACK-01: everyone may now stack a card of this rank. */
+	record StackWindowOpened(long windowId, Rank rank) implements GameEvent {
+	}
+
+	record StackWindowClosed(long windowId) implements GameEvent {
+	}
+
+	/** R-STACK-04: a correct stack. The card is now face up on the discard pile and the slot is empty. */
+	record CardStacked(String playerId, int slot, CardInstance card) implements GameEvent {
+	}
+
+	/** R-STACK-05, R-PEN-03: a wrong stack. The card is shown to everyone for a moment and stays in its slot. */
+	record WrongStackRevealed(String playerId, int slot, CardInstance card) implements GameEvent {
+	}
+
+	/** R-PEN-01: a penalty card became a new slot. Nobody, not even its owner, is told which card. */
+	record PenaltyCardDealt(String playerId, int slot) implements GameEvent {
+	}
+
+	/** R-PEN-02: no penalty card was available, so the player got points instead. */
+	record PenaltyPointsGiven(String playerId, int points) implements GameEvent {
+	}
+
+	/** R-CAMBIO-06: this player emptied their hand first, which ends the round. */
+	record RoundEndedByEmptyHand(String playerId) implements GameEvent {
+	}
+
+	/** R-ROOM-08: the player left for good; that many cards went face down under the draw pile. */
+	record PlayerLeft(String playerId, int cardsReturned) implements GameEvent {
+	}
+
+	/** R-ROOM-08: fewer than two players are left. */
+	record GameEndedTooFewPlayers() implements GameEvent {
+	}
+
 	/** R-POWER-07: two slots swapped places. Public, and never carries a card. */
 	record SlotsSwapped(String playerA, int slotA, String playerB, int slotB) implements GameEvent {
 	}

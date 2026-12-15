@@ -37,6 +37,11 @@ public final class Deck {
 		return List.copyOf(cards);
 	}
 
+	/** R-ROOM-08: a leaving player's cards go under the draw pile. */
+	void addToBottom(List<CardInstance> returned) {
+		cards.addAll(returned);
+	}
+
 	/** R-DECK-02: the reshuffled discard cards become the new draw pile. Only valid while the pile is empty. */
 	void refill(List<CardInstance> topFirst) {
 		if (!cards.isEmpty()) {

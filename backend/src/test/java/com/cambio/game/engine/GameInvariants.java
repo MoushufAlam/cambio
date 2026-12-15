@@ -43,7 +43,8 @@ public final class GameInvariants {
 		sb.append("phase=").append(game.phase()).append(" current=").append(game.currentPlayer().playerId());
 		for (PlayerState p : game.players()) {
 			sb.append("\n").append(p.playerId()).append(" skips=").append(p.consecutiveSkips()).append(" away=")
-					.append(p.isAway()).append(" hand=");
+					.append(p.isAway()).append(" left=").append(p.hasLeft()).append(" points=").append(p.penaltyPoints())
+					.append(" hand=");
 			for (Slot s : p.hand().slots()) {
 				sb.append(s.index()).append(":").append(s.isOccupied() ? s.card().id() : "-").append(",");
 			}
@@ -51,6 +52,8 @@ public final class GameInvariants {
 		sb.append("\ndraw=").append(game.drawPile().cardsTopFirst());
 		sb.append("\ndiscard=").append(game.discardCardsBottomFirst());
 		sb.append("\nheld=").append(game.heldCard()).append(" fromDiscard=").append(game.isHeldFromDiscard());
+		sb.append("\npower=").append(game.pendingPower()).append(" window=").append(game.stackWindow())
+				.append(" emptied=").append(game.emptiedHandPlayerId());
 		return sb.toString();
 	}
 }

@@ -40,6 +40,15 @@ public final class GameFixture {
 		throw new IllegalStateException("no seed found");
 	}
 
+	/** Applies a command and, if that opened a stack window, closes it with nobody stacking. */
+	public static List<GameEvent> applyAndClose(GameEngine engine, Game game, Command command) {
+		List<GameEvent> events = new ArrayList<>(engine.apply(game, command));
+		if (game.phase() == Phase.STACK_WINDOW) {
+			events.addAll(engine.closeStackWindow(game, game.stackWindow().id()));
+		}
+		return events;
+	}
+
 	/** An engine whose shuffles are repeatable. */
 	public static GameEngine engine(long seed) {
 		return new GameEngine(new SplittableRandom(seed));

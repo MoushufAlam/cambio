@@ -9,6 +9,7 @@ import com.cambio.game.engine.Command.AceSwap;
 import com.cambio.game.engine.Command.DiscardDrawn;
 import com.cambio.game.engine.Command.DrawFromDeck;
 import com.cambio.game.engine.Command.SkipPower;
+import com.cambio.game.engine.Command.Stack;
 import com.cambio.game.engine.Command.SwapDrawn;
 import com.cambio.game.engine.Command.TakeDiscard;
 import com.cambio.game.engine.Command.UseAce;
@@ -36,6 +37,17 @@ class RandomPlayInvariantTest {
 		engine.endPeek(game);
 
 		for (int step = 0; step < 600; step++) {
+			if (game.phase() == Phase.ROUND_OVER || game.phase() == Phase.GAME_OVER) {
+				return;
+			}
+			if (choice.nextInt(200) == 0) {
+				PlayerState leaver = game.players().get(choice.nextInt(playerCount));
+				if (!leaver.hasLeft()) {
+					engine.playerLeft(game, leaver.playerId());
+					GameInvariants.assertAllFiftyTwoCardsAccounted(game);
+					continue;
+				}
+			}
 			String who = game.currentPlayer().playerId();
 			if (game.phase() == Phase.TURN_START) {
 				int pick = choice.nextInt(10);
@@ -48,6 +60,8 @@ class RandomPlayInvariantTest {
 				}
 			} else if (game.phase() == Phase.AWAITING_POWER) {
 				playPower(engine, game, choice);
+			} else if (game.phase() == Phase.STACK_WINDOW) {
+				playStackWindow(engine, game, choice);
 			} else {
 				int pick = choice.nextInt(10);
 				if (pick == 0) {
@@ -55,10 +69,31 @@ class RandomPlayInvariantTest {
 				} else if (pick < 4 && !game.isHeldFromDiscard()) {
 					engine.apply(game, new DiscardDrawn(who));
 				} else {
-					engine.apply(game, new SwapDrawn(who, 1 + choice.nextInt(5)));
+					engine.apply(game, new SwapDrawn(who, occupiedSlot(game.currentPlayer(), choice)));
 				}
 			}
 			GameInvariants.assertAllFiftyTwoCardsAccounted(game);
+		}
+	}
+
+	private static int occupiedSlot(PlayerState player, SplittableRandom choice) {
+		var occupied = player.hand().slots().stream().filter(Slot::isOccupied).toList();
+		return occupied.get(choice.nextInt(occupied.size())).index();
+	}
+
+	/** Usually closes the window; sometimes a random player stacks a random slot, right or wrong. */
+	private static void playStackWindow(GameEngine engine, Game game, SplittableRandom choice) {
+		if (choice.nextInt(3) > 0) {
+			engine.closeStackWindow(game, game.stackWindow().id());
+			return;
+		}
+		PlayerState player = game.players().get(choice.nextInt(game.players().size()));
+		int slot = 1 + choice.nextInt(player.hand().slots().size());
+		String before = GameInvariants.snapshot(game);
+		try {
+			engine.apply(game, new Stack(player.playerId(), slot, game.stackWindow().id()));
+		} catch (IllegalCommandException refused) {
+			org.assertj.core.api.Assertions.assertThat(GameInvariants.snapshot(game)).isEqualTo(before);
 		}
 	}
 

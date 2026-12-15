@@ -54,7 +54,7 @@ class PowerTest {
 	}
 
 	private List<GameEvent> act(Command command) {
-		List<GameEvent> events = engine.apply(game, command);
+		List<GameEvent> events = GameFixture.applyAndClose(engine, game, command);
 		GameInvariants.assertCardsAccounted(game, TOTAL);
 		return events;
 	}
@@ -287,7 +287,8 @@ class PowerTest {
 		newGame("QS");
 		p1DrawsAndThrows();
 
-		List<GameEvent> events = engine.expirePower(game);
+		List<GameEvent> events = new ArrayList<>(engine.expirePower(game));
+		events.addAll(engine.closeStackWindow(game, game.stackWindow().id()));
 
 		assertThat(events).contains(new PowerSkipped("p1", Rank.QUEEN, PowerSkipReason.EXPIRED), new TurnStarted("p2"));
 		assertThat(game.players().get(0).consecutiveSkips()).isZero();
@@ -306,7 +307,7 @@ class PowerTest {
 		}
 		engine.apply(game, new DrawFromDeck("p1"));
 
-		List<GameEvent> events = engine.apply(game, new DiscardDrawn("p1"));
+		List<GameEvent> events = GameFixture.applyAndClose(engine, game, new DiscardDrawn("p1"));
 
 		assertThat(events).contains(new PowerSkipped("p1", Rank.JACK, PowerSkipReason.NO_TARGET));
 		assertThat(game.pendingPower()).isNull();
@@ -321,7 +322,7 @@ class PowerTest {
 		engine.apply(game, new DrawFromDeck("p1"));
 		game.players().get(0).hand().slots().forEach(Slot::clear);
 
-		List<GameEvent> events = engine.apply(game, new DiscardDrawn("p1"));
+		List<GameEvent> events = GameFixture.applyAndClose(engine, game, new DiscardDrawn("p1"));
 
 		assertThat(events).contains(new PowerSkipped("p1", Rank.QUEEN, PowerSkipReason.NO_TARGET));
 		assertThat(game.currentPlayer().playerId()).isEqualTo("p2");

@@ -23,6 +23,9 @@ public final class Game {
 	private CardInstance heldCard;
 	private boolean heldFromDiscard;
 	private PendingPower pendingPower;
+	private StackWindow stackWindow;
+	private long lastWindowId;
+	private String emptiedHandPlayerId;
 
 	Game(GameSettings settings, List<PlayerState> players, Deck drawPile, int starterIndex) {
 		this.settings = settings;
@@ -73,6 +76,36 @@ public final class Game {
 	/** The power the current player may use now, or null. */
 	public PendingPower pendingPower() {
 		return pendingPower;
+	}
+
+	/** The open stack window, or null. */
+	public StackWindow stackWindow() {
+		return stackWindow;
+	}
+
+	/** R-CAMBIO-06: the first player to empty their hand this round, or null. */
+	public String emptiedHandPlayerId() {
+		return emptiedHandPlayerId;
+	}
+
+	void setEmptiedHandPlayerId(String playerId) {
+		this.emptiedHandPlayerId = playerId;
+	}
+
+	/** Opens a window for the rank on top of the discard pile. */
+	StackWindow openStackWindow() {
+		this.stackWindow = new StackWindow(++lastWindowId, discardTop().card().rank());
+		this.phase = Phase.STACK_WINDOW;
+		return stackWindow;
+	}
+
+	void clearStackWindow() {
+		this.stackWindow = null;
+	}
+
+	/** Players still in the game (R-ROOM-08). */
+	long remainingPlayers() {
+		return players.stream().filter(p -> !p.hasLeft()).count();
 	}
 
 	void startPower(PendingPower power) {

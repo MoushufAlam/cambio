@@ -1,7 +1,7 @@
 package com.cambio.game.engine;
 
 /**
- * Something a player asks to do on their turn. The player id is trusted here: the service layer sets
+ * Something a player asks to do. The player id is trusted here: the service layer sets
  * it from the player's token and never from anything the browser types (R-SEC-03).
  */
 public sealed interface Command {
@@ -46,5 +46,12 @@ public sealed interface Command {
 
 	/** R-POWER-01 to R-POWER-04: give up the power (for an Ace after viewing: do not swap). */
 	record SkipPower(String playerId) implements Command {
+	}
+
+	/**
+	 * R-STACK-02: try to throw your own card from this slot into the given stack window. There is no
+	 * way to name another player's card (R-STACK-03).
+	 */
+	record Stack(String playerId, int slot, long windowId) implements Command {
 	}
 }

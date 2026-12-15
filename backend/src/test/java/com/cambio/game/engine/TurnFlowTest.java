@@ -17,6 +17,7 @@ import com.cambio.game.engine.GameEvent.DrawPileReshuffled;
 import com.cambio.game.engine.GameEvent.DrawnCardRevealed;
 import com.cambio.game.engine.GameEvent.HeldCardReleased;
 import com.cambio.game.engine.GameEvent.PeekEnded;
+import com.cambio.game.engine.GameEvent.PenaltyCardDealt;
 import com.cambio.game.engine.GameEvent.PlayerMarkedAway;
 import com.cambio.game.engine.GameEvent.PlayerReturned;
 import com.cambio.game.engine.GameEvent.SkipReason;
@@ -27,10 +28,10 @@ import com.cambio.game.engine.IllegalCommandException.Reason;
 class TurnFlowTest {
 
 	// 3 players, p1 starts. Hands: p1 AS 4S 7S 10S KS | p2 2S 5S 8S JS AH | p3 3S 6S 9S QS 2H.
-	// Discard starts 3H. Draw pile top first: 4H 5H 6H 7H 8H 9H 10H JH.
+	// Discard starts 3H. Draw pile top first: 4H 5H 6H 7H 8H 9H 10H 2C.
 	private static final String[] THREE_PLAYERS = {
 			"AS", "2S", "3S", "4S", "5S", "6S", "7S", "8S", "9S", "10S", "JS", "QS", "KS", "AH", "2H", "3H",
-			"4H", "5H", "6H", "7H", "8H", "9H", "10H", "JH"
+			"4H", "5H", "6H", "7H", "8H", "9H", "10H", "2C"
 	};
 
 	private GameEngine engine;
@@ -47,7 +48,7 @@ class TurnFlowTest {
 	}
 
 	private List<GameEvent> act(Command command) {
-		List<GameEvent> events = engine.apply(game, command);
+		List<GameEvent> events = GameFixture.applyAndClose(engine, game, command);
 		GameInvariants.assertCardsAccounted(game, 24);
 		return events;
 	}
@@ -246,9 +247,9 @@ class TurnFlowTest {
 				"QS", "KS");
 		endPeek();
 		engine.apply(game, new DrawFromDeck("p1"));
-		engine.apply(game, new SwapDrawn("p1", 2));   // discard: JS, 3S (slot 1 is an Ace, which would start a power)
+		GameFixture.applyAndClose(engine, game, new SwapDrawn("p1", 2));   // discard: JS, 3S (slot 1 is an Ace, which would start a power)
 		engine.apply(game, new DrawFromDeck("p2"));
-		engine.apply(game, new SwapDrawn("p2", 1));   // discard: JS, 3S, 2S
+		GameFixture.applyAndClose(engine, game, new SwapDrawn("p2", 1));   // discard: JS, 3S, 2S
 		assertThat(game.drawPile().isEmpty()).isTrue();
 
 		List<GameEvent> events = engine.apply(game, new DrawFromDeck("p1"));
@@ -277,13 +278,15 @@ class TurnFlowTest {
 	// ---------- timeouts ----------
 
 	@Test
-	@DisplayName("R-TURN-09 a turn timeout skips the turn and counts a skip")
+	@DisplayName("R-TURN-09 a turn timeout skips the turn, costs a penalty card and counts a skip")
 	void r_turn_09_timeoutSkipsTurn() {
 		endPeek();
 
 		List<GameEvent> events = engine.expireTurn(game);
 
-		assertThat(events).containsExactly(new TurnSkipped("p1", SkipReason.TIMEOUT), new TurnStarted("p2"));
+		assertThat(events).containsExactly(new TurnSkipped("p1", SkipReason.TIMEOUT), new PenaltyCardDealt("p1", 6),
+				new TurnStarted("p2"));
+		assertThat(slotCard(0, 6)).isEqualTo(card("4H"));
 		assertThat(game.currentPlayer().playerId()).isEqualTo("p2");
 		assertThat(game.players().get(0).consecutiveSkips()).isEqualTo(1);
 		assertThat(game.players().get(0).isAway()).isFalse();
@@ -322,12 +325,14 @@ class TurnFlowTest {
 			}
 		}
 		assertThat(game.players().get(0).isAway()).isTrue();
+		assertThat(game.players().get(0).hand().slots()).as("one penalty card per timeout").hasSize(8);
 
 		List<GameEvent> events = act(new DiscardDrawn("p3"));
 
-		assertThat(events).containsExactly(new GameEvent.ThrewDrawnCard("p3", game.discardTop()),
+		assertThat(events.subList(events.size() - 2, events.size())).containsExactly(
 				new TurnSkipped("p1", SkipReason.AWAY), new TurnStarted("p2"));
 		assertThat(game.currentPlayer().playerId()).isEqualTo("p2");
+		assertThat(game.players().get(0).hand().slots()).as("automatic skips cost nothing").hasSize(8);
 	}
 
 	@Test
@@ -345,7 +350,7 @@ class TurnFlowTest {
 	}
 
 	@Test
-	@DisplayName("R-TURN-09 a timeout while holding a drawn card puts it face up on the discard pile (OQ-16 default)")
+	@DisplayName("R-TURN-09 a timeout while holding a drawn card puts it face up on the discard pile (OQ-16)")
 	void r_turn_09_timeoutWhileHoldingDrawnCard() {
 		endPeek();
 		act(new DrawFromDeck("p1"));
@@ -360,7 +365,7 @@ class TurnFlowTest {
 	}
 
 	@Test
-	@DisplayName("R-TURN-09 a timeout while holding a taken discard puts that card back on the discard pile (OQ-16 default)")
+	@DisplayName("R-TURN-09 a timeout while holding a taken discard puts that card back on the discard pile (OQ-16)")
 	void r_turn_09_timeoutWhileHoldingTakenDiscard() {
 		endPeek();
 		act(new TakeDiscard("p1"));

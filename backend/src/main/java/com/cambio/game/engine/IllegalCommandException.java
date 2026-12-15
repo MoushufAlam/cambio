@@ -15,7 +15,9 @@ public class IllegalCommandException extends RuntimeException {
 		/** The command is for a different power than the one waiting, or comes at the wrong point of it. */
 		WRONG_POWER,
 		/** The target player does not exist or is yourself. */
-		INVALID_TARGET
+		INVALID_TARGET,
+		/** R-STACK-07: the stack window is closed or an older one was meant; no penalty. */
+		STALE_WINDOW
 	}
 
 	private final Reason reason;

@@ -16,6 +16,11 @@ public final class Hand {
 		return slot;
 	}
 
+	/** R-STACK-04: true once every slot has been stacked away. */
+	public boolean isEmpty() {
+		return slots.stream().noneMatch(Slot::isOccupied);
+	}
+
 	public List<Slot> slots() {
 		return Collections.unmodifiableList(slots);
 	}

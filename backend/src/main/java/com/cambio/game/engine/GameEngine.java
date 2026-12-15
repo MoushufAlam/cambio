@@ -8,32 +8,43 @@ import com.cambio.game.engine.Command.AceSwap;
 import com.cambio.game.engine.Command.DiscardDrawn;
 import com.cambio.game.engine.Command.DrawFromDeck;
 import com.cambio.game.engine.Command.SkipPower;
+import com.cambio.game.engine.Command.Stack;
 import com.cambio.game.engine.Command.SwapDrawn;
 import com.cambio.game.engine.Command.TakeDiscard;
 import com.cambio.game.engine.Command.UseAce;
 import com.cambio.game.engine.Command.UseJack;
 import com.cambio.game.engine.Command.UseKing;
 import com.cambio.game.engine.Command.UseQueen;
+import com.cambio.game.engine.GameEvent.CardStacked;
 import com.cambio.game.engine.GameEvent.DrawPileReshuffled;
 import com.cambio.game.engine.GameEvent.DrawnCardRevealed;
 import com.cambio.game.engine.GameEvent.DrewFromDeck;
+import com.cambio.game.engine.GameEvent.GameEndedTooFewPlayers;
 import com.cambio.game.engine.GameEvent.HeldCardReleased;
 import com.cambio.game.engine.GameEvent.PeekEnded;
+import com.cambio.game.engine.GameEvent.PenaltyCardDealt;
+import com.cambio.game.engine.GameEvent.PenaltyPointsGiven;
+import com.cambio.game.engine.GameEvent.PlayerLeft;
 import com.cambio.game.engine.GameEvent.PlayerMarkedAway;
 import com.cambio.game.engine.GameEvent.PlayerReturned;
 import com.cambio.game.engine.GameEvent.PowerSkipReason;
+import com.cambio.game.engine.GameEvent.RoundEndedByEmptyHand;
 import com.cambio.game.engine.GameEvent.SkipReason;
+import com.cambio.game.engine.GameEvent.StackWindowClosed;
+import com.cambio.game.engine.GameEvent.StackWindowOpened;
 import com.cambio.game.engine.GameEvent.SwappedIntoSlot;
 import com.cambio.game.engine.GameEvent.ThrewDrawnCard;
 import com.cambio.game.engine.GameEvent.TookDiscard;
 import com.cambio.game.engine.GameEvent.TurnSkipped;
 import com.cambio.game.engine.GameEvent.TurnStarted;
+import com.cambio.game.engine.GameEvent.WrongStackRevealed;
 import com.cambio.game.engine.IllegalCommandException.Reason;
 
 /**
  * Applies commands to a game and says what happened. Every command is checked first and a refused
  * command throws {@link IllegalCommandException} without touching the state. The engine has no
- * timers: the service layer calls {@link #endPeek} and {@link #expireTurn} when its timers fire.
+ * timers: the service layer calls {@link #endPeek}, {@link #expireTurn}, {@link #expirePower} and
+ * {@link #closeStackWindow} when its timers fire.
  */
 public final class GameEngine {
 
@@ -42,6 +53,7 @@ public final class GameEngine {
 
 	private final DeckShuffler shuffler;
 	private final PowerResolver powers = new PowerResolver();
+	private final StackValidator stacks = new StackValidator();
 
 	public GameEngine(RandomGenerator random) {
 		this.shuffler = new DeckShuffler(random);
@@ -72,7 +84,8 @@ public final class GameEngine {
 			case UseAce c -> usePower(game, c, events -> powers.useAce(game, c, events), false);
 			case AceSwap c -> usePower(game, c, events -> powers.aceSwap(game, c, events), true);
 			case UseKing c -> usePower(game, c, events -> powers.useKing(game, c, events), true);
-			case SkipPower c -> usePower(game,  c, events -> powers.skip(game, PowerSkipReason.SKIPPED, events), true);
+			case SkipPower c -> usePower(game, c, events -> powers.skip(game, PowerSkipReason.SKIPPED, events), true);
+			case Stack c -> stack(game, c);
 		};
 	}
 
@@ -119,14 +132,40 @@ public final class GameEngine {
 		return events;
 	}
 
-	/** Runs one power action; the turn ends when the power is finished (Ace part one leaves it open). */
+	/** R-STACK-02 to R-STACK-06: any player may stack, as often as they like, while the window is open. */
+	private List<GameEvent> stack(Game game, Stack command) {
+		PlayerState player = requirePlayer(game, command.playerId());
+		Slot slot = stacks.requireStackable(game, player, command);
+		List<GameEvent> events = new ArrayList<>();
+		if (player.isAway()) {
+			player.markActive();
+			events.add(new PlayerReturned(player.playerId()));
+		}
+		CardInstance card = slot.card();
+		if (stacks.matches(game.stackWindow(), slot)) {
+			// R-POWER-06: a stacked card never gives its power.
+			slot.clear();
+			game.putOnDiscard(card);
+			events.add(new CardStacked(player.playerId(), slot.index(), card));
+			if (player.hand().isEmpty() && game.emptiedHandPlayerId() == null) {
+				game.setEmptiedHandPlayerId(player.playerId());
+			}
+		} else {
+			// R-STACK-05: the card never leaves its slot.
+			events.add(new WrongStackRevealed(player.playerId(), slot.index(), card));
+			givePenalty(game, player, events);
+		}
+		return events;
+	}
+
+	/** Runs one power action; the stack window opens when the power is finished (Ace part one leaves it open). */
 	private List<GameEvent> usePower(Game game, Command command, java.util.function.Consumer<List<GameEvent>> action,
 			boolean finishesPower) {
 		requireTurnAction(game, command, Phase.AWAITING_POWER);
 		List<GameEvent> events = new ArrayList<>();
 		action.accept(events);
 		if (finishesPower) {
-			finishTurn(game, events);
+			finishAction(game, events);
 		}
 		return events;
 	}
@@ -138,11 +177,31 @@ public final class GameEngine {
 		requirePhase(game, Phase.AWAITING_POWER);
 		List<GameEvent> events = new ArrayList<>();
 		powers.skip(game, PowerSkipReason.EXPIRED, events);
-		finishTurn(game, events);
+		finishAction(game, events);
 		return events;
 	}
 
-	/** R-TURN-09: the turn timer ran out. The turn is skipped; three skips in a row mark the player away. */
+	/** R-STACK-08: closes the window, then the next turn starts, or the round ends if a hand was emptied (R-STACK-11). */
+	public List<GameEvent> closeStackWindow(Game game, long windowId) {
+		if (game.stackWindow() == null || game.stackWindow().id() != windowId) {
+			throw new IllegalCommandException(Reason.STALE_WINDOW);
+		}
+		game.clearStackWindow();
+		List<GameEvent> events = new ArrayList<>();
+		events.add(new StackWindowClosed(windowId));
+		if (game.emptiedHandPlayerId() != null) {
+			game.setPhase(Phase.ROUND_OVER);
+			events.add(new RoundEndedByEmptyHand(game.emptiedHandPlayerId()));
+		} else {
+			startNextTurn(game, events);
+		}
+		return events;
+	}
+
+	/**
+	 * R-TURN-09: the turn timer ran out. The turn is skipped and costs a penalty card; three skips in
+	 * a row mark the player away.
+	 */
 	public List<GameEvent> expireTurn(Game game) {
 		if (game.phase() != Phase.TURN_START && game.phase() != Phase.AWAITING_PLACEMENT) {
 			throw new IllegalCommandException(Reason.WRONG_PHASE);
@@ -150,13 +209,17 @@ public final class GameEngine {
 		PlayerState player = game.currentPlayer();
 		List<GameEvent> events = new ArrayList<>();
 		if (game.isHoldingCard()) {
-			// Open question OQ-16: a held card goes face up on the discard pile and triggers no power.
+			// OQ-16: a held card goes face up on the discard pile; it gives no power and opens no window.
 			CardInstance card = game.releaseHeldCard();
 			game.putOnDiscard(card);
 			events.add(new HeldCardReleased(player.playerId(), card));
 		}
 		player.recordSkip();
 		events.add(new TurnSkipped(player.playerId(), SkipReason.TIMEOUT));
+		// Only reachable for an away player when everyone is away; they are not punished further.
+		if (!player.isAway()) {
+			givePenalty(game, player, events);
+		}
 		if (player.consecutiveSkips() >= SKIPS_BEFORE_AWAY && !player.isAway()) {
 			player.markAway();
 			events.add(new PlayerMarkedAway(player.playerId()));
@@ -167,12 +230,72 @@ public final class GameEngine {
 
 	/** R-TURN-09: an away player acted again, so their turns count again. */
 	public List<GameEvent> playerReturned(Game game, String playerId) {
-		PlayerState player = game.playerById(playerId);
-		if (player == null) {
-			throw new IllegalCommandException(Reason.NOT_A_PLAYER);
-		}
-		player.markActive();
+		requirePlayer(game, playerId).markActive();
 		return new ArrayList<>(List.of(new PlayerReturned(playerId)));
+	}
+
+	/**
+	 * R-ROOM-08: a player leaves for good. Their cards go face down under the draw pile (mixed, so
+	 * nobody can follow a card they once saw) and the others play on.
+	 */
+	public List<GameEvent> playerLeft(Game game, String playerId) {
+		PlayerState player = requirePlayer(game, playerId);
+		boolean wasCurrent = game.currentPlayer() == player;
+		List<CardInstance> returned = new ArrayList<>();
+		for (Slot slot : player.hand().slots()) {
+			if (slot.isOccupied()) {
+				returned.add(slot.card());
+				slot.clear();
+			}
+		}
+		if (wasCurrent && game.isHoldingCard()) {
+			boolean fromDiscard = game.isHeldFromDiscard();
+			CardInstance held = game.releaseHeldCard();
+			if (fromDiscard) {
+				game.putOnDiscard(held);
+			} else {
+				returned.add(held);
+			}
+		}
+		game.drawPile().addToBottom(shuffler.shuffle(returned));
+		player.markLeft();
+		if (playerId.equals(game.emptiedHandPlayerId())) {
+			// Someone else may have emptied their hand in the same window.
+			game.setEmptiedHandPlayerId(game.players().stream().filter(p -> !p.hasLeft() && p.hand().isEmpty())
+					.map(PlayerState::playerId).findFirst().orElse(null));
+		}
+		List<GameEvent> events = new ArrayList<>();
+		events.add(new PlayerLeft(playerId, returned.size()));
+		continueWithout(game, wasCurrent, events);
+		return events;
+	}
+
+	private void continueWithout(Game game, boolean wasCurrent, List<GameEvent> events) {
+		if (game.phase() == Phase.ROUND_OVER || game.phase() == Phase.GAME_OVER) {
+			return;
+		}
+		if (game.remainingPlayers() < GameSetup.MIN_PLAYERS) {
+			game.clearPower();
+			game.clearStackWindow();
+			game.setPhase(Phase.GAME_OVER);
+			events.add(new GameEndedTooFewPlayers());
+			return;
+		}
+		if (!wasCurrent) {
+			return;
+		}
+		switch (game.phase()) {
+			case PEEK -> advanceToNextRemaining(game);
+			case TURN_START, AWAITING_PLACEMENT -> startNextTurn(game, events);
+			case AWAITING_POWER -> {
+				// The power card was thrown normally, so the others still get their stack window.
+				game.clearPower();
+				openStackWindow(game, events);
+			}
+			default -> {
+				// STACK_WINDOW: closing it passes the turn on from this seat.
+			}
+		}
 	}
 
 	// ---------- checks ----------
@@ -183,11 +306,17 @@ public final class GameEngine {
 		}
 	}
 
-	/** Every turn action needs the right phase and the player whose turn it is (R-SEC-03). */
-	private static void requireTurnAction(Game game, Command command, Phase expected) {
-		if (game.playerById(command.playerId()) == null) {
+	private static PlayerState requirePlayer(Game game, String playerId) {
+		PlayerState player = game.playerById(playerId);
+		if (player == null || player.hasLeft()) {
 			throw new IllegalCommandException(Reason.NOT_A_PLAYER);
 		}
+		return player;
+	}
+
+	/** Every turn action needs the right phase and the player whose turn it is (R-SEC-03). */
+	private static void requireTurnAction(Game game, Command command, Phase expected) {
+		requirePlayer(game, command.playerId());
 		requirePhase(game, expected);
 		if (!game.currentPlayer().playerId().equals(command.playerId())) {
 			throw new IllegalCommandException(Reason.NOT_YOUR_TURN);
@@ -198,36 +327,65 @@ public final class GameEngine {
 
 	/** Takes the top draw card. R-DECK-02: if the pile is empty, the discard pile (minus its top) is reshuffled into it first. */
 	private CardInstance drawFromPile(Game game, List<GameEvent> events) {
+		if (!canDraw(game)) {
+			throw new IllegalCommandException(Reason.DECK_EMPTY);
+		}
 		if (game.drawPile().isEmpty()) {
-			// R-DECK-03: nothing to reshuffle (every other card is in a hand), so drawing is unavailable.
-			if (game.discardSize() <= 1) {
-				throw new IllegalCommandException(Reason.DECK_EMPTY);
-			}
 			game.drawPile().refill(shuffler.shuffle(game.takeAllDiscardExceptTop()));
 			events.add(new DrawPileReshuffled(game.drawPile().size()));
 		}
 		return game.drawPile().draw();
 	}
 
+	/** R-DECK-03: false when the draw pile is empty and there is nothing under the discard top to reshuffle. */
+	private static boolean canDraw(Game game) {
+		return !game.drawPile().isEmpty() || game.discardSize() > 1;
+	}
+
+	/** R-PEN-01: one unknown card as a new last slot; R-PEN-02: points when no card can be dealt. */
+	private void givePenalty(Game game, PlayerState player, List<GameEvent> events) {
+		if (canDraw(game)) {
+			Slot slot = player.hand().append(drawFromPile(game, events));
+			events.add(new PenaltyCardDealt(player.playerId(), slot.index()));
+		} else {
+			int points = game.settings().undealtPenaltyPoints();
+			player.addPenaltyPoints(points);
+			events.add(new PenaltyPointsGiven(player.playerId(), points));
+		}
+	}
+
 	// R-TURN-06: a card put on the discard pile by a normal action gives its power, even a swapped-out unknown card.
-	// The power resolves first, then (step 1.6, R-STACK-08) the stack window opens, then the turn passes.
+	// R-STACK-08: the power resolves first, then the stack window opens, then the turn passes.
 	private void afterNormalDiscard(Game game, CardInstance discarded, List<GameEvent> events) {
 		if (powers.begin(game, discarded, events)) {
 			return;
 		}
-		finishTurn(game, events);
+		finishAction(game, events);
 	}
 
-	private void finishTurn(Game game, List<GameEvent> events) {
+	/** The current player has done their part of the turn; now everyone may stack. */
+	private void finishAction(Game game, List<GameEvent> events) {
 		game.currentPlayer().markActive();
-		startNextTurn(game, events);
+		openStackWindow(game, events);
+	}
+
+	private void openStackWindow(Game game, List<GameEvent> events) {
+		StackWindow window = game.openStackWindow();
+		events.add(new StackWindowOpened(window.id(), window.rank()));
+	}
+
+	/** Moves to the next seat whose player has not left (R-ROOM-08). */
+	private static void advanceToNextRemaining(Game game) {
+		do {
+			game.advanceToNextPlayer();
+		} while (game.currentPlayer().hasLeft());
 	}
 
 	/** Passes the turn clockwise (R-SETUP-06). Away players are skipped automatically (R-TURN-09). */
 	private void startNextTurn(Game game, List<GameEvent> events) {
 		game.setPhase(Phase.TURN_START);
-		for (int tried = 0; tried < game.players().size(); tried++) {
-			game.advanceToNextPlayer();
+		for (int tried = 0; tried < game.remainingPlayers(); tried++) {
+			advanceToNextRemaining(game);
 			if (!game.currentPlayer().isAway()) {
 				break;
 			}

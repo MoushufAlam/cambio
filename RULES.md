@@ -60,9 +60,9 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 | R-TURN-04 | [C] swap, [D] no put-back | A card taken from the discard pile must be swapped into one of the player's occupied slots, known or unknown. It cannot be put back. | TurnFlowTest#r_turn_04_* |
 | R-TURN-05 | [C] | A card swapped into a hand stays face down to everyone, including its owner. The owner only knows it if they remember it. | TurnFlowTest#r_turn_05_* |
 | R-TURN-06 | [C] | Any card that goes onto the discard pile through a normal action (thrown drawn card, or old card replaced by a swap) triggers its power if it is an Ace, Jack, Queen or King. This is true even if it was an unknown card from a slot. Stacked cards never trigger powers (R-POWER-06). | PowerTest#r_turn_06_* (stacked cards never trigger: 1.6) |
-| R-TURN-07 | [C] | Positions are absolute. Slot numbers never change. A stacked card leaves its slot empty. A penalty card gets a new slot number at the end. A returned wrong-stack card goes back to its original slot. | — |
+| R-TURN-07 | [C] | Positions are absolute. Slot numbers never change. A stacked card leaves its slot empty. A penalty card gets a new slot number at the end. A returned wrong-stack card goes back to its original slot. | StackTest#r_turn_07_*, r_stack_04_* |
 | R-TURN-08 | [D] | A card cannot be swapped into an empty slot. Powers can only target occupied slots. | TurnFlowTest#r_turn_08_* |
-| R-TURN-09 | [D] | Turn timer 60 seconds (host setting, 0 = off). On timeout the turn is skipped. Three skips in a row marks the player away (their turns are skipped automatically until they act). | TurnFlowTest#r_turn_09_* (engine only; timers in 2.3) |
+| R-TURN-09 | [C] timeout penalty, [D] rest | Turn timer 60 seconds (host setting, 0 = off). On timeout the turn is skipped and the player gets a penalty card (R-PEN-01). A card they were holding goes face up on the discard pile with no power and no stack window. Three skips in a row marks the player away (their turns are skipped automatically until they act); automatic skips cost no further penalty. | TurnFlowTest#r_turn_09_* (engine only; timers in 2.3) |
 
 ## 6. Powers
 
@@ -75,35 +75,35 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | R-POWER-03 | [C] | **Queen:** privately view one of your own occupied slots. | PowerTest#r_power_03_* |
 | R-POWER-04 | [C] | **Jack:** privately view one occupied slot of an opponent. | PowerTest#r_power_04_* |
 | R-POWER-05 | [D] | The power must be used within 12 seconds (host setting 5 to 30). Expiry counts as a skip. | PowerTest#r_power_05_*, GameSettingsTest#r_power_05_* |
-| R-POWER-06 | [C] | A card thrown by stacking never triggers its power, even if it is an Ace, Jack, Queen or King. | — |
+| R-POWER-06 | [C] | A card thrown by stacking never triggers its power, even if it is an Ace, Jack, Queen or King. | StackTest#r_power_06_* |
 | R-POWER-07 | [D] | When a swap (Ace or King) happens, everyone is told which two slots swapped places (as they would see cards move on a real table), but not what the cards are. | PowerTest#r_power_01_aceViewThenSwap, PowerTest#r_power_02_kingBlindSwap |
 | R-POWER-08 | [D] | If no opponent has an occupied slot, a power that needs a target is skipped automatically. | PowerTest#r_power_08_* |
-| R-POWER-09 | [C] | What a player learned through a power can be used immediately, including stacking: for example a Queen power shows an unknown card that is itself a Queen, and the player may stack it in the stack window that follows. | — |
+| R-POWER-09 | [C] | What a player learned through a power can be used immediately, including stacking: for example a Queen power shows an unknown card that is itself a Queen, and the player may stack it in the stack window that follows. | StackTest#r_power_09_* |
 
 ## 7. Stacking
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-STACK-01 | [C] | After a card is put on the discard pile by a normal action, a stack window opens for all players, including the player who threw it. | — |
-| R-STACK-02 | [C] | During the window a player may try to throw one of their own cards that has the same **rank** as the card that opened the window (suit does not matter; 4 of spades matches 4 of hearts; King matches King). | — |
-| R-STACK-03 | [C] | A player can only stack their own cards. They cannot stack another player's card. | — |
-| R-STACK-04 | [C] | **Correct stack:** the card goes onto the discard pile and its slot becomes empty permanently. The hand is smaller, so the total is lower. | — |
-| R-STACK-05 | [C] | **Wrong stack:** the card is not thrown; it goes back to the exact same slot. It is shown to everyone (R-PEN-03) and the player gets a penalty card (R-PEN-01). | — |
-| R-STACK-06 | [D] | Several players may stack in the same window. A player holding several matching cards may stack each of them, one action per card. The window does not extend. | — |
-| R-STACK-07 | [D] | The window lasts 5 seconds (host setting 3 to 10), owned by the server. Each window has an ID. Attempts for a closed or older window are ignored with no penalty. | — |
-| R-STACK-08 | [D] | Order of events when a power card is thrown: the power resolves first, then the stack window opens, so what a player just learned or received can be stacked. For a non-power card the window opens at once. The next turn starts after the window closes. | — |
-| R-STACK-09 | [D] | A stack attempt is judged against the player's hand at the moment the server processes it, in the order the server receives attempts. | — |
-| R-STACK-10 | [C] | A stack attempt does not need the player to "know" the card. A wrong guess is simply a wrong stack. | — |
-| R-STACK-11 | [D] | If a correct stack empties a player's hand, the round ends (R-CAMBIO-06) after the window closes. | — |
+| R-STACK-01 | [C] | After a card is put on the discard pile by a normal action, a stack window opens for all players, including the player who threw it. | StackTest#r_stack_01_*, r_stack_06_throwerStacksTwoOwnCards |
+| R-STACK-02 | [C] | During the window a player may try to throw one of their own cards that has the same **rank** as the card that opened the window (suit does not matter; 4 of spades matches 4 of hearts; King matches King). | StackTest#r_stack_04_*, r_stack_05_* |
+| R-STACK-03 | [C] | A player can only stack their own cards. They cannot stack another player's card. | StackTest#r_stack_03_* |
+| R-STACK-04 | [C] | **Correct stack:** the card goes onto the discard pile and its slot becomes empty permanently. The hand is smaller, so the total is lower. | StackTest#r_stack_04_* |
+| R-STACK-05 | [C] | **Wrong stack:** the card is not thrown; it goes back to the exact same slot. It is shown to everyone (R-PEN-03) and the player gets a penalty card (R-PEN-01). | StackTest#r_stack_05_* |
+| R-STACK-06 | [D] | Several players may stack in the same window. A player holding several matching cards may stack each of them, one action per card. The window does not extend. | StackTest#r_stack_06_* |
+| R-STACK-07 | [D] | The window lasts 5 seconds (host setting 3 to 10), owned by the server. Each window has an ID. Attempts for a closed or older window are ignored with no penalty. | StackTest#r_stack_07_*, GameSettingsTest#r_stack_07_* (clock: 2.3) |
+| R-STACK-08 | [D] | Order of events when a power card is thrown: the power resolves first, then the stack window opens, so what a player just learned or received can be stacked. For a non-power card the window opens at once. The next turn starts after the window closes. | StackTest#r_stack_01_*, r_power_09_* |
+| R-STACK-09 | [D] | A stack attempt is judged against the player's hand at the moment the server processes it, in the order the server receives attempts. | StackTest#r_stack_09_* (parallel: 2.3) |
+| R-STACK-10 | [C] | A stack attempt does not need the player to "know" the card. A wrong guess is simply a wrong stack. | StackTest#r_stack_10_* |
+| R-STACK-11 | [D] | If a correct stack empties a player's hand, the round ends (R-CAMBIO-06) after the window closes. | StackTest#r_stack_11_* |
 
 ## 8. Penalties
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-PEN-01 | [C] | A penalty is one extra unknown card from the top of the draw pile, added face down as a new slot at the end of the player's hand. The owner is not shown it. | — |
-| R-PEN-02 | [D] / [O] | If no card can be dealt (draw pile and reshuffle are both empty), the player instead receives **+50 round points per undealt penalty card** (host setting). | — |
-| R-PEN-03 | [C] | After a wrong stack, the wrongly stacked card is revealed to all players. | — |
-| R-PEN-04 | [D] | The reveal in R-PEN-03 is a 3-second flash. It is not a permanent marker; after it, the card is face down like the others and players must remember it. | — |
+| R-PEN-01 | [C] | A penalty is one extra unknown card from the top of the draw pile, added face down as a new slot at the end of the player's hand. The owner is not shown it. | StackTest#r_stack_05_*, r_pen_01_* |
+| R-PEN-02 | [D] / [O] | If no card can be dealt (draw pile and reshuffle are both empty), the player instead receives **+50 round points per undealt penalty card** (host setting). | StackTest#r_pen_02_* |
+| R-PEN-03 | [C] | After a wrong stack, the wrongly stacked card is revealed to all players. | StackTest#r_stack_05_* |
+| R-PEN-04 | [D] | The reveal in R-PEN-03 is a 3-second flash. It is not a permanent marker; after it, the card is face down like the others and players must remember it. | not yet: the 3-second timing belongs to the service (2.3) |
 
 ## 9. Cambio and ending a round
 
@@ -114,7 +114,7 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | R-CAMBIO-03 | [C] | When Cambio is called the round ends at once. Nobody gets a last turn. | — |
 | R-CAMBIO-04 | [C] | All hands are revealed and each player's total is computed. | — |
 | R-CAMBIO-05 | [C] | The caller is **correct** only if their total is strictly the lowest. If another player has an equal or lower total, the caller is **wrong** (a tie is a penalty). | — |
-| R-CAMBIO-06 | [C] | A player with no cards left ends the round automatically, as an automatic Cambio. | — |
+| R-CAMBIO-06 | [C] | A player with no cards left ends the round automatically, as an automatic Cambio. | StackTest#r_stack_11_* (scoring: 1.7) |
 | R-CAMBIO-07 | [D] | An automatic Cambio is judged by R-CAMBIO-05 like a normal call (total 0 is lowest unless someone else also has 0). | — |
 
 ## 10. Scoring
@@ -139,6 +139,7 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | R-ROOM-05 | [D] | If the host leaves, the player who joined earliest becomes host. | — |
 | R-ROOM-06 | [D] | A room with nobody connected for 10 minutes is deleted. | — |
 | R-ROOM-07 | [C] | The game is for laptops and tablets. Phone-size screens see a block screen asking them to use a laptop or tablet. | — |
+| R-ROOM-08 | [C] cards under the draw pile, [D] rest | When a player leaves the game for good (or their 10 minutes in R-ROOM-04 run out), their cards go face down, mixed, under the draw pile, not on the discard pile. Turns pass over their seat and the others play on. A drawn card they were holding goes under the draw pile too; a taken discard goes back on the discard pile. If only one player is left the game ends. | PlayerLeftTest#r_room_08_* |
 
 ## 12. Chat
 
@@ -170,23 +171,23 @@ Answer in step 0.7. "Accept" means the default stays. Anything unanswered keeps 
 
 | ID | Question | Default | Needed before | Answer (owner) |
 |---|---|---|---|---|
-| OQ-01 | Which two slots are peeked at the start? | Slots 1 and 2, fixed | 1.3 | |
-| OQ-02 | Flip a card to start the discard pile? | Yes, no power, no window | 1.3 | |
-| OQ-03 | Power resolves first, then stack window (R-STACK-08)? Or stack window first? | Power first | 1.6 | |
-| OQ-04 | No-card penalty fallback: +50 per undealt penalty card, or +50 to everyone who has had a penalty that round? | +50 per undealt card | 1.6 | |
-| OQ-05 | Does a correct caller get a bonus (for example 0 for the round)? | No bonus; their total counts | 1.7 | |
-| OQ-06 | Can King swap two opponents' cards with each other? | No, own card with an opponent's | 1.5 | |
-| OQ-07 | Jokers? | None | 1.2 | |
-| OQ-08 | Can a player skip a power? | Yes | 1.5 | |
-| OQ-09 | Tie for lowest cumulative score at game end: shared win or tiebreak? | Shared win | 1.7 | |
-| OQ-10 | When a swap happens, are the swapped slots announced to everyone (R-POWER-07)? | Yes | 1.5 | |
-| OQ-11 | Stack window length and can one player stack several cards in one window? | 5 s, yes | 1.6 | |
-| OQ-12 | Turn timer and away rule (R-TURN-09)? | 60 s, 3 skips = away | 2.3 | |
-| OQ-13 | Minimum players? | 2 | 1.3 | |
-| OQ-14 | Can a player who took the discard top put it back? | No | 1.4 | |
-| OQ-15 | Cambio only at the start of a turn (before taking a card)? | Yes | 1.7 | |
-| OQ-16 | The turn timer runs out while a player holds a card they took. What happens to it? | A drawn card goes face up on the discard pile with no power; a taken discard goes back on the discard pile; the turn is skipped | 2.3 | |
-| OQ-18 | When someone looks at a card with a power (Queen, Jack, Ace), does the table see who looked at which slot (never the card)? | Yes, like at a real table; swaps are always announced (R-POWER-07) | 1.5 | |
+| OQ-01 | Which two slots are peeked at the start? | Slots 1 and 2, fixed | 1.3 | Default kept (owner left it to Claude, D-030) |
+| OQ-02 | Flip a card to start the discard pile? | Yes, no power, no window | 1.3 | Default kept (owner left it to Claude, D-030) |
+| OQ-03 | Power resolves first, then stack window (R-STACK-08)? Or stack window first? | Power first | 1.6 | Default kept (owner left it to Claude, D-030) |
+| OQ-04 | No-card penalty fallback: +50 per undealt penalty card, or +50 to everyone who has had a penalty that round? | +50 per undealt card | 1.6 | Default kept (owner left it to Claude, D-030) |
+| OQ-05 | Does a correct caller get a bonus (for example 0 for the round)? | No bonus; their total counts | 1.7 | Default kept (owner left it to Claude, D-030) |
+| OQ-06 | Can King swap two opponents' cards with each other? | No, own card with an opponent's | 1.5 | Default kept (owner left it to Claude, D-030) |
+| OQ-07 | Jokers? | None | 1.2 | Default kept (owner left it to Claude, D-030) |
+| OQ-08 | Can a player skip a power? | Yes | 1.5 | Default kept (owner left it to Claude, D-030) |
+| OQ-09 | Tie for lowest cumulative score at game end: shared win or tiebreak? | Shared win | 1.7 | Default kept (owner left it to Claude, D-030) |
+| OQ-10 | When a swap happens, are the swapped slots announced to everyone (R-POWER-07)? | Yes | 1.5 | Default kept (owner left it to Claude, D-030) |
+| OQ-11 | Stack window length and can one player stack several cards in one window? | 5 s, yes | 1.6 | Default kept (owner left it to Claude, D-030) |
+| OQ-12 | Turn timer and away rule (R-TURN-09)? | 60 s, 3 skips = away | 2.3 | Default kept (owner left it to Claude, D-030) |
+| OQ-13 | Minimum players? | 2 | 1.3 | Default kept (owner left it to Claude, D-030) |
+| OQ-14 | Can a player who took the discard top put it back? | No | 1.4 | Default kept (owner left it to Claude, D-030) |
+| OQ-15 | Cambio only at the start of a turn (before taking a card)? | Yes | 1.7 | Default kept (owner left it to Claude, D-030) |
+| OQ-16 | The turn timer runs out while a player holds a card they took. What happens to it? | A drawn card goes face up on the discard pile with no power; a taken discard goes back on the discard pile; the turn is skipped | 2.3 | The player gets a penalty card for the timeout (owner, 2026-12-15); what happens to the held card stays as the default |
+| OQ-18 | When someone looks at a card with a power (Queen, Jack, Ace), does the table see who looked at which slot (never the card)? | Yes, like at a real table; swaps are always announced (R-POWER-07) | 1.5 | Yes: everyone sees which slot is touched, only the power user sees the card (owner, 2026-12-15) |
 | OQ-17 | How does an away player (3 skipped turns, R-TURN-09) come back? | Any action by them clears away (in the app: a "I'm back" button or any move), the engine has `playerReturned` | 2.3 | |
 
 ---
@@ -197,3 +198,5 @@ Answer in step 0.7. "Accept" means the default stays. Anything unanswered keeps 
 |---|---|---|---|---|
 | 2026-12-15 | all | Initial rulebook written from owner's description | — | D-001 |
 | 2026-12-15 | R-POWER-05 | Host setting range 5 to 30 seconds (default stays 12). Number of rounds (R-SETUP-05) has no maximum: the host decides. | Owner asked Claude to choose a realistic power time and said rounds are the host's choice | D-029 |
+| 2026-12-15 | R-TURN-09 | A turn timeout also costs a penalty card | Owner | D-031 |
+| 2026-12-15 | R-ROOM-08 | New rule: a leaving player's cards go under the draw pile | Owner | D-032 |
