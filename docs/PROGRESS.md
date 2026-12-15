@@ -5,27 +5,26 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 1 (Rules engine), started before Phase 0 finished at the owner's request. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 1.7 built and tested, waiting for the owner; next is 1.8
+- **Step:** 1.8 built and tested, waiting for the owner; next is 1.9
 - **Phase file to read:** `docs/plan/PHASE_1_RULES_ENGINE.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
-- **Branches (not merged, not pushed):** stacked `step/1.1-backend-scaffold` -> `1.2-cards-deck` -> `1.3-setup-dealing` -> `1.4-turn-flow` -> `1.5-powers` -> `1.6-stack-penalties` -> `1.7-cambio-scoring` (current). `main` is at `830a780` and is pushed to https://github.com/MoushufAlam/cambio (private).
-- **Latest commit:** see `git log -1` on `step/1.7-cambio-scoring`. 165 backend tests pass.
+- **Branches (not merged, not pushed):** stacked `step/1.1-backend-scaffold` -> `1.2-cards-deck` -> `1.3-setup-dealing` -> `1.4-turn-flow` -> `1.5-powers` -> `1.6-stack-penalties` -> `1.7-cambio-scoring` -> `1.8-views-leak-tests` (current). `main` is at `830a780` and is pushed to https://github.com/MoushufAlam/cambio (private).
+- **Latest commit:** see `git log -1` on `step/1.8-views-leak-tests`. 170 backend tests pass.
 - **Latest tag:** none
 
 ## Next action (exact)
 
-**Recommended model:** opusplan for 1.8 (player views and the leak test); use `/model opus` if the plan for the view type feels shaky.
+**Recommended model:** sonnet is enough for 1.9 (simulator and fuzz test: mostly mechanical); opusplan is also fine.
 
 Owner (when back, none urgent):
-1. Step 1.7: check at least two of the 3 hand-computed scoring examples in `docs/TEST_LOG.md` entry T-0010.
-2. OQ-20: Cambio is judged on card totals only; penalty points and the +20 / +10 are added after. OK?
-3. OQ-19: the host's powers (settings changes only between rounds, put an absent player away, remove an absent player). OK?
+1. Step 1.8: read the two sample payloads in `docs/evidence/T-0011_step-1.8_sample-payloads.txt`: p1's `reveals` shows the 8 of spades in their own slot 3, p2's `reveals` is empty. Confirm p2's payload has no value for p1's hidden cards.
+2. OQ-21: a card seen through a power stays visible for 8 seconds, like the start-of-round peek. OK, or another time?
 
 Then paste:
 
 ```
-Continue with step 1.8 (player views and leak tests) from docs/plan/PHASE_1_RULES_ENGINE.md on a new branch step/1.8-views-leak-tests, building on step/1.7-cambio-scoring.
+Continue with step 1.9 (simulator and fuzz tests) from docs/plan/PHASE_1_RULES_ENGINE.md on a new branch step/1.9-simulator-fuzz, building on step/1.8-views-leak-tests.
 ```
 
 Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase exit).
@@ -63,8 +62,8 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 1.4 | Peek and turn flow | DONE | Claude | 2026-12-15 | T-0006. Manual verify: NO. |
 | 1.5 | Powers | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0007. Owner confirmed who sees what when a power is used (D-033). |
 | 1.6 | Stack window and penalties | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0009. Owner answers built in (D-031 to D-034). |
-| 1.7 | Cambio, scoring, multi-round game | TESTING | Claude | 2026-12-15 | 165 tests pass (T-0010). Manual verify: YES: check 2 of the 3 hand-computed examples in T-0010. |
-| 1.8 | Player views and leak tests | TODO | | | |
+| 1.7 | Cambio, scoring, multi-round game | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0010. Owner confirmed the scoring rules in OQ-20 (+10 to others for a correct call, +20 to a wrong caller). The owner did not hand-check the example numbers; Claude did. |
+| 1.8 | Player views and leak tests | TESTING | Claude | 2026-12-15 | 170 tests pass (T-0011). Manual verify: YES: read the sample payloads in docs/evidence/T-0011_step-1.8_sample-payloads.txt. |
 | 1.9 | Simulator and fuzz tests | TODO | | | |
 | 1.10 | Phase 1 exit review | TODO | | | |
 | 2.1 | Rooms and guest identity (REST) | TODO | | | |
@@ -130,3 +129,4 @@ Still without limits, so the code only refuses nonsense: turn timer (R-TURN-09) 
 | 3 | 2026-12-15 | 1 / 1.4 to 1.5 | Power time range and no round maximum (D-029); peek end, turn flow, reshuffle, timeouts, away players; the four powers. 123 tests pass | T-0006, T-0007 | none | Step 1.6 (use Opus) |
 | 4 | 2026-12-15 | 1 / 1.6 | Owner answers (D-030 to D-033); stack window, penalties, timeout penalty, leaving players. 147 tests pass | T-0008, T-0009 | none | Step 1.7 |
 | 5 | 2026-12-15 | 1 / 1.7 | Away rule and left players confirmed, host powers recorded (D-034); Cambio, scoring, rounds, standings. 165 tests pass | T-0010 | none | Step 1.8 |
+| 6 | 2026-12-15 | 1 / 1.8 | Owner confirmed OQ-19 and OQ-20 (D-035, D-036); player views, event projection, reveals with expiry, leak test. 170 tests pass | T-0011 | none | Step 1.9 |

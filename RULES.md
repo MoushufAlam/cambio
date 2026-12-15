@@ -35,9 +35,9 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-PEEK-01 | [C] | At the start of a round every player may see two of their own cards for a short window, then those cards are hidden again. | — |
+| R-PEEK-01 | [C] | At the start of a round every player may see two of their own cards for a short window, then those cards are hidden again. | ViewLeakTest#r_sec_02_noPayloadHoldsAForbiddenCard (peek step) |
 | R-PEEK-02 | [D] | The two cards are slots 1 and 2. The window is 8 seconds (host setting 3 to 15). | GameSetupTest#r_peek_02_*, GameSettingsTest#r_peek_02_* (timing: 1.4) |
-| R-PEEK-03 | [C] | A player may never look at their own cards at any other time, except through a Queen power, a drawn card they are holding, or an Ace power view. | — |
+| R-PEEK-03 | [C] | A player may never look at their own cards at any other time, except through a Queen power, a drawn card they are holding, or an Ace power view. | ViewLeakTest#r_sec_02_noPayloadHoldsAForbiddenCard, r_peek_03_samplePayloadsForTheOwner |
 | R-PEEK-04 | [D] | If a player leaves the screen (tab hidden, window blurred, full screen exited) during any reveal, the reveal is hidden at once and the table is told "<name> left the screen during a reveal". | — |
 | R-PEEK-05 | [D] | The first turn starts when every player's peek window has ended. | TurnFlowTest#r_peek_05_* |
 
@@ -102,8 +102,8 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 |---|---|---|---|
 | R-PEN-01 | [C] | A penalty is one extra unknown card from the top of the draw pile, added face down as a new slot at the end of the player's hand. The owner is not shown it. | StackTest#r_stack_05_*, r_pen_01_* |
 | R-PEN-02 | [D] / [O] | If no card can be dealt (draw pile and reshuffle are both empty), the player instead receives **+50 round points per undealt penalty card** (host setting). | StackTest#r_pen_02_* |
-| R-PEN-03 | [C] | After a wrong stack, the wrongly stacked card is revealed to all players. | StackTest#r_stack_05_* |
-| R-PEN-04 | [D] | The reveal in R-PEN-03 is a 3-second flash. It is not a permanent marker; after it, the card is face down like the others and players must remember it. | not yet: the 3-second timing belongs to the service (2.3) |
+| R-PEN-03 | [C] | After a wrong stack, the wrongly stacked card is revealed to all players. | StackTest#r_stack_05_*, ViewLeakTest#r_sec_02_noPayloadHoldsAForbiddenCard (wrong-stack step) |
+| R-PEN-04 | [D] | The reveal in R-PEN-03 is a 3-second flash. It is not a permanent marker; after it, the card is face down like the others and players must remember it. | ViewLeakTest#r_sec_02_noPayloadHoldsAForbiddenCard (the 3-second flash ends in the view); the real timer: 2.3 |
 
 ## 9. Cambio and ending a round
 
@@ -140,7 +140,7 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | R-ROOM-06 | [D] | A room with nobody connected for 10 minutes is deleted. | — |
 | R-ROOM-07 | [C] | The game is for laptops and tablets. Phone-size screens see a block screen asking them to use a laptop or tablet. | — |
 | R-ROOM-08 | [C] cards under the draw pile, [D] rest | When a player leaves the game for good (or their 10 minutes in R-ROOM-04 run out), their cards go face down, mixed, under the draw pile, not on the discard pile. Turns pass over their seat and the others play on. A drawn card they were holding goes under the draw pile too; a taken discard goes back on the discard pile. If only one player is left the game ends. A player who left stays on the scoreboard marked "left", with the score they had, and cannot win; during scoring they are ignored (their returned cards do not count as a low total). | PlayerLeftTest#r_room_08_*, CambioScoringTest#r_room_08_* |
-| R-ROOM-09 | [C] host powers, [O] details | The host has power over the private lobby: they can change the rules (settings) and give a timeout to players who are not present. Exactly what a timeout does and when settings may change is open: see OQ-19. | — |
+| R-ROOM-09 | [C] | The host has power over the private lobby: they can change the rules (settings) and give a timeout to players who are not present. Settings change only before the game and between rounds. Mid-round the host's only power is a timeout for an absent player (put them away at once, or remove them as if they left); the host can never pause the game indefinitely (OQ-19). | — |
 
 ## 12. Chat
 
@@ -155,10 +155,10 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-SEC-01 | [C] | The server holds all game state and validates every command. | — |
-| R-SEC-02 | [C] | Hidden card values are sent only to the player allowed to see them, only for the reveal window, and nowhere else. Face-down cards are blank slots on the wire. | TurnFlowTest#r_sec_02_* (engine events only; wire views in 1.8), PowerTest#r_power_03_*, r_power_04_* (private view events) |
+| R-SEC-01 | [C] | The server holds all game state and validates every command. | ViewLeakTest#r_sec_02_* (server-built views; command checks: TurnFlowTest#r_sec_03_*) |
+| R-SEC-02 | [C] | Hidden card values are sent only to the player allowed to see them, only for the reveal window, and nowhere else. Face-down cards are blank slots on the wire. | TurnFlowTest#r_sec_02_* (engine events only; wire views in 1.8), PowerTest#r_power_03_*, r_power_04_* (private view events), ViewLeakTest#r_sec_02_* (full engine-level leak test; wire/STOMP check: 2.3 and 4.4) |
 | R-SEC-03 | [C] | A player can act only on their own turn (for turn actions) and only on their own cards (for stacking). Identity comes from the token on every command, never from a field the client fills in. | TurnFlowTest#r_sec_03_* (engine only; token check in 2.2) |
-| R-SEC-04 | [D] | Card instance IDs are random per game and reveal nothing about the card or deck order. | DeckFactoryTest#r_sec_04_* (ids only; wire check in 1.8) |
+| R-SEC-04 | [D] | Card instance IDs are random per game and reveal nothing about the card or deck order. | DeckFactoryTest#r_sec_04_* (ids only; wire check in 1.8), ViewLeakTest#r_sec_04_viewsCarryNoCardIds |
 | R-SEC-05 | [D] | Dev and test endpoints (event log, ground truth, fixed seeds) do not exist in production. | — |
 | R-SEC-06 | [D] | We cannot prevent photos, screen recording or most screenshots. We hide reveals when the player leaves the screen, try to detect the PrintScreen key, keep reveals short, and tell the table. This is documented as a known limit. | — |
 | R-SEC-07 | [D] | Commands are rate limited per player and size limited. | — |
@@ -189,8 +189,9 @@ Answer in step 0.7. "Accept" means the default stays. Anything unanswered keeps 
 | OQ-15 | Cambio only at the start of a turn (before taking a card)? | Yes | 1.7 | Default kept (owner left it to Claude, D-030) |
 | OQ-16 | The turn timer runs out while a player holds a card they took. What happens to it? | A drawn card goes face up on the discard pile with no power; a taken discard goes back on the discard pile; the turn is skipped | 2.3 | The player gets a penalty card for the timeout (owner, 2026-12-15); what happens to the held card stays as the default |
 | OQ-18 | When someone looks at a card with a power (Queen, Jack, Ace), does the table see who looked at which slot (never the card)? | Yes, like at a real table; swaps are always announced (R-POWER-07) | 1.5 | Yes: everyone sees which slot is touched, only the power user sees the card (owner, 2026-12-15) |
-| OQ-19 | What exactly can the host do? Claude's proposal: change settings while the game has not started and between rounds (never in the middle of a round); put an absent player "away" at once (their turns are skipped automatically, like after 3 timeouts); remove an absent player (same as that player leaving, R-ROOM-08). | As proposed | 2.1 | |
-| OQ-20 | Cambio is judged on card totals only (R-CAMBIO-05); penalty points for undealt penalty cards (R-PEN-02) and the +20/+10 adjustments are not part of that comparison, only of the round score. Right? | As built | 1.7 | |
+| OQ-19 | What exactly can the host do? Claude's proposal: change settings while the game has not started and between rounds (never in the middle of a round); put an absent player "away" at once (their turns are skipped automatically, like after 3 timeouts); remove an absent player (same as that player leaving, R-ROOM-08). | As proposed | 2.1 | Yes (owner, 2026-12-15): mid-round the host's only power is to time out an absent player, never to pause the game indefinitely; settings change only between rounds |
+| OQ-20 | Cambio is judged on card totals only (R-CAMBIO-05); penalty points for undealt penalty cards (R-PEN-02) and the +20/+10 adjustments are not part of that comparison, only of the round score. Right? | As built | 1.7 | Yes (owner, 2026-12-15): correct call gives everyone else +10, wrong call gives the caller +20 |
+| OQ-21 | How long does a card stay visible after a power view (Queen, Jack, Ace)? | As long as the start-of-round peek window (default 8 s, R-PEEK-02) | 1.8 | |
 | OQ-17 | How does an away player (3 skipped turns, R-TURN-09) come back? | Any action by them clears away (in the app: a "I'm back" button or any move), the engine has `playerReturned` | 2.3 | Fine as proposed (owner, 2026-12-15) |
 
 ---

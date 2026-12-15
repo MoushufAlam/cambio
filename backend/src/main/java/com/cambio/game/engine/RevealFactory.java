@@ -1,0 +1,66 @@
+package com.cambio.game.engine;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.cambio.game.engine.GameEvent.SlotViewed;
+import com.cambio.game.engine.GameEvent.SlotsSwapped;
+import com.cambio.game.engine.GameEvent.WrongStackRevealed;
+
+/** Turns "this player may see that card" facts into time-limited {@link Reveal}s. One job: who sees what, and until when. */
+public final class RevealFactory {
+
+	/** R-PEN-04: the wrong-stack card is shown to everyone for 3 seconds. */
+	static final Duration WRONG_STACK_FLASH = Duration.ofSeconds(3);
+
+	/** R-PEEK-01, R-PEEK-02: at the start of a round a player may see their own peek slots for the peek window. */
+	public List<Reveal> forPeek(Game game, String playerId, Instant now) {
+		PlayerState player = game.playerById(playerId);
+		List<Reveal> reveals = new ArrayList<>();
+		for (int index : Game.PEEK_SLOTS) {
+			Slot slot = player.hand().slot(index);
+			if (slot.isOccupied()) {
+				reveals.add(new Reveal(playerId, playerId, index, slot.card().card(), now.plusSeconds(game.settings().peekSeconds())));
+			}
+		}
+		return reveals;
+	}
+
+	/**
+	 * The reveals still valid after these events: expired ones are dropped, any reveal on a slot that
+	 * was just swapped is dropped (it no longer describes what is there), and new ones are added.
+	 */
+	public List<Reveal> update(Game game, List<Reveal> current, List<GameEvent> events, Instant now) {
+		List<Reveal> kept = new ArrayList<>(current.stream().filter(r -> r.expiresAt().isAfter(now)).toList());
+		for (GameEvent event : events) {
+			if (event instanceof SlotsSwapped swap) {
+				kept.removeIf(r -> isSlot(r, swap.playerA(), swap.slotA()) || isSlot(r, swap.playerB(), swap.slotB()));
+			}
+		}
+		kept.addAll(fromEvents(game, events, now));
+		return kept;
+	}
+
+	private static boolean isSlot(Reveal reveal, String ownerId, int slot) {
+		return reveal.ownerId().equals(ownerId) && reveal.slot() == slot;
+	}
+
+	/**
+	 * Reveals created by events: a power view for the viewer alone (OQ-21: it lasts as long as a peek) and
+	 * a wrong stack for everyone.
+	 */
+	public List<Reveal> fromEvents(Game game, List<GameEvent> events, Instant now) {
+		List<Reveal> reveals = new ArrayList<>();
+		for (GameEvent event : events) {
+			if (event instanceof SlotViewed v) {
+				reveals.add(new Reveal(v.viewerId(), v.ownerId(), v.slot(), v.card().card(),
+						now.plusSeconds(game.settings().peekSeconds())));
+			} else if (event instanceof WrongStackRevealed w) {
+				reveals.add(new Reveal(null, w.playerId(), w.slot(), w.card().card(), now.plus(WRONG_STACK_FLASH)));
+			}
+		}
+		return reveals;
+	}
+}

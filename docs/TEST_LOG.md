@@ -24,6 +24,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0008 | 2026-12-15 | 0.2, 1.1 | AUDIT | CLAUDE (delegated) | PASS | none | 199c9a4 |
 | T-0009 | 2026-12-15 | 1.6 | UNIT | CLAUDE | PASS | none | step/1.6 branch |
 | T-0010 | 2026-12-15 | 1.7 | UNIT | CLAUDE | PASS | none | step/1.7 branch |
+| T-0011 | 2026-12-15 | 1.8 | AUDIT | CLAUDE | PASS | none | step/1.8 branch |
 
 ## Templates
 
@@ -257,6 +258,25 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: PASS (automated). Step 1.7 is Manual verify: YES: the owner checks at least two of the three examples by hand.
 - Bugs raised: none
 - Notes: judging rule recorded as D-035 / OQ-20 (card totals only).
+
+### T-0011 — Leak test: player views and events (step 1.8)
+- Date/time: 2026-12-15
+- Step / phase: 1.8 / Phase 1
+- Type: AUDIT
+- Tester: CLAUDE
+- Commit: see `git log` on branch step/1.8-views-leak-tests
+- Environment: Java 21.0.12.1, Maven wrapper, Spring Boot 4.2.0 (Jackson 3 for the JSON), Windows 11
+- Command(s) run: `cd backend && ./mvnw test`
+- Rules covered: R-SEC-01, R-SEC-02, R-SEC-04, R-PEEK-01, R-PEEK-03, R-PEN-03, R-PEN-04 (flash ends), R-DECK-01
+- Counts: passed 170, failed 0, skipped 0 (ViewLeakTest 5, others 165)
+- Method: a scripted 3-player game with a known deck of 24 distinct cards. At each of 20 checkpoints, for each of the 3 viewers, the view JSON plus the events JSON they would receive is searched for every card in the game. A card the viewer may know must be found; any other card must not be found.
+- Scenarios (each checked for p1, p2 and p3): peek (own slots 1 and 2 only); peek over, after the reveal expired; draw (only the drawer sees the card); the thrown Queen (earlier discards not shown); Queen view of own slot 3 (only p1), also checked on the view alone; that view expired; wrong stack (everyone sees the card, also checked on the view alone; the penalty card stays hidden even from its owner); the flash over; Ace draw, throw, view of an opponent slot (only the viewer) and swap (both cards stay face down, the old reveal is dropped); King draw, throw, skip; Cambio called (every hand shown, draw pile and old discards not).
+- Also: the slot type has only a number and FACE_DOWN or EMPTY (checked by reflection); views contain no card instance ids; the detector is proven to find a known card.
+- Mutation checks (each restored): held card shown to everyone; reveals not limited to their viewer; expired reveals kept; private events sent to everyone; swap does not drop old reveals; wrong-stack card shown only to its owner; peek shows slots 1 to 3; power view shown to everyone. The first run missed one (wrong-stack card shown only to its owner) because a public event carried the same card; view-only checks were added for the two steps where that overlap exists, and the mutation is now caught.
+- Evidence: docs/evidence/T-0011_step-1.8_sample-payloads.txt (p1's and p2's payloads at the same moment: p1's reveals list holds the 8 of spades in their own slot 3, p2's reveals list is empty).
+- Result: PASS (automated). Step 1.8 is Manual verify: YES (read the scenario list and the two sample payloads).
+- Bugs raised: none
+- Limits: this proves the engine-level views and events. The real wire (STOMP, REST) is covered again in steps 2.3 and 4.4.
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
