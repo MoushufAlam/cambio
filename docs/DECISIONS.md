@@ -1,0 +1,35 @@
+# DECISIONS.md
+
+Every choice we make and why, so it is not argued twice. Newest at the bottom. Never edit an old decision; add a new one that supersedes it.
+
+Status: ACCEPTED, PROPOSED (needs owner confirmation), SUPERSEDED by D-xxx.
+
+| ID | Date | Decision | Why | Status |
+|---|---|---|---|---|
+| D-001 | 2026-12-15 | Game is Cambio as described in `RULES.md`. Points only. Lowest cumulative score wins. | Owner's friends' game | ACCEPTED |
+| D-002 | 2026-12-15 | No money of any kind: no wagers, wallets, tradeable or purchasable points. | India's online gaming law (in force 1 May 2026) bans online money games, including skill games; points-only social play is a different category. Not legal advice; ask a lawyer before ever changing this. | ACCEPTED |
+| D-003 | 2026-12-15 | Backend: Java 21, Spring Boot, Maven, WebSocket (STOMP). Frontend: Next.js App Router, TypeScript strict, Redux Toolkit, Motion, Tailwind. | Owner's preference (Spring Boot + Next.js/React); TypeScript catches message-shape errors early. | ACCEPTED |
+| D-004 | 2026-12-15 | Server is authoritative; browsers send commands and receive per-player views. | Anti-cheat and sync; hidden cards never sent to unauthorised players. | ACCEPTED |
+| D-005 | 2026-12-15 | Live game state is in memory. `RoomRepository` interface with `InMemoryRoomRepository`. No database until Phase 5. | Tiny data, constantly changing; avoids transaction and lazy-loading problems with concurrent stacking. | ACCEPTED |
+| D-006 | 2026-12-15 | JPA (`JpaRepository`) is used when accounts, XP and match history arrive (Phase 5), injected directly into services. | Natural fit for users and history; no wrapper layer. | ACCEPTED |
+| D-007 | 2026-12-15 | Code layout is feature-first with controller/service/repository/dto/model subfolders inside each feature; pure rules in `game/engine`. | Owner wants each layer easy to find and helper classes to keep files small. | ACCEPTED |
+| D-008 | 2026-12-15 | Controllers: mapping and `ResponseEntity` only. Services: all logic, no HTTP types. Repositories: storage only. No `Service` + `ServiceImpl`. Records for DTOs. Comments on every class and non-obvious rule. | Owner's production rules, adapted for this project. | ACCEPTED |
+| D-009 | 2026-12-15 | Guests first: name + room code, server issues a random token; `playerId` is separate from the connection. Accounts later replace the identity check at one entry point. | Avoids a rewrite when accounts arrive. | ACCEPTED |
+| D-010 | 2026-12-15 | Target devices: laptops, tablets OK, phones blocked by a device gate. | Owner's decision; layout of 8 seats needs space. | ACCEPTED |
+| D-011 | 2026-12-15 | Cards are 2D: SVG faces, shadows, lighting and Motion animations. No Blender or 3D models for now. | 3D adds effort and risk for little gain on flat cards. Revisit after Phase 4. | ACCEPTED |
+| D-012 | 2026-12-15 | Reference sources: CardMeister (Unlicense) for card faces; pakastin/deck-of-cards (MIT code, LGPL for Aguilar art) for shuffle/flip motion ideas; Bisca Multiplayer for React animation ideas (licence unchecked, look only). Do not fork whole games. | Reuse motion ideas, keep one animation system. | ACCEPTED |
+| D-013 | 2026-12-15 | Anti-screenshot is detect-and-hide-and-notify only (visibility, blur, fullscreen exit, PrintScreen where reported), short reveals. Photos and recording cannot be prevented. | Web pages cannot block screen capture. | ACCEPTED |
+| D-014 | 2026-12-15 | One deck for up to 8 players; discard pile (minus top) reshuffles to become the draw pile. Penalty fallback points if no card is available. | Owner's play experience. | ACCEPTED |
+| D-015 | 2026-12-15 | Power resolves first, then the stack window opens. | Lets "Queen shows a Queen, stack it" work. Not explicitly confirmed by owner. | PROPOSED (OQ-03) |
+| D-016 | 2026-12-15 | Penalty values (+20 wrong Cambio, +10 others on correct Cambio, +50 per undealt penalty card) are host-adjustable settings with these defaults. | Owner said values can be decided later. | PROPOSED |
+| D-017 | 2026-12-15 | Models: `/model opusplan` by default; `/model opus` for stubborn bugs. Claude cannot switch its own main model. No custom agents at first. | Cost and simplicity. | ACCEPTED |
+| D-018 | 2026-12-15 | MCPs: Playwright and Context7 only. | Enough for UI testing and current docs. | ACCEPTED |
+| D-019 | 2026-12-15 | Work in phases, each with its own plan, build, test and sign-off; every test and bug is logged in the docs. | Owner wants proper structure and traceability. | ACCEPTED |
+| D-020 | 2026-12-15 | WebSocket protocol: STOMP. Token sent in the STOMP CONNECT header (not in the URL) and checked by a channel interceptor that sets the user; subscriptions to a room's topics are allowed only for its players. Commands go to `/app/...`; private views to `/user/queue/...`; public events to `/topic/room/{code}/...`. | Spring supports it well and private per-user queues are built in. | PROPOSED (confirm in plan for step 2.2) |
+| D-021 | 2026-12-15 | Every view sent to a player includes a `version`; clients ignore older versions. Commands carry a `commandId` for idempotence. | Prevents out-of-order and double-click problems. | PROPOSED (confirm in step 2.3) |
+
+## Template for new decisions
+
+```
+| D-0xx | <date> | <what we decided> | <why, alternatives rejected> | ACCEPTED / PROPOSED |
+```

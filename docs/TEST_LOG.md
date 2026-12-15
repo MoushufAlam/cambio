@@ -1,0 +1,110 @@
+# TEST_LOG.md
+
+Every test run is recorded here: automated runs by Claude Code and manual runs by the owner. Failures are logged as honestly as passes. Newest entries go at the bottom of the "Entries" section.
+
+## How to read this log
+
+- **T-0001, T-0002, ...** are test entry IDs. Never reuse or renumber.
+- **Type:** UNIT, SERVICE, INTEGRATION, E2E, SOAK, MANUAL, PLAYTEST, AUDIT.
+- **Tester:** CLAUDE (automated run by Claude Code), OWNER (manual), CI (if added later).
+- **Result:** PASS, FAIL, PARTIAL, BLOCKED, NOT RUN.
+- Evidence files live in `docs/evidence/`.
+
+## Run index (one line per entry)
+
+| ID | Date | Step | Type | Tester | Result | Bugs raised | Commit |
+|---|---|---|---|---|---|---|---|
+| (none yet) | | | | | | | |
+
+## Templates
+
+### Template A — automated run (Claude fills in)
+
+```
+### T-0000 — <short title>
+- Date/time:
+- Step / phase:
+- Type: UNIT | SERVICE | INTEGRATION | E2E | SOAK | AUDIT
+- Tester: CLAUDE
+- Commit: <short hash>   Branch:
+- Environment: Java <v>, Node <v>, OS, profile (test/dev)
+- Command(s) run:
+- Rules covered: R-...
+- Counts: passed N, failed N, skipped N   Duration:
+- Failures (names and first error line):
+- Result: PASS | FAIL | PARTIAL
+- Evidence / output location:
+- Bugs raised: B-...
+- Notes:
+```
+
+### Template B — manual test (owner's REPORT, logged by Claude)
+
+```
+### T-0000 — <short title>
+- Date/time:
+- Step / phase:
+- Type: MANUAL
+- Tester: OWNER
+- Commit:    Browser/OS:    Players:    Room code:
+- What was done (in order):
+- Expected (rule IDs):
+- Actual:
+- Result: PASS | FAIL | PARTIAL
+- Evidence:
+- Bugs raised: B-...
+- Follow-up / what to do next:
+```
+
+### Template C — playtest session report (for group playtests)
+
+```
+### T-0000 — Playtest: <date> <n players>
+- Build: commit <hash>, deployed at <url or local>
+- Players and devices (names or initials, laptop/tablet, browser):
+- Scribe:
+- Rounds played / game finished? (Y/N):
+- Rules that felt wrong compared with how we play (rule IDs, what felt wrong):
+- Bugs seen (one line each, times if known):
+- Confusing UX moments:
+- Lag or desync moments (who, when, what):
+- Stack window feel (too short / right / too long, and who was too slow):
+- Reveal and anti-peek behaviour (anything odd):
+- Fun rating 1 to 5 (each player) and why:
+- Top 3 things to fix next:
+- Bugs raised: B-...   Rule change requests: ...
+```
+
+### Template D — phase test report (written at each phase exit)
+
+```
+## Phase <n> test report — <date>
+- Commit / tag:
+- Automated: total tests, passed, failed, skipped; coverage if measured
+- Manual: list of T-ids and results
+- Playtests: T-ids
+- Rules covered / not yet covered (from RULES.md):
+- Bugs: opened N, closed N, open S1/S2 (must be 0), open S3 list
+- Known limitations accepted:
+- Sign-off (owner): yes/no, date
+```
+
+## Entries
+
+(Entries start here. Example below shows the level of detail expected. Delete the example once real entries exist.)
+
+### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
+- Date/time: 2026-12-20 19:10
+- Step / phase: 1.6 / Phase 1
+- Type: UNIT
+- Tester: CLAUDE
+- Commit: a1b2c3d   Branch: step/1.6-stack-window
+- Environment: Java 21.0.5, macOS 15, profile test
+- Command(s) run: `cd backend && ./mvnw -q test -Dtest=StackRulesTest`
+- Rules covered: R-STACK-05, R-PEN-01, R-PEN-03, R-TURN-07
+- Counts: passed 14, failed 0, skipped 0   Duration: 2.1 s
+- Failures: none
+- Result: PASS
+- Evidence / output location: console output summarised above
+- Bugs raised: none
+- Notes: slot 1 Ace wrongly stacked returned to slot 1; penalty card became slot 6.

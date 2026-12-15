@@ -1,0 +1,110 @@
+# PROGRESS.md
+
+Claude Code: update this file at the end of every session. It is how the project remembers itself.
+
+## Current position
+
+- **Phase:** 0 (Setup)
+- **Step:** 0.1
+- **Phase file to read:** `docs/plan/PHASE_0_SETUP.md`
+- **Overall status:** NOT STARTED
+- **Last updated:** 2026-12-15 by Claude (chat), before the repo existed
+- **Latest commit:** none
+- **Latest tag:** none
+
+## Next action (exact)
+
+You (the owner) do step 0.1 yourself with no Claude Code: install and check tools as listed in `docs/plan/PHASE_0_SETUP.md`. When the commands in that step print versions, continue to step 0.2.
+
+## Environment (fill in at step 0.1)
+
+| Tool | Version | Date checked |
+|---|---|---|
+| Java | 21.0.12.1 LTS (Eclipse Temurin) | 2026-12-15 |
+| Node | v26.13.1 (LTS) | 2026-12-15 |
+| npm | 11.20.0 | 2026-12-15 |
+| Git | 2.56.1.windows.1 | 2026-12-15 |
+| Claude Code | 2.1.347 (VS Code extension; `claude` is not on PATH) | 2026-12-15 |
+| OS | Windows 11 Pro 10.0.26300 | 2026-12-15 |
+| Browser(s) | Chrome 158.0.8127.109 | 2026-12-15 |
+
+## Step status
+
+Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
+"Verified by" is who confirmed it works: Claude (automated), Owner (manual), or both.
+
+| Step | Title | Status | Verified by | Date | Notes |
+|---|---|---|---|---|---|
+| 0.1 | Install and check tools | TODO | | | |
+| 0.2 | Create repo and place files | TODO | | | |
+| 0.3 | Start Claude Code and set model | TODO | | | |
+| 0.4 | Add MCPs (Playwright, Context7) | TODO | | | |
+| 0.5 | Permissions | TODO | | | |
+| 0.6 | Orientation check | TODO | | | |
+| 0.7 | Rules sign-off | TODO | | | |
+| 0.8 | Phase 0 exit | TODO | | | |
+| 1.1 | Backend scaffold | TODO | | | |
+| 1.2 | Cards, deck, shuffler, values | TODO | | | |
+| 1.3 | Game setup and dealing | TODO | | | |
+| 1.4 | Peek and turn flow | TODO | | | |
+| 1.5 | Powers | TODO | | | |
+| 1.6 | Stack window and penalties | TODO | | | |
+| 1.7 | Cambio, scoring, multi-round game | TODO | | | |
+| 1.8 | Player views and leak tests | TODO | | | |
+| 1.9 | Simulator and fuzz tests | TODO | | | |
+| 1.10 | Phase 1 exit review | TODO | | | |
+| 2.1 | Rooms and guest identity (REST) | TODO | | | |
+| 2.2 | WebSocket foundation and lobby events | TODO | | | |
+| 2.3 | Game commands, timers and views over the wire | TODO | | | |
+| 2.4 | Frontend scaffold and device gate | TODO | | | |
+| 2.5 | Lobby UI and socket client | TODO | | | |
+| 2.6 | Table UI (functional, plain) | TODO | | | |
+| 2.7 | Multi-browser E2E tests | TODO | | | |
+| 2.8 | Make it reachable for friends | TODO | | | |
+| 2.9 | Structured playtests | TODO | | | |
+| 2.10 | Phase 2 exit | TODO | | | |
+| 3.1 | Reference study (read only) | TODO | | | |
+| 3.2 | Visual foundation | TODO | | | |
+| 3.3 | Animation system | TODO | | | |
+| 3.4 | Core animations | TODO | | | |
+| 3.5 | Rule animations | TODO | | | |
+| 3.6 | Sound and polish (optional) | TODO | | | |
+| 3.7 | Visual QA and playtest | TODO | | | |
+| 3.8 | Phase 3 exit | TODO | | | |
+| 4.1 | Chat and emotes | TODO | | | |
+| 4.2 | Reconnect and disconnect handling | TODO | | | |
+| 4.3 | Anti-peek measures | TODO | | | |
+| 4.4 | Leak audit | TODO | | | |
+| 4.5 | Hardening | TODO | | | |
+| 4.6 | Bot soak test | TODO | | | |
+| 4.7 | Deployment | TODO | | | |
+| 4.8 | Final QA and 8-player playtest | TODO | | | |
+| 4.9 | Release checklist and exit | TODO | | | |
+| 5.x | Accounts (planned later) | TODO | | | |
+
+## Last session summary
+
+(none yet)
+
+## Blockers
+
+(none)
+
+## Open questions for the owner
+
+See `RULES.md` section 14 (OQ-01 to OQ-15). Answer in step 0.7.
+
+## Parking lot (ideas and not-now items)
+
+| Date | Idea | Source | Phase it might fit |
+|---|---|---|---|
+| 2026-12-15 | Blender 3D table, chips, deck box (decided: not now) | owner | after Phase 4 |
+| 2026-12-15 | Spectator mode | Claude | after Phase 4 |
+| 2026-12-15 | Voice chat (use a call for now) | owner/Claude | after Phase 4 |
+| 2026-12-15 | Accounts, XP, avatars, match history | owner | Phase 5 |
+
+## Session history
+
+| # | Date | Phase/Step | What was done | Tests run (T-ids) | Bugs (B-ids) | Next |
+|---|---|---|---|---|---|---|
+| 0 | 2026-12-15 | planning | Rules, plan and docs written in the Claude chat | — | — | Step 0.1 |
