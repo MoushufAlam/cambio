@@ -18,3 +18,18 @@ export function errorText(error: unknown): string {
   }
   return "Something went wrong. Please try again.";
 }
+
+const COMMAND_TEXT: Record<string, string> = {
+  NOT_HOST: "Only the host can do that.",
+  NOT_ENOUGH_PLAYERS: "At least 2 players are needed to start.",
+  GAME_ALREADY_STARTED: "The game has already started.",
+  NOT_YOUR_TURN: "It is not your turn.",
+  WRONG_PHASE: "You cannot do that right now.",
+  RATE_LIMITED: "Too many messages. Wait a moment.",
+  NO_GAME: "There is no game in this room yet.",
+};
+
+/** What to tell the player when the server refused one of their game commands. */
+export function commandErrorText(code: string): string {
+  return COMMAND_TEXT[code] ?? "The server refused that. Please try again.";
+}

@@ -1,0 +1,54 @@
+import { avatarColor, initials } from "@/lib/avatar";
+import type { PlayerInfo, RoomInfo } from "@/types/api";
+
+/** Who is at the table: avatar, name, host and you badges, and whether each person is online right now. */
+export function PlayersTable({ room, me }: { room: RoomInfo; me: string | null }) {
+  const empty = Math.max(0, room.capacity - room.players.length);
+  return (
+    <div className="mx-auto w-full max-w-3xl rounded-[50%/38%] border-[10px] border-[#6b4423] bg-felt-700 p-8 shadow-card sm:p-12">
+      <p className="mb-5 text-center font-display text-2xl text-gold-300">
+        {room.players.length} of {room.capacity} at the table
+      </p>
+      <ul aria-label="Players" className="flex flex-wrap items-start justify-center gap-4">
+        {room.players.map((p, i) => (
+          <Seat key={p.playerId} player={p} seat={i} isMe={p.playerId === me} />
+        ))}
+        {Array.from({ length: empty }, (_, i) => (
+          <li key={`empty-${i}`} aria-hidden="true" className="w-24">
+            <div className="mx-auto grid size-16 place-items-center rounded-full border-2 border-dashed border-cream/30 text-cream/30">
+              +
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Seat({ player, seat, isMe }: { player: PlayerInfo; seat: number; isMe: boolean }) {
+  return (
+    <li className="flex w-24 flex-col items-center gap-1 text-center">
+      <span
+        aria-hidden="true"
+        className="relative grid size-16 place-items-center rounded-full font-display text-2xl font-bold text-ink shadow-card ring-4 ring-cream/80"
+        style={{ backgroundColor: avatarColor(seat) }}
+      >
+        {initials(player.name)}
+        <span
+          aria-hidden="true"
+          className={`absolute -right-1 -bottom-1 size-5 rounded-full ring-4 ring-felt-700 ${player.connected ? "bg-[#3ddc84]" : "bg-[#8a8f8c]"}`}
+        />
+      </span>
+      <span className="max-w-full truncate font-bold">{player.name}</span>
+      <span className="flex flex-wrap justify-center gap-1 text-xs font-bold">
+        {player.host && <span className="rounded-full bg-gold-400 px-2 py-0.5 text-ink">Host</span>}
+        {isMe && <span className="rounded-full bg-cream px-2 py-0.5 text-ink">You</span>}
+        <span
+          className={`rounded-full px-2 py-0.5 ${player.connected ? "bg-felt-500 text-white" : "bg-black/30 text-cream-200"}`}
+        >
+          {player.connected ? "Online" : "Offline"}
+        </span>
+      </span>
+    </li>
+  );
+}

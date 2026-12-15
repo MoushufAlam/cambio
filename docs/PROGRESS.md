@@ -5,25 +5,25 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 2.4 done, plus a new look for the home and room pages (D-047); next is 2.5 (lobby UI and socket client)
+- **Step:** 2.5 done; next is 2.6 (table UI, functional and plain)
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
 - **Branches:** `main` holds everything up to 2.4 and is pushed to https://github.com/MoushufAlam/cambio (public, owner's choice, D-043).
-- **Latest commit:** see `git log -1` on `main`. Backend 265 tests, frontend 31 unit and 9 browser tests pass.
+- **Latest commit:** see `git log -1` on `main`. Backend 265 tests, frontend 73 unit and 16 browser tests pass.
 - **Latest tag:** `v0.1-engine`
 
 ## Next action (exact)
 
-**Recommended model:** opusplan for 2.5 (lobby screens and the socket client)
+**Recommended model:** opus for 2.6 (the table screen is the biggest piece of UI so far); opusplan is also acceptable.
 
 Nothing is waiting on the owner. Paste this to continue:
 
 ```
-Continue with Phase 2 step 2.5 (lobby UI and socket client) from docs/plan/PHASE_2_MULTIPLAYER.md on a new branch step/2.5-lobby-socket.
+Continue with Phase 2 step 2.6 (table UI, functional and plain, but in the same style as the lobby) from docs/plan/PHASE_2_MULTIPLAYER.md on a new branch step/2.6-table-ui.
 ```
 
-Try the site now: start the backend (`cd backend` then `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev`) and the frontend (`cd frontend` then `npm run dev`), and open http://localhost:3000. You can create a room, join it from another browser, and see the players. Screenshots are in docs/evidence/T-0017_*.png.
+Try the lobby now: it is running at http://localhost:3000 (backend on 8080). Open it in two different browser profiles, or one normal and one incognito window.
 
 Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase 0 exit).
 
@@ -68,7 +68,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 2.2 | WebSocket foundation and lobby events | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0015. Merged. |
 | 2.3 | Game commands, timers and views over the wire | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0016. Merged. |
 | 2.4 | Frontend scaffold and device gate | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0017. Merged. |
-| 2.5 | Lobby UI and socket client | TODO | | | |
+| 2.5 | Lobby UI and socket client | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-16 | T-0020. Merged. |
 | 2.6 | Table UI (functional, plain) | TODO | | | |
 | 2.7 | Multi-browser E2E tests | TODO | | | |
 | 2.8 | Make it reachable for friends | TODO | | | |
@@ -136,3 +136,4 @@ Still without limits, so the code only refuses nonsense: turn timer (R-TURN-09) 
 | 12 | 2026-12-15 | 2 / 2.4 | Frontend scaffold: home page with create and join forms, device gate, API service, store; backend CORS allow-list. Backend 250 tests, frontend 24 unit + 9 browser tests pass | T-0017 | none | Step 2.5 |
 | 13 | 2026-12-16 | 2 / 2.4b | Owner approved the working site and asked for a better look: researched three game sites, new felt-table theme, card fan, avatars, invite code tiles, self-refreshing room page (D-047). Frontend 30 unit + 9 browser tests pass | T-0018 | none | Step 2.5 |
 | 14 | 2026-12-16 | 2 / 2.4d | Owner asked for random seating: new rule R-SETUP-07 (join order, drawn at the start, drawn every round), host setting in the create form, engine, REST, events. Backend 265 tests, frontend 31 unit + 9 browser tests pass | T-0019 | none | Step 2.5 |
+| 15 | 2026-12-16 | 2 / 2.5 | Live lobby over the socket: players online or offline, host settings, Start, invite link, reconnect on refresh. Backend 265 tests, frontend 73 unit + 16 browser tests pass | T-0020 | none | Step 2.6 |

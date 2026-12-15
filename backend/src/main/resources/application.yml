@@ -31,6 +31,10 @@ spring:
       on-profile: dev
 cambio:
   allowed-origins: http://localhost:3000
+  # Local development and the browser tests create many rooms in a minute; production keeps the strict limits.
+  rate-limit:
+    room-creations-per-minute: 1000
+    requests-per-minute: 100000
 logging:
   level:
     com.cambio: DEBUG

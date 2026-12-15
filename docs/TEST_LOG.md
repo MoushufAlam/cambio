@@ -33,6 +33,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0017 | 2026-12-15 | 2.4 | E2E | CLAUDE | PASS | none | step/2.4 branch |
 | T-0018 | 2026-12-16 | 2.4b | E2E | CLAUDE | PASS | none | step/2.4b branch |
 | T-0019 | 2026-12-16 | 2.4d | INTEGRATION | CLAUDE | PASS | none | step/2.4d branch |
+| T-0020 | 2026-12-16 | 2.5 | E2E | CLAUDE | PASS | none | step/2.5 branch |
 
 ## Templates
 
@@ -424,6 +425,23 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: PASS
 - Bugs raised: none
 - Limits: the seating is visible in the views and events; the table screen that shows the seats around the table is step 2.6 and Phase 3.
+
+### T-0020 — Lobby UI and socket client (step 2.5)
+- Date/time: 2026-12-16
+- Step / phase: 2.5 / Phase 2
+- Type: E2E (two separate real browser profiles against the real backend), unit, screenshots
+- Tester: CLAUDE (owner delegated, D-030 and D-040)
+- Command(s) run: `cd backend && ./mvnw test`; `cd frontend && npm run lint`, `npm run typecheck`, `npm run format:check`, `npm test`, `npm run build`, `npx playwright test` (against the production build)
+- Rules covered: R-ROOM-01, R-ROOM-03 to R-ROOM-05, R-ROOM-09, R-SEC-03 (socket client)
+- Counts: frontend unit 73 passed (was 31); Playwright 16 passed (was 9); backend 265 passed; lint, type-check, Prettier and build clean.
+- Playwright, two browser profiles (like two computers): the host creates, copies the invite link (read back from the clipboard) and the guest opens it, joins and goes Live; the host sees the guest within 3 s and both see each other as Online; the host changes the rounds and the turn timer and the guest sees the new rules without doing anything; the guest closes the tab and the host sees Offline, and when the guest opens the page again both are Online; a refresh keeps the seat (no second join, "You" on the same seat); the host cannot start alone (button off, reason shown), the guest never sees Start, with two players Start works and both see "The game has started" with the settings locked; the host leaves and the guest becomes host while the leaver is back on the home page and gets a name box on the old link; a full room (8) refuses the ninth person with a clear message.
+- Screenshots read by Claude: the lobby as the guest sees it (docs/evidence/T-0020_lobby-guest.png: invite code, copy buttons, avatars in different colours, You, Online and Offline, read-only rules); the host's is saved too (T-0020_lobby-host.png).
+- Real bugs found and fixed while building: (1) in development React mounts a page twice, which opened and closed a connection; the closed one's late "closed" message overwrote the new connection's status so the badge said Disconnected on a live page. Fixed in two places (a closed socket is silent; the middleware ignores older connections) with tests for both. (2) When the server removed someone, their saved seat was cleared, which made the page clean up and wipe the explanation; refusals now outlive the cleanup and belong to their own room (test: a refusal for one room is not shown on another). (3) Two players got the same avatar colour; colours now follow the seat. (4) Panels were not named regions for screen readers; fixed.
+- Other test notes: the old polling room page tests were replaced by lobby tests; the old browser test that expected the "no room" message on opening a link now expects the name box and the message after trying to join. The browser tests first failed on the backend's own rate limit (10 new rooms per minute per address), which is right for the internet; the dev profile now allows more.
+- Mutation checks (each restored, each caught): token in the address; closed socket keeps talking; final refusal keeps retrying; wrong subscription; old connections not ignored; no re-read after connecting; removal does not forget the seat; older room news replaces newer; older game view replaces newer; Start works with one player; guests get Start; Save on without a change; everybody looks offline; a refusal shown on every room. Two of the first attempts had patterns that did not match and were redone before being counted.
+- Result: PASS
+- Bugs raised: none open (the four above were found and fixed before the step was committed)
+- Limits: the game table screen is step 2.6; "Online" means a socket is open, not that the person is looking at the page; a person with two tabs counts as one player.
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10

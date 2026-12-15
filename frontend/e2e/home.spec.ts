@@ -99,7 +99,7 @@ test.describe("R-ROOM-01 and R-ROOM-03 rooms through the real backend", () => {
       minCircles: 2,
       seating: "RANDOM_EACH_ROUND",
     });
-    await expect(page.getByText("seats drawn every round")).toBeVisible();
+    await expect(page.getByLabel("Seating")).toHaveValue("RANDOM_EACH_ROUND");
   });
 
   test("R-ROOM-01 an out-of-range setting is flagged by the browser and nothing is sent", async ({
@@ -177,12 +177,18 @@ test.describe("R-ROOM-01 and R-ROOM-03 rooms through the real backend", () => {
     await other.close();
   });
 
-  test("R-ROOM-03 a person who never joined sees that on the room page", async ({ browser }) => {
+  test("R-ROOM-03 opening a link to a room that does not exist, then trying to join, says so", async ({
+    browser,
+  }) => {
     const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
     const page = await context.newPage();
     await page.goto("/room/ABCDE");
 
-    await expect(page.locator("main").getByRole("alert")).toContainText("no room with that code");
+    const form = page.getByRole("form", { name: "Join this room" });
+    await form.getByLabel("Your name").fill("Ravi");
+    await form.getByRole("button", { name: "Join room" }).click();
+
+    await expect(form.getByRole("alert")).toContainText("no room with that code");
     await context.close();
   });
 });

@@ -1,4 +1,4 @@
-// A friendly colour and two letters for each player, the same every time for the same player.
+// A friendly colour and two letters for each player.
 
 const COLORS = [
   "#ef476f",
@@ -11,10 +11,9 @@ const COLORS = [
   "#00bbf9",
 ];
 
-export function avatarColor(playerId: string): string {
-  let hash = 0;
-  for (const ch of playerId) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  return COLORS[hash % COLORS.length];
+/** One colour per seat in the room's list, so two people at the same table never share a colour (8 seats, 8 colours). */
+export function avatarColor(seatIndex: number): string {
+  return COLORS[((seatIndex % COLORS.length) + COLORS.length) % COLORS.length];
 }
 
 /** Up to two capital letters: the first letters of the first two words, or the first two letters of one word. */

@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { saveSession } from "@/services/session";
-import { sessionStarted } from "@/store/roomSlice";
 import { useAppDispatch } from "@/store/hooks";
+import { sessionStarted } from "@/store/roomSlice";
 import type { RoomAccess } from "@/types/api";
 
 /** After creating or joining: remember who I am and go to the room's page. */

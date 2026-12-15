@@ -1,15 +1,21 @@
 import { configureStore } from "@reduxjs/toolkit";
-import roomReducer from "./roomSlice";
+import { createRoomSocket, type SocketFactory } from "@/services/socket";
+import { rootReducer } from "./rootReducer";
+import { createSocketMiddleware } from "./socketMiddleware";
+
+export type { RootState } from "./rootReducer";
 
 /** Redux DevTools stay off in production builds: they would show everything the page knows. */
 export const devToolsEnabled = () => process.env.NODE_ENV !== "production";
 
-export const makeStore = () =>
+/** The socket factory can be replaced, so tests never open a real connection. */
+export const makeStore = (options: { socketFactory?: SocketFactory } = {}) =>
   configureStore({
-    reducer: { room: roomReducer },
+    reducer: rootReducer,
+    middleware: (getDefault) =>
+      getDefault().concat(createSocketMiddleware(options.socketFactory ?? createRoomSocket)),
     devTools: devToolsEnabled(),
   });
 
 export type AppStore = ReturnType<typeof makeStore>;
-export type RootState = ReturnType<AppStore["getState"]>;
 export type AppDispatch = AppStore["dispatch"];
