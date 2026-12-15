@@ -214,8 +214,8 @@ Every game action writes one structured line (INFO), and the room keeps an in-me
 - One branch per step: `step/1.4-turn-flow`.
 - Small commits, conventional style: `feat(game): ...`, `test(game): ...`, `fix(room): ...`, `docs: ...`.
 - No `Co-Authored-By` trailer and no Claude or AI attribution in commits, PR text or files. Commits carry only the owner's own git identity (owner's instruction, D-027).
-- **Commit only when I say so.** Never force-push. Never commit `.env`, tokens, build output or `node_modules`.
-- Merge to `main` after the step's Done-when is met and I say so. Tag phase ends: `v0.1-engine`, `v0.2-playable`, `v0.3-pretty`, `v0.4-release-candidate`.
+- **Commit, merge and push finished steps without asking me** (D-043), once the full suite is green and the changes were searched for secrets. The repo is public. Never force-push. Never commit `.env`, tokens, build output or `node_modules`.
+- Merge to `main` after the step's Done-when is met. Tag phase ends: `v0.1-engine`, `v0.2-playable`, `v0.3-pretty`, `v0.4-release-candidate`.
 
 ---
 
@@ -249,7 +249,7 @@ Before each change I classify it and say the level in one word.
 |---|---|---|
 | Low | New docs, new files, new tests, reading, local checks | Do it and keep going |
 | Medium | Editing existing code or config, installing plan-named tools, committing, pushing docs to GitHub (the repo is public, checked 2026-12-15) | Do it, log it, keep going |
-| High | Many files at once, RULES.md, concurrency, security or leak-sensitive code, a dependency not in the plan, deleting files, architecture changes | Smaller steps, verify each step, then ask before committing or pushing |
+| High | Many files at once, RULES.md, concurrency, security or leak-sensitive code, a dependency not in the plan, deleting files, architecture changes | Smaller steps, verify each step; finished steps are committed, merged and pushed without asking (D-043). H10 items still need a question first |
 | Extreme | Money (H1), hidden-card leaks (H2), weakening tests (H4), secrets (H9), force-push, anything outside the repo | Stop and ask before anything |
 
 Low and medium do not need a plan approval pause. Hard rules H1 to H11 still apply: H10's "ask before" items count as High at least. Everything is in git, so it can be rolled back.
