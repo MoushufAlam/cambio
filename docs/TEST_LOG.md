@@ -20,6 +20,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0004 | 2026-12-15 | 1.2 | UNIT | CLAUDE | PASS | none | step/1.2 branch |
 | T-0005 | 2026-12-15 | 1.3 | UNIT | CLAUDE | PASS | none | step/1.3 branch |
 | T-0006 | 2026-12-15 | 1.4 | UNIT | CLAUDE | PASS | none | step/1.4 branch |
+| T-0007 | 2026-12-15 | 1.5 | UNIT | CLAUDE | PASS | none | step/1.5 branch |
 
 ## Templates
 
@@ -187,6 +188,24 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: PASS
 - Bugs raised: none
 - Notes: two new open questions added to RULES.md section 14: OQ-16 (timeout while holding a card) and OQ-17 (how an away player returns); the engine uses the stated defaults. Power and stack hooks are marked in `GameEngine.finishTurn` for 1.5 and 1.6.
+
+### T-0007 — Powers (Ace, Jack, Queen, King)
+- Date/time: 2026-12-15
+- Step / phase: 1.5 / Phase 1
+- Type: UNIT
+- Tester: CLAUDE
+- Commit: see `git log` on branch step/1.5-powers
+- Environment: Java 21.0.12.1, Maven wrapper, Spring Boot 4.2.0, Windows 11
+- Command(s) run: `cd backend && ./mvnw test`
+- Rules covered: R-POWER-01 to R-POWER-05, R-POWER-07, R-POWER-08, R-TURN-06, R-SEC-02 (power views)
+- Counts: passed 123, failed 0, skipped 0 (PowerTest 17, TurnFlowTest 21, RandomPlayInvariantTest 1, earlier 84)
+- Failures: first run had 3 failures, all test-side: (a) `TurnFlowTest.r_turn_04_takeDiscardThenSwap` and (b) `TurnFlowTest.r_deck_02_reshuffleWhenDrawPileEmpty` swapped out an Ace from slot 1, which under R-TURN-06 now correctly starts a power; both scenarios now swap slot 2 (a non-power card) and check the same rules; (c) `PowerTest.r_power_01_aceViewThenSkipSwap` compared a whole-game snapshot that includes the turn passing; it now compares hands only. No assertion about a rule was loosened.
+- Random play: `RandomPlayInvariantTest` now also plays random power commands (refused ones must leave the state unchanged) and checks all 52 cards after every action.
+- Mutation checks (each restored): viewed card visible to all -> 2 failures; swaps do nothing -> 3; swapped-out power card starts no power -> 2; Jack may target self -> 2; no auto-skip without targets -> 2.
+- Result: PASS (automated). Step 1.5 is Manual verify: YES: the owner reads the scenario names and confirms they match the game.
+- The 6 key assertions for the owner to confirm: (1) a thrown Queen lets the thrower view own slot 3; only the thrower gets the value; (2) Jack views an opponent slot privately; (3) Ace views an opponent slot, then may swap with own slot 4 (both stay face down) or skip the swap; the table is told only "slots swapped"; (4) King swaps own slot 1 with an opponent slot 5 blind; (5) a power starts also from a card swapped OUT of a hand (even an unknown Jack) and from a swap after taking the discard; (6) a power skipped, timed out, or with no valid target ends with no effect and the turn passes.
+- Bugs raised: none
+- Notes: OQ-06, OQ-08, OQ-10 defaults applied; new OQ-18 (public "who looked at which slot") added to RULES.md section 14.
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10

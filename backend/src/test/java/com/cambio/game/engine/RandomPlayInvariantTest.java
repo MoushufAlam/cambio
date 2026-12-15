@@ -5,10 +5,16 @@ import java.util.SplittableRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import com.cambio.game.engine.Command.AceSwap;
 import com.cambio.game.engine.Command.DiscardDrawn;
 import com.cambio.game.engine.Command.DrawFromDeck;
+import com.cambio.game.engine.Command.SkipPower;
 import com.cambio.game.engine.Command.SwapDrawn;
 import com.cambio.game.engine.Command.TakeDiscard;
+import com.cambio.game.engine.Command.UseAce;
+import com.cambio.game.engine.Command.UseJack;
+import com.cambio.game.engine.Command.UseKing;
+import com.cambio.game.engine.Command.UseQueen;
 
 /** Plays thousands of random legal actions and checks that all 52 cards are accounted for after every one. */
 class RandomPlayInvariantTest {
@@ -40,6 +46,8 @@ class RandomPlayInvariantTest {
 				} else {
 					engine.apply(game, new TakeDiscard(who));
 				}
+			} else if (game.phase() == Phase.AWAITING_POWER) {
+				playPower(engine, game, choice);
 			} else {
 				int pick = choice.nextInt(10);
 				if (pick == 0) {
@@ -51,6 +59,30 @@ class RandomPlayInvariantTest {
 				}
 			}
 			GameInvariants.assertAllFiftyTwoCardsAccounted(game);
+		}
+	}
+
+	/** Tries a random power command; a refused one must leave the game exactly as it was, then the power is skipped. */
+	private static void playPower(GameEngine engine, Game game, SplittableRandom choice) {
+		String who = game.currentPlayer().playerId();
+		String other = game.players().get(choice.nextInt(game.players().size())).playerId();
+		int slot = 1 + choice.nextInt(6);
+		Command command = switch (game.pendingPower().rank()) {
+			case QUEEN -> new UseQueen(who, slot);
+			case JACK -> new UseJack(who, other, slot);
+			case ACE -> game.pendingPower().hasViewed() ? new AceSwap(who, slot) : new UseAce(who, other, slot);
+			default -> new UseKing(who, slot, other, 1 + choice.nextInt(6));
+		};
+		if (choice.nextInt(4) == 0) {
+			engine.apply(game, new SkipPower(who));
+			return;
+		}
+		String before = GameInvariants.snapshot(game);
+		try {
+			engine.apply(game, command);
+		} catch (IllegalCommandException refused) {
+			org.assertj.core.api.Assertions.assertThat(GameInvariants.snapshot(game)).isEqualTo(before);
+			engine.apply(game, new SkipPower(who));
 		}
 	}
 

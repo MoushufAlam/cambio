@@ -59,7 +59,7 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 | R-TURN-03 | [C] | A card drawn from the draw pile can be swapped into any one of the player's occupied slots (the old card goes face up onto the discard pile) or thrown straight onto the discard pile. | TurnFlowTest#r_turn_03_* |
 | R-TURN-04 | [C] swap, [D] no put-back | A card taken from the discard pile must be swapped into one of the player's occupied slots, known or unknown. It cannot be put back. | TurnFlowTest#r_turn_04_* |
 | R-TURN-05 | [C] | A card swapped into a hand stays face down to everyone, including its owner. The owner only knows it if they remember it. | TurnFlowTest#r_turn_05_* |
-| R-TURN-06 | [C] | Any card that goes onto the discard pile through a normal action (thrown drawn card, or old card replaced by a swap) triggers its power if it is an Ace, Jack, Queen or King. This is true even if it was an unknown card from a slot. Stacked cards never trigger powers (R-POWER-06). | — |
+| R-TURN-06 | [C] | Any card that goes onto the discard pile through a normal action (thrown drawn card, or old card replaced by a swap) triggers its power if it is an Ace, Jack, Queen or King. This is true even if it was an unknown card from a slot. Stacked cards never trigger powers (R-POWER-06). | PowerTest#r_turn_06_* (stacked cards never trigger: 1.6) |
 | R-TURN-07 | [C] | Positions are absolute. Slot numbers never change. A stacked card leaves its slot empty. A penalty card gets a new slot number at the end. A returned wrong-stack card goes back to its original slot. | — |
 | R-TURN-08 | [D] | A card cannot be swapped into an empty slot. Powers can only target occupied slots. | TurnFlowTest#r_turn_08_* |
 | R-TURN-09 | [D] | Turn timer 60 seconds (host setting, 0 = off). On timeout the turn is skipped. Three skips in a row marks the player away (their turns are skipped automatically until they act). | TurnFlowTest#r_turn_09_* (engine only; timers in 2.3) |
@@ -70,14 +70,14 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-POWER-01 | [C] | **Ace (visible swap):** choose any occupied slot of an opponent and privately view it. Then choose to swap it with any one of your own occupied slots, or not. After a swap both cards are face down again; the opponent is not shown anything. | — |
-| R-POWER-02 | [C] | **King (blind swap):** choose any one of your own occupied slots and any occupied slot of an opponent and swap them. Nobody sees either card. | — |
-| R-POWER-03 | [C] | **Queen:** privately view one of your own occupied slots. | — |
-| R-POWER-04 | [C] | **Jack:** privately view one occupied slot of an opponent. | — |
-| R-POWER-05 | [D] | The power must be used within 12 seconds (host setting 5 to 30). Expiry counts as a skip. | — |
+| R-POWER-01 | [C] | **Ace (visible swap):** choose any occupied slot of an opponent and privately view it. Then choose to swap it with any one of your own occupied slots, or not. After a swap both cards are face down again; the opponent is not shown anything. | PowerTest#r_power_01_* |
+| R-POWER-02 | [C] | **King (blind swap):** choose any one of your own occupied slots and any occupied slot of an opponent and swap them. Nobody sees either card. | PowerTest#r_power_02_* |
+| R-POWER-03 | [C] | **Queen:** privately view one of your own occupied slots. | PowerTest#r_power_03_* |
+| R-POWER-04 | [C] | **Jack:** privately view one occupied slot of an opponent. | PowerTest#r_power_04_* |
+| R-POWER-05 | [D] | The power must be used within 12 seconds (host setting 5 to 30). Expiry counts as a skip. | PowerTest#r_power_05_*, GameSettingsTest#r_power_05_* |
 | R-POWER-06 | [C] | A card thrown by stacking never triggers its power, even if it is an Ace, Jack, Queen or King. | — |
-| R-POWER-07 | [D] | When a swap (Ace or King) happens, everyone is told which two slots swapped places (as they would see cards move on a real table), but not what the cards are. | — |
-| R-POWER-08 | [D] | If no opponent has an occupied slot, a power that needs a target is skipped automatically. | — |
+| R-POWER-07 | [D] | When a swap (Ace or King) happens, everyone is told which two slots swapped places (as they would see cards move on a real table), but not what the cards are. | PowerTest#r_power_01_aceViewThenSwap, PowerTest#r_power_02_kingBlindSwap |
+| R-POWER-08 | [D] | If no opponent has an occupied slot, a power that needs a target is skipped automatically. | PowerTest#r_power_08_* |
 | R-POWER-09 | [C] | What a player learned through a power can be used immediately, including stacking: for example a Queen power shows an unknown card that is itself a Queen, and the player may stack it in the stack window that follows. | — |
 
 ## 7. Stacking
@@ -154,7 +154,7 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
 | R-SEC-01 | [C] | The server holds all game state and validates every command. | — |
-| R-SEC-02 | [C] | Hidden card values are sent only to the player allowed to see them, only for the reveal window, and nowhere else. Face-down cards are blank slots on the wire. | TurnFlowTest#r_sec_02_* (engine events only; wire views in 1.8) |
+| R-SEC-02 | [C] | Hidden card values are sent only to the player allowed to see them, only for the reveal window, and nowhere else. Face-down cards are blank slots on the wire. | TurnFlowTest#r_sec_02_* (engine events only; wire views in 1.8), PowerTest#r_power_03_*, r_power_04_* (private view events) |
 | R-SEC-03 | [C] | A player can act only on their own turn (for turn actions) and only on their own cards (for stacking). Identity comes from the token on every command, never from a field the client fills in. | TurnFlowTest#r_sec_03_* (engine only; token check in 2.2) |
 | R-SEC-04 | [D] | Card instance IDs are random per game and reveal nothing about the card or deck order. | DeckFactoryTest#r_sec_04_* (ids only; wire check in 1.8) |
 | R-SEC-05 | [D] | Dev and test endpoints (event log, ground truth, fixed seeds) do not exist in production. | — |
@@ -186,6 +186,7 @@ Answer in step 0.7. "Accept" means the default stays. Anything unanswered keeps 
 | OQ-14 | Can a player who took the discard top put it back? | No | 1.4 | |
 | OQ-15 | Cambio only at the start of a turn (before taking a card)? | Yes | 1.7 | |
 | OQ-16 | The turn timer runs out while a player holds a card they took. What happens to it? | A drawn card goes face up on the discard pile with no power; a taken discard goes back on the discard pile; the turn is skipped | 2.3 | |
+| OQ-18 | When someone looks at a card with a power (Queen, Jack, Ace), does the table see who looked at which slot (never the card)? | Yes, like at a real table; swaps are always announced (R-POWER-07) | 1.5 | |
 | OQ-17 | How does an away player (3 skipped turns, R-TURN-09) come back? | Any action by them clears away (in the app: a "I'm back" button or any move), the engine has `playerReturned` | 2.3 | |
 
 ---

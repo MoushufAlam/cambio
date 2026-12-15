@@ -130,10 +130,10 @@ class TurnFlowTest {
 
 		act(new TakeDiscard("p1"));
 		assertThat(game.discardSize()).isZero();
-		act(new SwapDrawn("p1", 1));
+		act(new SwapDrawn("p1", 2));   // slot 2 holds a 4S; slot 1 holds an Ace, which would start a power (step 1.5)
 
-		assertThat(slotCard(0, 1)).isEqualTo(card("3H"));
-		assertThat(game.discardTop().card()).isEqualTo(card("AS"));
+		assertThat(slotCard(0, 2)).isEqualTo(card("3H"));
+		assertThat(game.discardTop().card()).isEqualTo(card("4S"));
 		assertThat(game.currentPlayer().playerId()).isEqualTo("p2");
 	}
 
@@ -246,9 +246,9 @@ class TurnFlowTest {
 				"QS", "KS");
 		endPeek();
 		engine.apply(game, new DrawFromDeck("p1"));
-		engine.apply(game, new SwapDrawn("p1", 1));   // discard: JS, AS
+		engine.apply(game, new SwapDrawn("p1", 2));   // discard: JS, 3S (slot 1 is an Ace, which would start a power)
 		engine.apply(game, new DrawFromDeck("p2"));
-		engine.apply(game, new SwapDrawn("p2", 1));   // discard: JS, AS, 2S
+		engine.apply(game, new SwapDrawn("p2", 1));   // discard: JS, 3S, 2S
 		assertThat(game.drawPile().isEmpty()).isTrue();
 
 		List<GameEvent> events = engine.apply(game, new DrawFromDeck("p1"));
@@ -257,7 +257,7 @@ class TurnFlowTest {
 		assertThat(game.discardTop().card()).isEqualTo(card("2S"));
 		assertThat(game.discardSize()).isEqualTo(1);
 		assertThat(game.drawPile().size()).isEqualTo(1);
-		assertThat(game.heldCard().card()).isIn(card("JS"), card("AS"));
+		assertThat(game.heldCard().card()).isIn(card("JS"), card("3S"));
 		GameInvariants.assertCardsAccounted(game, 13);
 	}
 

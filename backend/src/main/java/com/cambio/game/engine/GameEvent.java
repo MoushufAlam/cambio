@@ -70,4 +70,37 @@ public sealed interface GameEvent {
 
 	record PlayerReturned(String playerId) implements GameEvent {
 	}
+
+	/** R-TURN-06: a thrown Ace, Jack, Queen or King gave its player a power to use. */
+	record PowerStarted(String playerId, Rank rank) implements GameEvent {
+	}
+
+	enum PowerSkipReason {
+		/** The player chose not to use it (OQ-08). */
+		SKIPPED,
+		/** R-POWER-05: the time ran out. */
+		EXPIRED,
+		/** R-POWER-08: nobody had a card to target. */
+		NO_TARGET
+	}
+
+	/** The power ended without being used (or, for an Ace, without a swap). */
+	record PowerSkipped(String playerId, Rank rank, PowerSkipReason reason) implements GameEvent {
+	}
+
+	/** Private to the viewer: the card they looked at (Queen, Jack, Ace). */
+	record SlotViewed(String viewerId, String ownerId, int slot, CardInstance card) implements GameEvent {
+		@Override
+		public Optional<String> visibleOnlyTo() {
+			return Optional.of(viewerId);
+		}
+	}
+
+	/** Public: who looked at which slot. It never carries the card (OQ-18). */
+	record SlotLookedAt(String viewerId, String ownerId, int slot) implements GameEvent {
+	}
+
+	/** R-POWER-07: two slots swapped places. Public, and never carries a card. */
+	record SlotsSwapped(String playerA, int slotA, String playerB, int slotB) implements GameEvent {
+	}
 }

@@ -22,6 +22,7 @@ public final class Game {
 	private Phase phase = Phase.PEEK;
 	private CardInstance heldCard;
 	private boolean heldFromDiscard;
+	private PendingPower pendingPower;
 
 	Game(GameSettings settings, List<PlayerState> players, Deck drawPile, int starterIndex) {
 		this.settings = settings;
@@ -67,6 +68,24 @@ public final class Game {
 	/** True while the current player holds a card they took and have not placed yet. */
 	public boolean isHoldingCard() {
 		return heldCard != null;
+	}
+
+	/** The power the current player may use now, or null. */
+	public PendingPower pendingPower() {
+		return pendingPower;
+	}
+
+	void startPower(PendingPower power) {
+		this.pendingPower = power;
+		this.phase = Phase.AWAITING_POWER;
+	}
+
+	void updatePower(PendingPower power) {
+		this.pendingPower = power;
+	}
+
+	void clearPower() {
+		this.pendingPower = null;
 	}
 
 	PlayerState playerById(String playerId) {

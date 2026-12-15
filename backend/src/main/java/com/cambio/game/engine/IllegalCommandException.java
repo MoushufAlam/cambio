@@ -11,7 +11,11 @@ public class IllegalCommandException extends RuntimeException {
 		NO_SUCH_SLOT,
 		SLOT_EMPTY,
 		DECK_EMPTY,
-		CANNOT_THROW_TAKEN_DISCARD
+		CANNOT_THROW_TAKEN_DISCARD,
+		/** The command is for a different power than the one waiting, or comes at the wrong point of it. */
+		WRONG_POWER,
+		/** The target player does not exist or is yourself. */
+		INVALID_TARGET
 	}
 
 	private final Reason reason;

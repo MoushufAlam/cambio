@@ -61,7 +61,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 1.2 | Cards, deck, shuffler, values | TESTING | Claude | 2026-12-15 | 34 tests pass (T-0004). Owner to skim test names and confirm the value table. Uses default OQ-07 (no jokers), provisional until 0.7. |
 | 1.3 | Game setup and dealing | TESTING | Claude | 2026-12-15 | 78 tests pass (T-0005). Manual verify: NO. Provisional on OQ-01, OQ-02, OQ-13. |
 | 1.4 | Peek and turn flow | TESTING | Claude | 2026-12-15 | 106 tests pass (T-0006). Manual verify: NO. Open questions OQ-16, OQ-17 use defaults. Built on Sonnet at the owner's instruction to proceed. |
-| 1.5 | Powers | TODO | | | |
+| 1.5 | Powers | TESTING | Claude | 2026-12-15 | 123 tests pass (T-0007). Manual verify: YES. Owner: read the 6 key assertions in T-0007 and confirm. Uses defaults OQ-06, 08, 10, 18. |
 | 1.6 | Stack window and penalties | TODO | | | |
 | 1.7 | Cambio, scoring, multi-round game | TODO | | | |
 | 1.8 | Player views and leak tests | TODO | | | |

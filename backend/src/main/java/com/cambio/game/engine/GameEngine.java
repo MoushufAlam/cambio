@@ -4,10 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.random.RandomGenerator;
 
+import com.cambio.game.engine.Command.AceSwap;
 import com.cambio.game.engine.Command.DiscardDrawn;
 import com.cambio.game.engine.Command.DrawFromDeck;
+import com.cambio.game.engine.Command.SkipPower;
 import com.cambio.game.engine.Command.SwapDrawn;
 import com.cambio.game.engine.Command.TakeDiscard;
+import com.cambio.game.engine.Command.UseAce;
+import com.cambio.game.engine.Command.UseJack;
+import com.cambio.game.engine.Command.UseKing;
+import com.cambio.game.engine.Command.UseQueen;
 import com.cambio.game.engine.GameEvent.DrawPileReshuffled;
 import com.cambio.game.engine.GameEvent.DrawnCardRevealed;
 import com.cambio.game.engine.GameEvent.DrewFromDeck;
@@ -15,6 +21,7 @@ import com.cambio.game.engine.GameEvent.HeldCardReleased;
 import com.cambio.game.engine.GameEvent.PeekEnded;
 import com.cambio.game.engine.GameEvent.PlayerMarkedAway;
 import com.cambio.game.engine.GameEvent.PlayerReturned;
+import com.cambio.game.engine.GameEvent.PowerSkipReason;
 import com.cambio.game.engine.GameEvent.SkipReason;
 import com.cambio.game.engine.GameEvent.SwappedIntoSlot;
 import com.cambio.game.engine.GameEvent.ThrewDrawnCard;
@@ -34,6 +41,7 @@ public final class GameEngine {
 	static final int SKIPS_BEFORE_AWAY = 3;
 
 	private final DeckShuffler shuffler;
+	private final PowerResolver powers = new PowerResolver();
 
 	public GameEngine(RandomGenerator random) {
 		this.shuffler = new DeckShuffler(random);
@@ -59,6 +67,12 @@ public final class GameEngine {
 			case TakeDiscard c -> takeDiscard(game, c);
 			case SwapDrawn c -> swapDrawn(game, c);
 			case DiscardDrawn c -> discardDrawn(game, c);
+			case UseQueen c -> usePower(game, c, events -> powers.useQueen(game, c, events), true);
+			case UseJack c -> usePower(game, c, events -> powers.useJack(game, c, events), true);
+			case UseAce c -> usePower(game, c, events -> powers.useAce(game, c, events), false);
+			case AceSwap c -> usePower(game, c, events -> powers.aceSwap(game, c, events), true);
+			case UseKing c -> usePower(game, c, events -> powers.useKing(game, c, events), true);
+			case SkipPower c -> usePower(game,  c, events -> powers.skip(game, PowerSkipReason.SKIPPED, events), true);
 		};
 	}
 
@@ -81,13 +95,13 @@ public final class GameEngine {
 
 	private List<GameEvent> swapDrawn(Game game, SwapDrawn command) {
 		requireTurnAction(game, command, Phase.AWAITING_PLACEMENT);
-		Slot slot = occupiedSlot(game.currentPlayer(), command.slot());
+		Slot slot = game.currentPlayer().hand().requireOccupied(command.slot());
 		CardInstance replaced = slot.card();
 		slot.place(game.releaseHeldCard());
 		game.putOnDiscard(replaced);
 		List<GameEvent> events = new ArrayList<>();
 		events.add(new SwappedIntoSlot(command.playerId(), command.slot(), replaced));
-		finishTurn(game, events);
+		afterNormalDiscard(game, replaced, events);
 		return events;
 	}
 
@@ -101,11 +115,32 @@ public final class GameEngine {
 		game.putOnDiscard(card);
 		List<GameEvent> events = new ArrayList<>();
 		events.add(new ThrewDrawnCard(command.playerId(), card));
-		finishTurn(game, events);
+		afterNormalDiscard(game, card, events);
+		return events;
+	}
+
+	/** Runs one power action; the turn ends when the power is finished (Ace part one leaves it open). */
+	private List<GameEvent> usePower(Game game, Command command, java.util.function.Consumer<List<GameEvent>> action,
+			boolean finishesPower) {
+		requireTurnAction(game, command, Phase.AWAITING_POWER);
+		List<GameEvent> events = new ArrayList<>();
+		action.accept(events);
+		if (finishesPower) {
+			finishTurn(game, events);
+		}
 		return events;
 	}
 
 	// ---------- timer callbacks (called by the service) ----------
+
+	/** R-POWER-05: the time to use a power ran out. This counts as skipping the power, not as a skipped turn. */
+	public List<GameEvent> expirePower(Game game) {
+		requirePhase(game, Phase.AWAITING_POWER);
+		List<GameEvent> events = new ArrayList<>();
+		powers.skip(game, PowerSkipReason.EXPIRED, events);
+		finishTurn(game, events);
+		return events;
+	}
 
 	/** R-TURN-09: the turn timer ran out. The turn is skipped; three skips in a row mark the player away. */
 	public List<GameEvent> expireTurn(Game game) {
@@ -159,18 +194,6 @@ public final class GameEngine {
 		}
 	}
 
-	// R-TURN-08: a card can only be swapped into an occupied slot.
-	private static Slot occupiedSlot(PlayerState player, int index) {
-		if (index < 1 || index > player.hand().slots().size()) {
-			throw new IllegalCommandException(Reason.NO_SUCH_SLOT);
-		}
-		Slot slot = player.hand().slot(index);
-		if (!slot.isOccupied()) {
-			throw new IllegalCommandException(Reason.SLOT_EMPTY);
-		}
-		return slot;
-	}
-
 	// ---------- draw pile and turn order ----------
 
 	/** Takes the top draw card. R-DECK-02: if the pile is empty, the discard pile (minus its top) is reshuffled into it first. */
@@ -186,7 +209,15 @@ public final class GameEngine {
 		return game.drawPile().draw();
 	}
 
-	// R-TURN-06 (powers) and R-STACK-01 (stack window) hook in here in steps 1.5 and 1.6, before the turn passes.
+	// R-TURN-06: a card put on the discard pile by a normal action gives its power, even a swapped-out unknown card.
+	// The power resolves first, then (step 1.6, R-STACK-08) the stack window opens, then the turn passes.
+	private void afterNormalDiscard(Game game, CardInstance discarded, List<GameEvent> events) {
+		if (powers.begin(game, discarded, events)) {
+			return;
+		}
+		finishTurn(game, events);
+	}
+
 	private void finishTurn(Game game, List<GameEvent> events) {
 		game.currentPlayer().markActive();
 		startNextTurn(game, events);

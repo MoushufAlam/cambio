@@ -7,5 +7,7 @@ public enum Phase {
 	/** The current player must take a card (R-TURN-01). */
 	TURN_START,
 	/** The current player holds a taken card and must swap it in or throw it (R-TURN-03, R-TURN-04). */
-	AWAITING_PLACEMENT
+	AWAITING_PLACEMENT,
+	/** The current player threw a power card and may use or skip its power (R-TURN-06, R-POWER-01 to R-POWER-04). */
+	AWAITING_POWER
 }

@@ -20,6 +20,18 @@ public final class Hand {
 		return Collections.unmodifiableList(slots);
 	}
 
+	/** R-TURN-08: the occupied slot with the given number, or a refusal if it does not exist or is empty. */
+	Slot requireOccupied(int index) {
+		if (index < 1 || index > slots.size()) {
+			throw new IllegalCommandException(IllegalCommandException.Reason.NO_SUCH_SLOT);
+		}
+		Slot slot = slots.get(index - 1);
+		if (!slot.isOccupied()) {
+			throw new IllegalCommandException(IllegalCommandException.Reason.SLOT_EMPTY);
+		}
+		return slot;
+	}
+
 	/** The slot with the given number (starting at 1). */
 	public Slot slot(int index) {
 		if (index < 1 || index > slots.size()) {
