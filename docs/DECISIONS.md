@@ -32,6 +32,7 @@ Status: ACCEPTED, PROPOSED (needs owner confirmation), SUPERSEDED by D-xxx.
 | D-025 | 2026-12-15 | CLAUDE.md section 12: the MODEL line is printed only at session start and at step start and end. Elsewhere it appears only when a different model or effort level is needed, with a one-sentence reason. The "Recommended model" line in PROGRESS "Next action" stays. | Owner approved the wording; the line was noise in ordinary replies. | ACCEPTED |
 | D-026 | 2026-12-15 | Risk levels low, medium, high, extreme (CLAUDE.md section 13). Low and medium: keep working without pausing. High: small verified steps, then ask before commit or push. Extreme: stop and ask. | Owner wants fewer stops; git allows rollback. H1 to H11 still apply. | ACCEPTED |
 | D-027 | 2026-12-15 | No `Co-Authored-By` trailer and no Claude or AI attribution in commits, PRs or files. Commits use only the owner's git identity. | Owner saw Claude listed as a contributor on GitHub and did not want it. The first three commits had the trailer by mistake; owner is recreating the GitHub repo. | ACCEPTED |
+| D-028 | 2026-12-15 | Backend uses Spring Boot 4.2.0 (latest stable on Maven Central 2026-12-15; CLAUDE.md allows "3.x or newer"), Maven wrapper, Java 21. Base `application.yml` is production-safe (health endpoint only); `dev` and `test` profiles only raise log level for now. | Checked with Context7, Spring Initializr and Maven Central. Initializr names it `4.2.0.RELEASE` but Central publishes `4.2.0`. | ACCEPTED |
 
 ## Template for new decisions
 

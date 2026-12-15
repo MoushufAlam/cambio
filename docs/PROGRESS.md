@@ -51,7 +51,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 0.6 | Orientation check | TODO | | | |
 | 0.7 | Rules sign-off | TODO | | | |
 | 0.8 | Phase 0 exit | TODO | | | |
-| 1.1 | Backend scaffold | TODO | | | |
+| 1.1 | Backend scaffold | TESTING | Claude | 2026-12-15 | Automated checks pass (T-0003). Waiting for the owner's light manual check. Built before 0.7 sign-off at the owner's request. |
 | 1.2 | Cards, deck, shuffler, values | TODO | | | |
 | 1.3 | Game setup and dealing | TODO | | | |
 | 1.4 | Peek and turn flow | TODO | | | |

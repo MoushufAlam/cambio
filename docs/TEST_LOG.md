@@ -16,6 +16,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 |---|---|---|---|---|---|---|---|
 | T-0001 | 2026-12-15 | 0.4 | AUDIT | CLAUDE | PARTIAL | none | 26d8ccd |
 | T-0002 | 2026-12-15 | 0.4 | AUDIT | CLAUDE | PASS | none | 36155ba |
+| T-0003 | 2026-12-15 | 1.1 | SERVICE | CLAUDE | PASS | none | step/1.1 branch |
 
 ## Templates
 
@@ -118,6 +119,22 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Context7: resolved `/spring-projects/spring-framework`, queried STOMP over WebSocket configuration; returned current docs (`@EnableWebSocketMessageBroker`, `WebSocketTransportRegistration` with message size limit default 64K and time-to-first-message default 60 s, source links to the spring-framework repo). Result: PASS. Note: the answer did not show the full `WebSocketConfiguration` snippet (an unexpanded include in the docs); the Spring Boot version was not checked.
 - Result: PASS
 - Bugs raised: none
+
+### T-0003 — Backend scaffold: tests and health check
+- Date/time: 2026-12-15
+- Step / phase: 1.1 / Phase 1
+- Type: SERVICE
+- Tester: CLAUDE
+- Commit: see `git log` on branch step/1.1-backend-scaffold
+- Environment: Java 21.0.12.1, Maven 3.9.16 (wrapper), Spring Boot 4.2.0, Windows 11
+- Command(s) run: `cd backend && ./mvnw test`; `./mvnw -q package -DskipTests`; `java -jar target/cambio-backend-0.0.1-SNAPSHOT.jar`; `curl http://localhost:8080/actuator/health`
+- Rules covered: none (scaffold)
+- Counts: passed 1, failed 0, skipped 0   Duration: 6.6 s
+- Health: HTTP 200 `{"groups":["liveness","readiness"],"status":"UP"}`; `/actuator/env` HTTP 404; app stopped, port 8080 free afterwards
+- Failures: first run failed because the parent version `4.2.0.RELEASE` (Initializr's name) does not exist on Maven Central; fixed to `4.2.0`.
+- Result: PASS
+- Bugs raised: none
+- Notes: owner manual check for 1.1 (light) still to do.
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
