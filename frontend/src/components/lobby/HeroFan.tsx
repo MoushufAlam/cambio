@@ -12,7 +12,7 @@ const FAN: { rank?: string; suit?: Suit; turn: number; lift: number }[] = [
 /** Five cards fanned out like a hand: the four that matter for powers, and one face down. */
 export function HeroFan() {
   return (
-    <div className="float relative mx-auto h-60 w-full max-w-md" aria-hidden="true">
+    <div className="float relative mx-auto mb-10 h-60 w-full max-w-md" aria-hidden="true">
       {FAN.map(({ rank, suit, turn, lift }, i) => (
         <div
           key={i}
