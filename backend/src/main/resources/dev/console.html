@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Cambio dev console</title>
+<style>body{font:14px system-ui;max-width:60rem;margin:1rem auto}input{margin:.2rem}pre{background:#f3f3f3;padding:.5rem;white-space:pre-wrap}</style>
+<h1>Cambio dev console</h1>
+<p>
+  <input id="room" placeholder="room code"> <input id="token" type="password" placeholder="player token">
+  <button id="connect">Connect</button> <button id="disconnect">Disconnect</button>
+</p>
+<p>Other room to try: <input id="other" value="ZZZZZ"> <button id="subscribe">Subscribe</button> (expect a refusal)</p>
+<pre id="log" aria-live="polite"></pre>
+<script>
+// Speaks STOMP by hand so the page needs no library.
+const $ = id => document.getElementById(id);
+let ws, beat, subs = 0;
+const log = text => { $('log').textContent = new Date().toLocaleTimeString() + '  ' + text + '\n' + $('log').textContent; };
+const send = (command, headers) => ws.send(command + '\n' + Object.entries(headers).map(([k, v]) => k + ':' + v).join('\n') + '\n\n\0');
+const subscribe = destination => { log('subscribing to ' + destination); send('SUBSCRIBE', {id: 's' + (++subs), destination}); };
+$('connect').onclick = () => {
+  if (ws) ws.close();
+  const room = $('room').value.trim().toUpperCase();
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  ws.onopen = () => send('CONNECT', {'accept-version': '1.2', 'heart-beat': '10000,10000', room, token: $('token').value.trim()});
+  ws.onmessage = ({data}) => {
+    if (data.trim() === '') return;
+    const command = data.split('\n')[0], body = data.slice(data.indexOf('\n\n') + 2).replace(/\0$/, '');
+    log(command + ' ' + body);
+    if (command === 'CONNECTED') {
+      beat = setInterval(() => ws.send('\n'), 9000);
+      ['/topic/room/' + room + '/events', '/user/queue/view', '/user/queue/errors'].forEach(subscribe);
+    }
+  };
+  ws.onclose = e => { clearInterval(beat); log('socket closed (' + e.code + ')'); };
+};
+$('disconnect').onclick = () => ws && ws.close();
+$('subscribe').onclick = () => subscribe('/topic/room/' + $('other').value.trim() + '/events');
+</script>
+</html>

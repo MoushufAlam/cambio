@@ -5,10 +5,12 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.HexFormat;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Function;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import com.cambio.common.exception.GameAlreadyStartedException;
@@ -25,6 +27,7 @@ import com.cambio.game.engine.InvalidGameSetupException;
 import com.cambio.room.dto.CreateRoomRequest;
 import com.cambio.room.dto.JoinRoomRequest;
 import com.cambio.room.dto.RoomAccessResponse;
+import com.cambio.room.dto.RoomEvent;
 import com.cambio.room.dto.RoomInfoResponse;
 import com.cambio.room.dto.SettingsRequest;
 import com.cambio.room.model.Room;
@@ -39,8 +42,8 @@ import com.cambio.room.repository.RoomRepository;
 @Service
 public class RoomService {
 
-	/** R-ROOM-06 (empty rooms): an abandoned room is removed after this long. */
-	static final Duration EMPTY_ROOM_LIFETIME = Duration.ofMinutes(10);
+	/** R-ROOM-06: a room with nobody connected is removed after this long. */
+	static final Duration UNATTENDED_LIFETIME = Duration.ofMinutes(10);
 	private static final int MAX_NAME_LENGTH = 20;
 	private static final int CODE_ATTEMPTS = 50;
 	private static final Logger log = LoggerFactory.getLogger(RoomService.class);
@@ -50,13 +53,16 @@ public class RoomService {
 	private final PlayerTokenService tokens;
 	private final Clock clock;
 	private final SecureRandom random;
+	private final ApplicationEventPublisher events;
 
-	public RoomService(RoomRepository rooms, RoomCodeGenerator codes, PlayerTokenService tokens, Clock clock, SecureRandom random) {
+	public RoomService(RoomRepository rooms, RoomCodeGenerator codes, PlayerTokenService tokens, Clock clock, SecureRandom random,
+			ApplicationEventPublisher events) {
 		this.rooms = rooms;
 		this.codes = codes;
 		this.tokens = tokens;
 		this.clock = clock;
 		this.random = random;
+		this.events = events;
 	}
 
 	/** R-ROOM-01: a host creates a party with their rules and gets a room code. */
@@ -71,7 +77,7 @@ public class RoomService {
 		RoomPlayer host = new RoomPlayer(newPlayerId(null), name, tokens.hash(token));
 		for (int attempt = 0; attempt < CODE_ATTEMPTS; attempt++) {
 			Room room = new Room(codes.next(), clock.instant(), settings);
-			room.addPlayer(host);
+			room.addPlayer(host, clock.instant());
 			// R-ROOM-02: a code is only used if nobody else has it.
 			if (rooms.saveIfAbsent(room)) {
 				log.info("ROOM_CREATED room={} host={}", room.code(), host.playerId());
@@ -96,7 +102,8 @@ public class RoomService {
 			}
 			String token = tokens.newToken();
 			RoomPlayer player = new RoomPlayer(newPlayerId(room), name, tokens.hash(token));
-			room.addPlayer(player);
+			room.addPlayer(player, clock.instant());
+			announce(room, RoomEvent.Type.PLAYER_JOINED, player.playerId());
 			log.info("PLAYER_JOINED room={} player={} players={}", room.code(), player.playerId(), room.players().size());
 			return new RoomAccessResponse(room.code(), player.playerId(), token);
 		});
@@ -114,7 +121,12 @@ public class RoomService {
 	public void leaveRoom(String code, String token) {
 		inRoom(code, room -> {
 			RoomPlayer player = authenticate(room, token);
+			String hostBefore = room.hostId();
 			room.removePlayer(player.playerId(), clock.instant());
+			announce(room, RoomEvent.Type.PLAYER_LEFT, player.playerId(), player.sessionIds());
+			if (room.hostId() != null && !room.hostId().equals(hostBefore)) {
+				announce(room, RoomEvent.Type.HOST_CHANGED, room.hostId());
+			}
 			log.info("PLAYER_LEFT room={} player={} players={} host={}", room.code(), player.playerId(), room.players().size(), room.hostId());
 			return null;
 		});
@@ -131,19 +143,54 @@ public class RoomService {
 				throw new SettingsLockedException();
 			}
 			room.setSettings(mergeSettings(room.settings(), request));
+			announce(room, RoomEvent.Type.SETTINGS_CHANGED, player.playerId());
 			log.info("SETTINGS_CHANGED room={} by={}", room.code(), player.playerId());
 			return RoomMapper.info(room);
 		});
 	}
 
-	/** R-ROOM-06: removes rooms that have had no players for 10 minutes. Returns how many were removed. */
+	/**
+	 * A socket proves who it is (R-SEC-03) and is counted at once, under the lock, so a player who is
+	 * leaving cannot slip in. The same token works again after a disconnect (R-ROOM-04). Returns the player id.
+	 */
+	public String connect(String code, String token, String sessionId) {
+		return inRoom(code, room -> {
+			RoomPlayer player = authenticate(room, token);
+			if (room.connect(player, sessionId)) {
+				announce(room, RoomEvent.Type.PLAYER_CONNECTED, player.playerId());
+				log.info("PLAYER_CONNECTED room={} player={}", room.code(), player.playerId());
+			}
+			return player.playerId();
+		});
+	}
+
+	/** A socket closed. The player keeps their seat (R-ROOM-04). Nothing happens if they or the room are gone. */
+	public void disconnect(String code, String playerId, String sessionId) {
+		Room room = rooms.findByCode(normalizeCode(code)).orElse(null);
+		if (room == null) {
+			return;
+		}
+		room.lock().lock();
+		try {
+			room.players().stream().filter(p -> p.playerId().equals(playerId)).findFirst().ifPresent(player -> {
+				if (room.disconnect(player, sessionId, clock.instant())) {
+					announce(room, RoomEvent.Type.PLAYER_DISCONNECTED, playerId);
+					log.info("PLAYER_DISCONNECTED room={} player={}", room.code(), playerId);
+				}
+			});
+		} finally {
+			room.lock().unlock();
+		}
+	}
+
+	/** R-ROOM-06: removes rooms where nobody has been connected for 10 minutes. Returns how many were removed. */
 	public int removeAbandonedRooms() {
 		int removed = 0;
 		for (Room candidate : rooms.findAll()) {
 			candidate.lock().lock();
 			try {
-				if (!candidate.isClosed() && candidate.emptySince() != null
-						&& !clock.instant().isBefore(candidate.emptySince().plus(EMPTY_ROOM_LIFETIME))) {
+				if (!candidate.isClosed() && candidate.unattendedSince() != null
+						&& !clock.instant().isBefore(candidate.unattendedSince().plus(UNATTENDED_LIFETIME))) {
 					candidate.close();
 					rooms.delete(candidate.code());
 					removed++;
@@ -158,10 +205,24 @@ public class RoomService {
 
 	// ---------- helpers ----------
 
+	/** Room codes are not case sensitive when typed. */
+	public static String normalizeCode(String code) {
+		return code == null ? "" : code.trim().toUpperCase(Locale.ROOT);
+	}
+
+	private void announce(Room room, RoomEvent.Type type, String playerId) {
+		announce(room, type, playerId, Set.of());
+	}
+
+	/** Called while the room's lock is held, so everyone hears about changes in the order they happened. */
+	private void announce(Room room, RoomEvent.Type type, String playerId, Set<String> endedSessions) {
+		room.nextVersion();
+		events.publishEvent(new RoomChanged(room.code(), new RoomEvent(type, playerId, RoomMapper.info(room)), endedSessions));
+	}
+
 	/** Finds the room and runs the action while holding its lock. A room that was just removed counts as not found. */
 	private <T> T inRoom(String code, Function<Room, T> action) {
-		String normalized = code == null ? "" : code.trim().toUpperCase(Locale.ROOT);
-		Room room = rooms.findByCode(normalized).orElseThrow(RoomNotFoundException::new);
+		Room room = rooms.findByCode(normalizeCode(code)).orElseThrow(RoomNotFoundException::new);
 		room.lock().lock();
 		try {
 			if (room.isClosed()) {

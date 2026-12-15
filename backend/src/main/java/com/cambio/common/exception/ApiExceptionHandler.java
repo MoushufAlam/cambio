@@ -68,7 +68,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		return switch (code) {
 			case VALIDATION_FAILED, BAD_REQUEST, INVALID_SETTINGS -> HttpStatus.BAD_REQUEST;
 			case INVALID_TOKEN -> HttpStatus.UNAUTHORIZED;
-			case NOT_HOST -> HttpStatus.FORBIDDEN;
+			case NOT_HOST, NOT_ALLOWED -> HttpStatus.FORBIDDEN;
 			case ROOM_NOT_FOUND -> HttpStatus.NOT_FOUND;
 			case ROOM_FULL, NAME_TAKEN, GAME_ALREADY_STARTED, SETTINGS_LOCKED -> HttpStatus.CONFLICT;
 			case RATE_LIMITED -> HttpStatus.TOO_MANY_REQUESTS;

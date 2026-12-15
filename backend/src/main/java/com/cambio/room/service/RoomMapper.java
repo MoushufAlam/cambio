@@ -17,8 +17,8 @@ final class RoomMapper {
 
 	static RoomInfoResponse info(Room room) {
 		List<PlayerInfo> players = room.players().stream()
-				.map(p -> new PlayerInfo(p.playerId(), p.name(), p.playerId().equals(room.hostId()))).toList();
-		return new RoomInfoResponse(room.code(), room.state().name(), room.hostId(), Room.MAX_PLAYERS, players, info(room.settings()));
+				.map(p -> new PlayerInfo(p.playerId(), p.name(), p.playerId().equals(room.hostId()), p.isConnected())).toList();
+		return new RoomInfoResponse(room.code(), room.version(), room.state().name(), room.hostId(), Room.MAX_PLAYERS, players, info(room.settings()));
 	}
 
 	static SettingsInfo info(GameSettings s) {

@@ -43,7 +43,7 @@ class RoomServiceTest {
 	@BeforeEach
 	void setUp() {
 		repository = new InMemoryRoomRepository();
-		service = new RoomService(repository, new RoomCodeGenerator(random), tokens, clock, random);
+		service = new RoomService(repository, new RoomCodeGenerator(random), tokens, clock, random, event -> { });
 	}
 
 	private RoomAccessResponse createRoom() {
@@ -136,21 +136,49 @@ class RoomServiceTest {
 	}
 
 	@Test
-	@DisplayName("R-ROOM-06 a room with players in it is never removed; a player rejoining stops the clock")
-	void r_room_06_roomWithPlayersStays() {
+	@DisplayName("R-ROOM-06 a room stays as long as one player is connected, and goes 10 minutes after the last one disconnects")
+	void r_room_06_connectedRoomStays() {
 		RoomAccessResponse host = createRoom();
 		RoomAccessResponse ravi = service.joinRoom(host.code(), new JoinRoomRequest("Ravi"));
+		service.connect(host.code(), host.token(), "s1");
+		service.connect(host.code(), ravi.token(), "s2");
+		service.disconnect(host.code(), host.playerId(), "s1");
 
 		clock.advance(Duration.ofHours(5));
 		assertThat(service.removeAbandonedRooms()).isZero();
 
-		service.leaveRoom(host.code(), host.token());
-		service.leaveRoom(host.code(), ravi.token());
+		service.disconnect(host.code(), ravi.playerId(), "s2");
+		clock.advance(Duration.ofMinutes(9));
+		assertThat(service.removeAbandonedRooms()).isZero();
+		clock.advance(Duration.ofMinutes(1));
+		assertThat(service.removeAbandonedRooms()).isEqualTo(1);
+	}
+
+	@Test
+	@DisplayName("R-ROOM-06 players who never connect do not keep a room alive, but a new player restarts the 10 minutes")
+	void r_room_06_joiningRestartsTheWait() {
+		RoomAccessResponse host = createRoom();
 		clock.advance(Duration.ofMinutes(8));
-		service.joinRoom(host.code(), new JoinRoomRequest("Meena"));
+		service.joinRoom(host.code(), new JoinRoomRequest("Ravi"));
+
 		clock.advance(Duration.ofMinutes(8));
 		assertThat(service.removeAbandonedRooms()).isZero();
-		assertThat(service.getRoom(host.code()).players()).hasSize(1);
+		clock.advance(Duration.ofMinutes(2));
+		assertThat(service.removeAbandonedRooms()).isEqualTo(1);
+	}
+
+	@Test
+	@DisplayName("R-ROOM-06 when the only connected player leaves, the 10 minutes start")
+	void r_room_06_leavingStartsTheWait() {
+		RoomAccessResponse host = createRoom();
+		service.joinRoom(host.code(), new JoinRoomRequest("Ravi"));
+		service.connect(host.code(), host.token(), "s1");
+		clock.advance(Duration.ofHours(1));
+
+		service.leaveRoom(host.code(), host.token());
+
+		clock.advance(Duration.ofMinutes(10));
+		assertThat(service.removeAbandonedRooms()).isEqualTo(1);
 	}
 
 	@Test
@@ -186,7 +214,7 @@ class RoomServiceTest {
 				return calls++ < 3 ? "AAAAA" : "BBBBB";
 			}
 		};
-		RoomService svc = new RoomService(repository, sameThenNew, tokens, clock, random);
+		RoomService svc = new RoomService(repository, sameThenNew, tokens, clock, random, event -> { });
 		SettingsRequest settings = new SettingsRequest(3, null, null, null, null, null, null, null, null);
 
 		String first = svc.createRoom(new CreateRoomRequest("Asha", settings)).code();

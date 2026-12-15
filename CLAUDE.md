@@ -248,7 +248,7 @@ Before each change I classify it and say the level in one word.
 | Level | Examples | What I do |
 |---|---|---|
 | Low | New docs, new files, new tests, reading, local checks | Do it and keep going |
-| Medium | Editing existing code or config, installing plan-named tools, committing, pushing docs to the private repo | Do it, log it, keep going |
+| Medium | Editing existing code or config, installing plan-named tools, committing, pushing docs to GitHub (the repo is public, checked 2026-12-15) | Do it, log it, keep going |
 | High | Many files at once, RULES.md, concurrency, security or leak-sensitive code, a dependency not in the plan, deleting files, architecture changes | Smaller steps, verify each step, then ask before committing or pushing |
 | Extreme | Money (H1), hidden-card leaks (H2), weakening tests (H4), secrets (H9), force-push, anything outside the repo | Stop and ask before anything |
 

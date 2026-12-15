@@ -4,25 +4,27 @@ Claude Code: update this file at the end of every session. It is how the project
 
 ## Current position
 
-- **Phase:** 2 (Multiplayer) in progress, step 2.1 done and merged. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 2.1 done; next is 2.2 (WebSocket foundation and lobby events)
+- **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
+- **Step:** 2.2 done; next is 2.3 (game commands, timers and views over the wire)
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
-- **Branches:** `main` holds steps 2.1 and everything before it and is pushed to https://github.com/MoushufAlam/cambio (private). Old step branches exist only locally.
-- **Latest commit:** see `git log -1` on `main`. 209 backend tests pass.
+- **Branches:** `main` (steps up to 2.1) is pushed to https://github.com/MoushufAlam/cambio, which is PUBLIC. `step/2.2-websocket-lobby` is committed locally, not merged, not pushed.
+- **Latest commit:** see `git log -1` on `step/2.2-websocket-lobby`. 222 backend tests pass.
 - **Latest tag:** `v0.1-engine`
 
 ## Next action (exact)
 
-**Recommended model:** opus for 2.2 (the socket protocol and who may subscribe is design work); opusplan is also acceptable.
+**Recommended model:** opus for 2.3 (timers and simultaneous commands, the hardest step of Phase 2)
 
-Nothing is waiting on the owner. Step 2.1 is merged into main and pushed. Rule defaults and the REST choices (D-041) stay until you have played.
+Owner decides:
+1. Make the GitHub repo private, or keep it public? Nothing is pushed until this is answered.
+2. Merge step 2.2 into main?
 
-Paste this to continue:
+Then paste:
 
 ```
-Continue with Phase 2 step 2.2 (WebSocket foundation and lobby events) from docs/plan/PHASE_2_MULTIPLAYER.md on a new branch step/2.2-websocket-lobby.
+Continue with Phase 2 step 2.3 (game commands, timers and views over the wire) from docs/plan/PHASE_2_MULTIPLAYER.md on a new branch step/2.3-game-over-the-wire.
 ```
 
 Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase 0 exit).
@@ -65,7 +67,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 1.9 | Simulator and fuzz tests | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0012. Fuzz found B-0001 (fixed). Claude read the simulator output itself. |
 | 1.10 | Phase 1 exit review | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0013. Merged to main and tagged v0.1-engine on the owner's word. |
 | 2.1 | Rooms and guest identity (REST) | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0014. Claude ran the curl checks on the real server itself. Merged to main and pushed on the owner's word. |
-| 2.2 | WebSocket foundation and lobby events | TODO | | | |
+| 2.2 | WebSocket foundation and lobby events | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0015. Not merged yet. |
 | 2.3 | Game commands, timers and views over the wire | TODO | | | |
 | 2.4 | Frontend scaffold and device gate | TODO | | | |
 | 2.5 | Lobby UI and socket client | TODO | | | |
@@ -131,3 +133,4 @@ Still without limits, so the code only refuses nonsense: turn timer (R-TURN-09) 
 | 7 | 2026-12-15 | 1 / 1.8 to 1.9 | Power view 10 s and hidden when the turn ends (D-038, D-039); working style (D-040); player views and leak test; simulator and 2000-game fuzz, which found and fixed B-0001. 176 tests pass | T-0011, T-0012 | B-0001 | Step 1.10 |
 | 8 | 2026-12-15 | 1 / 1.10 | Phase 1 exit review: rule coverage table complete (67 of 83 rules tested, 16 mapped to later steps), money guard test, Phase 2 plan extended for R-ROOM-08 and R-ROOM-09, Phase 1 report. 177 tests pass | T-0013 | none | Owner says merge and tag, then Phase 2 step 2.1 |
 | 9 | 2026-12-15 | 2 / 2.1 | Phase 1 merged, tagged v0.1-engine and pushed. Step 2.1: rooms over REST (create, join, info, leave, host settings), hashed tokens, per-room lock, cleanup of empty rooms, rate limits, error format. Real-server curl run. 209 tests pass | T-0014 | none | Step 2.2 |
+| 10 | 2026-12-15 | 2 / 2.2 | GitGuardian alert: player tokens in an evidence file redacted (B-0002), repo found to be public. Step 2.2: secured socket, live lobby, connection tracking, dev console. 222 tests pass | T-0015 | B-0002 | Step 2.3 |

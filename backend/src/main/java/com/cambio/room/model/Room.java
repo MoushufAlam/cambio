@@ -25,13 +25,15 @@ public final class Room {
 	private String hostId;
 	private GameSettings settings;
 	private RoomState state = RoomState.LOBBY;
-	private Instant emptySince;
+	private Instant unattendedSince;
+	private long version;
 	private boolean closed;
 
 	public Room(String code, Instant createdAt, GameSettings settings) {
 		this.code = code;
 		this.createdAt = createdAt;
 		this.settings = settings;
+		this.unattendedSince = createdAt;
 	}
 
 	public String code() {
@@ -62,9 +64,18 @@ public final class Room {
 		return state;
 	}
 
-	/** When the last player left, or null while someone is in the room. */
-	public Instant emptySince() {
-		return emptySince;
+	/** R-ROOM-06: since when nobody has been connected, or null while someone is. A new player restarts the wait. */
+	public Instant unattendedSince() {
+		return unattendedSince;
+	}
+
+	/** Grows with every announced change, so clients can ignore older news (D-021). */
+	public long version() {
+		return version;
+	}
+
+	public void nextVersion() {
+		version++;
 	}
 
 	public boolean isClosed() {
@@ -75,12 +86,36 @@ public final class Room {
 		return players.size() >= MAX_PLAYERS;
 	}
 
-	public void addPlayer(RoomPlayer player) {
+	public void addPlayer(RoomPlayer player, Instant now) {
 		players.add(player);
 		if (hostId == null) {
 			hostId = player.playerId();
 		}
-		emptySince = null;
+		if (unattendedSince != null) {
+			unattendedSince = now;
+		}
+	}
+
+	/** True if the player was not connected before this socket. */
+	public boolean connect(RoomPlayer player, String sessionId) {
+		boolean first = !player.isConnected();
+		player.addSession(sessionId);
+		unattendedSince = null;
+		return first;
+	}
+
+	/** True if this was the player's last open socket. Calling it twice for one socket is harmless. */
+	public boolean disconnect(RoomPlayer player, String sessionId, Instant now) {
+		boolean was = player.isConnected();
+		player.removeSession(sessionId);
+		startWaitIfUnattended(now);
+		return was && !player.isConnected();
+	}
+
+	private void startWaitIfUnattended(Instant now) {
+		if (unattendedSince == null && players.stream().noneMatch(RoomPlayer::isConnected)) {
+			unattendedSince = now;
+		}
 	}
 
 	/** Removes a player. R-ROOM-05: if the host left, the player who joined earliest becomes host. */
@@ -88,10 +123,10 @@ public final class Room {
 		players.removeIf(p -> p.playerId().equals(playerId));
 		if (players.isEmpty()) {
 			hostId = null;
-			emptySince = now;
 		} else if (playerId.equals(hostId)) {
 			hostId = players.get(0).playerId();
 		}
+		startWaitIfUnattended(now);
 	}
 
 	public void setSettings(GameSettings settings) {

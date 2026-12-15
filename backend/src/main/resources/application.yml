@@ -13,6 +13,8 @@ management:
       show-details: never
 
 cambio:
+  # Web pages allowed to open the socket, comma separated. Empty = only pages served by this server itself.
+  allowed-origins: ""
   rate-limit:
     requests-per-minute: 300
     room-creations-per-minute: 10
@@ -26,6 +28,8 @@ spring:
   config:
     activate:
       on-profile: dev
+cambio:
+  allowed-origins: http://localhost:3000
 logging:
   level:
     com.cambio: DEBUG

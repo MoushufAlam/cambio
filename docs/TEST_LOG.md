@@ -27,7 +27,8 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0011 | 2026-12-15 | 1.8 | AUDIT | CLAUDE | PASS | none | step/1.8 branch |
 | T-0012 | 2026-12-15 | 1.9 | SOAK | CLAUDE | PASS | B-0001 | step/1.9 branch |
 | T-0013 | 2026-12-15 | 1.10 | AUDIT | CLAUDE | PASS | none | step/1.10 branch |
-| T-0014 | 2026-12-15 | 2.1 | INTEGRATION | CLAUDE | PASS | none | step/2.1 branch |
+| T-0014 | 2026-12-15 | 2.1 | INTEGRATION | CLAUDE | PASS | B-0002 (found later by the owner) | step/2.1 branch |
+| T-0015 | 2026-12-15 | 2.2 | INTEGRATION | CLAUDE | PASS | none | step/2.2 branch |
 
 ## Templates
 
@@ -336,6 +337,23 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: PASS
 - Bugs raised: none
 - Limits: rooms are in memory; nothing yet connects a socket to a room (2.2); starting a game and the host's timeout come in 2.3; no CORS yet (2.5, 2.8).
+
+### T-0015 — Socket connection and live lobby (step 2.2)
+- Date/time: 2026-12-15
+- Step / phase: 2.2 / Phase 2
+- Type: INTEGRATION (real STOMP clients on a random port) and a real browser run
+- Tester: CLAUDE (owner delegated, D-030 and D-040)
+- Commit: see `git log` on branch step/2.2-websocket-lobby
+- Environment: Java 21.0.12.1, Spring Boot 4.2.0, Windows 11, Chromium through Playwright
+- Command(s) run: `cd backend && ./mvnw test`
+- Rules covered: R-SEC-03, R-ROOM-03, R-ROOM-04, R-ROOM-05, R-ROOM-06, R-SEC-05 (console)
+- Counts: passed 222, failed 0, skipped 0
+- Changed older test (H4): RoomServiceTest#r_room_06_roomWithPlayersStays said a room with players is never removed. That was a stand-in from 2.1; R-ROOM-06 says "nobody connected for 10 minutes". It is replaced by three tests of the real rule.
+- Browser run on the dev profile, two tabs (Asha, Ravi): a third player joining over REST appeared in both tabs; closing Ravi's tab showed PLAYER_DISCONNECTED in Asha's; an idle tab was still connected after 25 s (heartbeats); subscribing to room ZZZZZ gave "ERROR NOT_ALLOWED" and the socket closed; the token never appeared in the page log. Server log: no errors counted as failures of the run.
+- Mutation checks (each restored, each caught): any subscription allowed; any send allowed; any origin allowed; a leaver keeps their socket; disconnects ignored; each tab counted as a player; dev console in every profile; connected rooms cleaned up.
+- Result: PASS
+- Bugs raised: none
+- Limits: a disconnected player keeps the seat for as long as the room lives (the 10-minute limit is step 4.2); socket connection attempts are not rate limited yet (2.3, 4.5).
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
