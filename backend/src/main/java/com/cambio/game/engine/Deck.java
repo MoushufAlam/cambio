@@ -31,4 +31,9 @@ public final class Deck {
 		}
 		return cards.remove(0);
 	}
+
+	/** Engine bookkeeping only (card-count checks). Never use this to build a view for a player. */
+	List<CardInstance> cardsTopFirst() {
+		return List.copyOf(cards);
+	}
 }

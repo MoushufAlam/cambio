@@ -24,19 +24,19 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-SETUP-01 | [C] one deck, [D] no jokers | One standard 52-card deck, no jokers. | DeckFactoryTest#r_setup_01_* |
-| R-SETUP-02 | [C] max 8, [D] min 2 | 2 to 8 players per room. | — |
-| R-SETUP-03 | [C] | Each player is dealt 5 cards face down into slots 1 to 5. Slot numbers are fixed for the whole round. | — |
-| R-SETUP-04 | [D] | After dealing, the top card of the draw pile is flipped face up to start the discard pile. It triggers no power and opens no stack window. | — |
-| R-SETUP-05 | [C] | The host chooses the number of rounds when creating the party. The game ends after that many rounds. | — |
-| R-SETUP-06 | [D] | Round 1 starts with a random player. Each later round starts with the next player clockwise from the previous round's starter. Turn order is clockwise by seat. | — |
+| R-SETUP-01 | [C] one deck, [D] no jokers | One standard 52-card deck, no jokers. | DeckFactoryTest#r_setup_01_*, GameSetupTest#r_setup_01_* |
+| R-SETUP-02 | [C] max 8, [D] min 2 | 2 to 8 players per room. | GameSetupTest#r_setup_02_* |
+| R-SETUP-03 | [C] | Each player is dealt 5 cards face down into slots 1 to 5. Slot numbers are fixed for the whole round. | GameSetupTest#r_setup_03_* |
+| R-SETUP-04 | [D] | After dealing, the top card of the draw pile is flipped face up to start the discard pile. It triggers no power and opens no stack window. | GameSetupTest#r_setup_04_* (power/window part in 1.5, 1.6) |
+| R-SETUP-05 | [C] | The host chooses the number of rounds when creating the party. The game ends after that many rounds. | GameSetupTest#r_setup_05_roundsAreKept (round counting: 1.7) |
+| R-SETUP-06 | [D] | Round 1 starts with a random player. Each later round starts with the next player clockwise from the previous round's starter. Turn order is clockwise by seat. | GameSetupTest#r_setup_06_* (round 1 only; later rounds in 1.7) |
 
 ## 3. Peek (start of round)
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
 | R-PEEK-01 | [C] | At the start of a round every player may see two of their own cards for a short window, then those cards are hidden again. | — |
-| R-PEEK-02 | [D] | The two cards are slots 1 and 2. The window is 8 seconds (host setting 3 to 15). | — |
+| R-PEEK-02 | [D] | The two cards are slots 1 and 2. The window is 8 seconds (host setting 3 to 15). | GameSetupTest#r_peek_02_*, GameSettingsTest#r_peek_02_* (timing: 1.4) |
 | R-PEEK-03 | [C] | A player may never look at their own cards at any other time, except through a Queen power, a drawn card they are holding, or an Ace power view. | — |
 | R-PEEK-04 | [D] | If a player leaves the screen (tab hidden, window blurred, full screen exited) during any reveal, the reveal is hidden at once and the table is told "<name> left the screen during a reveal". | — |
 | R-PEEK-05 | [D] | The first turn starts when every player's peek window has ended. | — |
@@ -45,7 +45,7 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-DECK-01 | [C] | The draw pile is face down. The discard pile is face up and only its top card can be taken. Everyone can see the discard top. | — |
+| R-DECK-01 | [C] | The draw pile is face down. The discard pile is face up and only its top card can be taken. Everyone can see the discard top. | GameSetupTest#r_deck_01_* (take rules: 1.4) |
 | R-DECK-02 | [C] | When the draw pile runs out, every card in the discard pile except its top card is shuffled and becomes the new draw pile, so play never stops. | — |
 | R-DECK-03 | [D] | If the draw pile is still empty after a reshuffle (all other cards are in hands), drawing from the deck is unavailable; the player may only take the discard top. Penalty cards fall back to R-PEN-02. | — |
 | R-DECK-04 | [D] | Shuffles use a per-round seed generated from a secure random source. The seed is logged only under the `dev` profile so a bug can be replayed. | DeckShufflerTest#r_deck_04_*, EngineIsolationTest#r_deck_04_* (seed logging: later) |

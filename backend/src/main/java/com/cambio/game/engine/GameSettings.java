@@ -1,0 +1,50 @@
+package com.cambio.game.engine;
+
+/**
+ * The host's rule settings for one game, with the defaults from RULES.md. Invalid values are refused
+ * when the settings are created, so the engine only ever sees valid settings.
+ *
+ * @param rounds                    R-SETUP-05: number of rounds the host chose
+ * @param minCircles                R-CAMBIO-02: full circles before Cambio may be called (1 or 2)
+ * @param peekSeconds               R-PEEK-02: start-of-round peek window (3 to 15)
+ * @param stackSeconds              R-STACK-07: stack window (3 to 10)
+ * @param powerSeconds              R-POWER-05: time to use a power
+ * @param turnSeconds               R-TURN-09: turn timer, 0 = off
+ * @param wrongCambioPenalty        R-SCORE-03: points added to a wrong caller
+ * @param correctCambioOthersBonus  R-SCORE-04: points added to every other player after a correct call
+ * @param undealtPenaltyPoints      R-PEN-02: points per penalty card that could not be dealt
+ */
+public record GameSettings(
+		int rounds,
+		int minCircles,
+		int peekSeconds,
+		int stackSeconds,
+		int powerSeconds,
+		int turnSeconds,
+		int wrongCambioPenalty,
+		int correctCambioOthersBonus,
+		int undealtPenaltyPoints) {
+
+	public GameSettings {
+		require(rounds >= 1, "rounds must be at least 1");
+		require(minCircles >= 1 && minCircles <= 2, "minCircles must be 1 or 2");
+		require(peekSeconds >= 3 && peekSeconds <= 15, "peekSeconds must be 3 to 15");
+		require(stackSeconds >= 3 && stackSeconds <= 10, "stackSeconds must be 3 to 10");
+		require(powerSeconds >= 1, "powerSeconds must be at least 1");
+		require(turnSeconds >= 0, "turnSeconds must be 0 (off) or more");
+		require(wrongCambioPenalty >= 0, "wrongCambioPenalty must not be negative");
+		require(correctCambioOthersBonus >= 0, "correctCambioOthersBonus must not be negative");
+		require(undealtPenaltyPoints >= 0, "undealtPenaltyPoints must not be negative");
+	}
+
+	/** The defaults from RULES.md for a game of the given number of rounds. */
+	public static GameSettings defaults(int rounds) {
+		return new GameSettings(rounds, 1, 8, 5, 12, 60, 20, 10, 50);
+	}
+
+	private static void require(boolean ok, String message) {
+		if (!ok) {
+			throw new InvalidGameSetupException(message);
+		}
+	}
+}

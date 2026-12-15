@@ -18,6 +18,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0002 | 2026-12-15 | 0.4 | AUDIT | CLAUDE | PASS | none | 36155ba |
 | T-0003 | 2026-12-15 | 1.1 | SERVICE | CLAUDE | PASS | none | step/1.1 branch |
 | T-0004 | 2026-12-15 | 1.2 | UNIT | CLAUDE | PASS | none | step/1.2 branch |
+| T-0005 | 2026-12-15 | 1.3 | UNIT | CLAUDE | PASS | none | step/1.3 branch |
 
 ## Templates
 
@@ -152,6 +153,22 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: PASS
 - Bugs raised: none
 - Notes: OQ-07 (jokers) default "none" applied; provisional until step 0.7 sign-off. Step 1.2 is Manual verify: NO, but the owner is asked to skim test names and confirm the 13-rank value table.
+
+### T-0005 — Game setup and dealing
+- Date/time: 2026-12-15
+- Step / phase: 1.3 / Phase 1
+- Type: UNIT
+- Tester: CLAUDE
+- Commit: see `git log` on branch step/1.3-setup-dealing
+- Environment: Java 21.0.12.1, Maven wrapper, Spring Boot 4.2.0, Windows 11
+- Command(s) run: `cd backend && ./mvnw test`
+- Rules covered: R-SETUP-01 to R-SETUP-06, R-PEEK-02, R-DECK-01 (setup parts)
+- Counts: passed 78, failed 0, skipped 0 (GameSetupTest 25, GameSettingsTest 19, earlier 34)
+- Failures: none
+- Mutation checks: (a) starter always seat 0 -> `r_setup_06_starterComesFromInjectedRandom` and `r_setup_06_everySeatCanStart` failed; (b) dealing all 5 cards to one player at a time -> `r_setup_03_dealOrderIsOneAtATimeInSeatOrder` failed. My first dealing mutation produced the same order and proved nothing, so it was redone. Code restored, 78 pass.
+- Result: PASS
+- Bugs raised: none
+- Notes: uses defaults OQ-01 (peek slots 1 and 2), OQ-02 (flip start card), OQ-13 (min 2 players), all provisional until 0.7. Settings ranges only where RULES.md gives them; see PROGRESS open questions.
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10

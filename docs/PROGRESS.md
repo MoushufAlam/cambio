@@ -53,7 +53,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 0.8 | Phase 0 exit | TODO | | | |
 | 1.1 | Backend scaffold | TESTING | Claude | 2026-12-15 | Automated checks pass (T-0003). Waiting for the owner's light manual check. Built before 0.7 sign-off at the owner's request. |
 | 1.2 | Cards, deck, shuffler, values | TESTING | Claude | 2026-12-15 | 34 tests pass (T-0004). Owner to skim test names and confirm the value table. Uses default OQ-07 (no jokers), provisional until 0.7. |
-| 1.3 | Game setup and dealing | TODO | | | |
+| 1.3 | Game setup and dealing | TESTING | Claude | 2026-12-15 | 78 tests pass (T-0005). Manual verify: NO. Provisional on OQ-01, OQ-02, OQ-13. |
 | 1.4 | Peek and turn flow | TODO | | | |
 | 1.5 | Powers | TODO | | | |
 | 1.6 | Stack window and penalties | TODO | | | |
@@ -101,6 +101,12 @@ None.
 ## Open questions for the owner
 
 See `RULES.md` section 14 (OQ-01 to OQ-15). Answer in step 0.7.
+
+Found while building 1.3: RULES.md gives no limits for these settings, so the code only refuses nonsense. Please say if you want limits.
+- Rounds (R-SETUP-05): accepted 1 or more, no maximum.
+- Power time (R-POWER-05): accepted 1 second or more, no maximum.
+- Turn timer (R-TURN-09): 0 (off) or more, no maximum.
+- The three penalty values: 0 or more, no maximum.
 
 ## Parking lot (ideas and not-now items)
 

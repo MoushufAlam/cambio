@@ -1,0 +1,73 @@
+package com.cambio.game.engine;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * The whole state of one game: players in seat order, the two piles, the settings and whose turn
+ * it is. Only the engine changes it; everything outside reads it.
+ */
+public final class Game {
+
+	/** OQ-01 / R-PEEK-02: the two slots every player may look at when a round starts. */
+	public static final List<Integer> PEEK_SLOTS = List.of(1, 2);
+
+	private final GameSettings settings;
+	private final List<PlayerState> players;
+	private final Deck drawPile;
+	private final List<CardInstance> discardPile = new ArrayList<>();
+	private int roundNumber = 1;
+	private int currentPlayerIndex;
+	private Phase phase = Phase.PEEK;
+
+	Game(GameSettings settings, List<PlayerState> players, Deck drawPile, int starterIndex) {
+		this.settings = settings;
+		this.players = List.copyOf(players);
+		this.drawPile = drawPile;
+		this.currentPlayerIndex = starterIndex;
+	}
+
+	public GameSettings settings() {
+		return settings;
+	}
+
+	/** Players in seat order; turns go clockwise, which is increasing list position (R-SETUP-06). */
+	public List<PlayerState> players() {
+		return players;
+	}
+
+	public Deck drawPile() {
+		return drawPile;
+	}
+
+	/** R-DECK-01: everyone can see the top of the discard pile. Null if the pile is empty. */
+	public CardInstance discardTop() {
+		return discardPile.isEmpty() ? null : discardPile.get(discardPile.size() - 1);
+	}
+
+	public int discardSize() {
+		return discardPile.size();
+	}
+
+	public int roundNumber() {
+		return roundNumber;
+	}
+
+	public PlayerState currentPlayer() {
+		return players.get(currentPlayerIndex);
+	}
+
+	public Phase phase() {
+		return phase;
+	}
+
+	void putOnDiscard(CardInstance card) {
+		discardPile.add(card);
+	}
+
+	/** Engine bookkeeping only (card-count checks). Never use this to build a view for a player. */
+	List<CardInstance> discardCardsBottomFirst() {
+		return Collections.unmodifiableList(discardPile);
+	}
+}
