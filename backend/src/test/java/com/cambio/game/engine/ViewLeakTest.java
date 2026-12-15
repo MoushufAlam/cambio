@@ -153,6 +153,9 @@ class ViewLeakTest {
 		clock.advance(Duration.ofSeconds(9));
 		lastEvents = List.of();
 		afterEvents();
+		check("9 s after the Queen view: p1 still sees it (limit is 10 s)", cards("8S"), Set.of(), Set.of());
+		clock.advance(Duration.ofSeconds(2));
+		afterEvents();
 		check("p1's view has expired", Set.of());
 
 		// Wrong stack: everyone sees the card for 3 seconds (R-PEN-03), the penalty card stays hidden even from its owner (R-PEN-01).

@@ -17,6 +17,9 @@ import com.cambio.game.engine.GameEvent.WrongStackRevealed;
 /** Turns "this player may see that card" facts into time-limited {@link Reveal}s. One job: who sees what, and until when. */
 public final class RevealFactory {
 
+	/** R-POWER-10: a card seen through a power stays visible for at most 10 seconds (owner, D-039). */
+	static final Duration POWER_VIEW = Duration.ofSeconds(10);
+
 	/** R-PEN-04: the wrong-stack card is shown to everyone for 3 seconds. */
 	static final Duration WRONG_STACK_FLASH = Duration.ofSeconds(3);
 
@@ -60,14 +63,13 @@ public final class RevealFactory {
 
 	/**
 	 * Reveals created by events: a power view for the viewer alone (R-POWER-10: hidden when its time is up
-	 * or the turn is over, whichever is first; the time is the peek window, OQ-21) and a wrong stack for everyone.
+	 * or the turn is over, whichever is first; the time is 10 seconds, D-039) and a wrong stack for everyone.
 	 */
 	public List<Reveal> fromEvents(Game game, List<GameEvent> events, Instant now) {
 		List<Reveal> reveals = new ArrayList<>();
 		for (GameEvent event : events) {
 			if (event instanceof SlotViewed v) {
-				reveals.add(new Reveal(v.viewerId(), v.ownerId(), v.slot(), v.card().card(),
-						now.plusSeconds(game.settings().peekSeconds())));
+				reveals.add(new Reveal(v.viewerId(), v.ownerId(), v.slot(), v.card().card(), now.plus(POWER_VIEW)));
 			} else if (event instanceof WrongStackRevealed w) {
 				reveals.add(new Reveal(null, w.playerId(), w.slot(), w.card().card(), now.plus(WRONG_STACK_FLASH)));
 			}

@@ -18,8 +18,8 @@ Claude Code: update this file at the end of every session. It is how the project
 **Recommended model:** sonnet is enough for 1.9 (simulator and fuzz test: mostly mechanical); opusplan is also fine.
 
 Owner (when back, none urgent):
-1. Step 1.8: read the two sample payloads in `docs/evidence/T-0011_step-1.8_sample-payloads.txt`: p1's `reveals` shows the 8 of spades in their own slot 3, p2's `reveals` is empty. Confirm p2's payload has no value for p1's hidden cards.
-2. OQ-21 is answered (R-POWER-10): a card seen through a power is hidden when the time is up or the turn is over, whichever is first. Only the length is still a default: 8 seconds, like the peek. Tell me if you want another length.
+1. Step 1.8 sample payloads: checked by Claude (p2's line holds only the public Queen of spades; none of p1's five hidden cards). Nothing for the owner to do.
+2. Nothing else is waiting. Rule defaults stay as they are; change any of them after playing (D-040).
 
 Then paste:
 
