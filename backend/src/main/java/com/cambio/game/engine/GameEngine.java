@@ -75,6 +75,11 @@ public final class GameEngine {
 		requirePhase(game, Phase.PEEK);
 		List<GameEvent> events = new ArrayList<>();
 		events.add(new PeekEnded());
+		if (game.currentPlayer().isAway()) {
+			events.add(new TurnSkipped(game.currentPlayer().playerId(), SkipReason.AWAY));
+			startNextTurn(game, events);
+			return events;
+		}
 		game.setPhase(Phase.TURN_START);
 		events.add(new TurnStarted(game.currentPlayer().playerId()));
 		return events;
@@ -173,6 +178,13 @@ public final class GameEngine {
 		events.add(new GameEnded(game.finalStandings()));
 	}
 
+	/** R-ROOM-09: like {@link #startNextRound(Game)}, with the settings the host chose between the rounds. */
+	public List<GameEvent> startNextRound(Game game, GameSettings settings) {
+		requirePhase(game, Phase.ROUND_OVER);
+		game.setSettings(settings);
+		return startNextRound(game);
+	}
+
 	/** R-SETUP-05, R-SETUP-06: deal the next round: fresh deck, starter one seat clockwise from the last starter. */
 	public List<GameEvent> startNextRound(Game game) {
 		requirePhase(game, Phase.ROUND_OVER);
@@ -265,12 +277,7 @@ public final class GameEngine {
 		}
 		PlayerState player = game.currentPlayer();
 		List<GameEvent> events = new ArrayList<>();
-		if (game.isHoldingCard()) {
-			// OQ-16: a held card goes face up on the discard pile; it gives no power and opens no window.
-			CardInstance card = game.releaseHeldCard();
-			game.putOnDiscard(card);
-			events.add(new HeldCardReleased(player.playerId(), card));
-		}
+		dropHeldCard(game, events);
 		player.recordSkip();
 		events.add(new TurnSkipped(player.playerId(), SkipReason.TIMEOUT));
 		// Only reachable for an away player when everyone is away; they are not punished further.
@@ -282,6 +289,44 @@ public final class GameEngine {
 			events.add(new PlayerMarkedAway(player.playerId()));
 		}
 		startNextTurn(game, events);
+		return events;
+	}
+
+	/** OQ-16: a held card goes face up on the discard pile; it gives no power and opens no window. */
+	private static void dropHeldCard(Game game, List<GameEvent> events) {
+		if (game.isHoldingCard()) {
+			CardInstance card = game.releaseHeldCard();
+			game.putOnDiscard(card);
+			events.add(new HeldCardReleased(game.currentPlayer().playerId(), card));
+		}
+	}
+
+	/** R-ROOM-09: the host puts an absent player away at once. Their turn, if it is running, is skipped without a penalty card. */
+	public List<GameEvent> putAway(Game game, String playerId) {
+		PlayerState player = requirePlayer(game, playerId);
+		List<GameEvent> events = new ArrayList<>();
+		if (player.isAway()) {
+			return events;
+		}
+		player.markAway();
+		events.add(new PlayerMarkedAway(playerId));
+		if (game.currentPlayer() != player) {
+			return events;
+		}
+		switch (game.phase()) {
+			case TURN_START, AWAITING_PLACEMENT -> {
+				dropHeldCard(game, events);
+				events.add(new TurnSkipped(playerId, SkipReason.AWAY));
+				startNextTurn(game, events);
+			}
+			case AWAITING_POWER -> {
+				powers.skip(game, PowerSkipReason.EXPIRED, events);
+				openStackWindow(game, events);
+			}
+			default -> {
+				// nothing is waiting for this player right now
+			}
+		}
 		return events;
 	}
 
@@ -328,7 +373,7 @@ public final class GameEngine {
 	}
 
 	private void continueWithout(Game game, boolean wasCurrent, List<GameEvent> events) {
-		if (game.phase() == Phase.ROUND_OVER || game.phase() == Phase.GAME_OVER) {
+		if (game.phase() == Phase.GAME_OVER) {
 			return;
 		}
 		if (game.remainingPlayers() < GameSetup.MIN_PLAYERS) {
@@ -356,7 +401,7 @@ public final class GameEngine {
 				openStackWindow(game, events);
 			}
 			default -> {
-				// STACK_WINDOW: closing it passes the turn on from this seat.
+				// STACK_WINDOW: closing it passes the turn on from this seat. ROUND_OVER: the next deal skips it.
 			}
 		}
 	}

@@ -136,6 +136,18 @@ class PlayerLeftTest {
 	}
 
 	@Test
+	@DisplayName("R-ROOM-08 B-0003 the game also ends when only one player is left between rounds")
+	void r_room_08_b0003_lastButOneLeavesBetweenRounds() {
+		newGame("7D");
+		engine.endPeek(game);
+		leave("p3");
+		game.setPhase(Phase.ROUND_OVER);
+
+		assertThat(leave("p1")).contains(new GameEndedTooFewPlayers());
+		assertThat(game.phase()).isEqualTo(Phase.GAME_OVER);
+	}
+
+	@Test
 	@DisplayName("R-ROOM-08 the game ends when only one player is left")
 	void r_room_08_gameEndsWithOnePlayer() {
 		newGame("7D");

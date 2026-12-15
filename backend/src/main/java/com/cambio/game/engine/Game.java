@@ -13,7 +13,7 @@ public final class Game {
 	/** OQ-01 / R-PEEK-02: the two slots every player may look at when a round starts. */
 	public static final List<Integer> PEEK_SLOTS = List.of(1, 2);
 
-	private final GameSettings settings;
+	private GameSettings settings;
 	private final List<PlayerState> players;
 	private final Deck drawPile;
 	private final List<CardInstance> discardPile = new ArrayList<>();
@@ -58,7 +58,7 @@ public final class Game {
 	}
 
 	/** R-CAMBIO-02: how many turns have ended this round, counting skipped ones. */
-	int turnsPlayed() {
+	public int turnsPlayed() {
 		return turnsPlayed;
 	}
 
@@ -88,6 +88,24 @@ public final class Game {
 
 	public GameSettings settings() {
 		return settings;
+	}
+
+	void setSettings(GameSettings settings) {
+		this.settings = settings;
+	}
+
+	/**
+	 * Names the wait that is running now (this peek, this turn, this power, this stack window), or null if
+	 * none is. A timer started for one wait must do nothing once this has changed.
+	 */
+	public String waitId() {
+		return switch (phase) {
+			case PEEK -> "PEEK:" + roundNumber;
+			case TURN_START, AWAITING_PLACEMENT -> "TURN:" + roundNumber + ":" + turnsPlayed;
+			case AWAITING_POWER -> "POWER:" + roundNumber + ":" + turnsPlayed;
+			case STACK_WINDOW -> "WINDOW:" + stackWindow.id();
+			case ROUND_OVER, GAME_OVER -> null;
+		};
 	}
 
 	/** Players in seat order; turns go clockwise, which is increasing list position (R-SETUP-06). */

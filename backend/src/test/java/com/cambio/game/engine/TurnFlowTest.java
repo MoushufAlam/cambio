@@ -336,6 +336,41 @@ class TurnFlowTest {
 	}
 
 	@Test
+	@DisplayName("R-ROOM-09 the host puts the current player away: the turn passes, their held card is discarded, no penalty card")
+	void r_room_09_hostPutsCurrentPlayerAway() {
+		endPeek();
+		act(new DrawFromDeck("p1"));
+
+		List<GameEvent> events = engine.putAway(game, "p1");
+
+		assertThat(events).containsExactly(new PlayerMarkedAway("p1"), new HeldCardReleased("p1", game.discardTop()),
+				new TurnSkipped("p1", SkipReason.AWAY), new TurnStarted("p2"));
+		assertThat(game.players().get(0).hand().slots()).hasSize(5);
+		assertThat(engine.putAway(game, "p1")).as("already away").isEmpty();
+		GameInvariants.assertCardsAccounted(game, 24);
+	}
+
+	@Test
+	@DisplayName("R-ROOM-09 putting a waiting player away does not touch the running turn")
+	void r_room_09_hostPutsWaitingPlayerAway() {
+		endPeek();
+
+		assertThat(engine.putAway(game, "p2")).containsExactly(new PlayerMarkedAway("p2"));
+		assertThat(game.currentPlayer().playerId()).isEqualTo("p1");
+		act(new DrawFromDeck("p1"));
+		act(new DiscardDrawn("p1"));
+		assertThat(game.currentPlayer().playerId()).isEqualTo("p3");
+	}
+
+	@Test
+	@DisplayName("R-TURN-09 if the starter is away when the peek ends, their turn is skipped at once")
+	void r_turn_09_awayStarterIsSkipped() {
+		game.players().get(0).markAway();
+
+		assertThat(engine.endPeek(game)).containsExactly(new PeekEnded(), new TurnSkipped("p1", SkipReason.AWAY), new TurnStarted("p2"));
+	}
+
+	@Test
 	@DisplayName("R-TURN-09 an away player who comes back has their turns counted again")
 	void r_turn_09_awayPlayerCanReturn() {
 		endPeek();

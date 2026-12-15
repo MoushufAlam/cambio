@@ -16,8 +16,8 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Fuzz-time leak check (H2). After every action it writes each player's view and events as JSON and
  * checks that every card in that JSON is one the player may know: the discard top, their own held card,
- * a card they were shown (privately or publicly) in the last 12 steps, their own peek, or any hand once
- * the round is over. It keeps its own record of who was shown what, from the raw events.
+ * a card they were shown (privately or publicly) in the last 12 steps, their own peek, or a hand that the
+ * finished round's result revealed. It keeps its own record of who was shown what, from the raw events.
  */
 final class LeakAuditor {
 
@@ -83,8 +83,10 @@ final class LeakAuditor {
 				allowed.add(card);
 			}
 		});
-		if (game.phase() == Phase.ROUND_OVER || game.phase() == Phase.GAME_OVER) {
-			game.players().forEach(p -> p.hand().slots().stream().filter(Slot::isOccupied).forEach(s -> allowed.add(s.card().card())));
+		if ((game.phase() == Phase.ROUND_OVER || game.phase() == Phase.GAME_OVER) && !game.roundHistory().isEmpty()) {
+			// R-CAMBIO-04: exactly the hands the last round result revealed, even if someone left afterwards.
+			game.roundHistory().get(game.roundHistory().size() - 1).players()
+					.forEach(p -> p.slots().forEach(s -> allowed.add(s.card())));
 		}
 		Matcher matcher = CARD.matcher(text);
 		while (matcher.find()) {

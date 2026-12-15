@@ -37,8 +37,16 @@ final class RandomLegalBot {
 	}
 
 	Step next(Game game) {
-		if (game.phase() != Phase.ROUND_OVER && game.phase() != Phase.PEEK && game.remainingPlayers() > 2
-				&& random.nextInt(400) == 0) {
+		int surprise = random.nextInt(800);
+		if (surprise == 0 && game.phase() != Phase.GAME_OVER) {
+			PlayerState target = randomOf(game.players().stream().filter(p -> !p.hasLeft()).toList());
+			return new Step("the host puts " + target.playerId() + " away", engine.putAway(game, target.playerId()));
+		}
+		if (surprise == 1 && game.phase() != Phase.GAME_OVER) {
+			PlayerState target = randomOf(game.players().stream().filter(p -> !p.hasLeft()).toList());
+			return new Step(target.playerId() + " is back", engine.playerReturned(game, target.playerId()));
+		}
+		if (surprise <= 3 && game.phase() != Phase.GAME_OVER) {
 			PlayerState leaver = randomOf(game.players().stream().filter(p -> !p.hasLeft()).toList());
 			return new Step(leaver.playerId() + " leaves the game for good", engine.playerLeft(game, leaver.playerId()));
 		}
