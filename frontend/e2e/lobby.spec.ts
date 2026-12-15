@@ -137,9 +137,10 @@ test.describe("R-ROOM-03 to R-ROOM-05: the live lobby with two real browser wind
     await expect(host.getByRole("button", { name: "Start game" })).toBeEnabled();
     await host.getByRole("button", { name: "Start game" }).click();
 
-    await expect(host.getByText(/The game has started/)).toBeVisible({ timeout: 5000 });
-    await expect(guest.getByText(/The game has started/)).toBeVisible({ timeout: 5000 });
-    await expect(host.getByLabel("Number of rounds")).toBeDisabled();
+    // The table replaces the lobby for both players (step 2.6); the rules are hidden while a round runs.
+    await expect(host.getByRole("region", { name: "Round 1" })).toBeVisible({ timeout: 5000 });
+    await expect(guest.getByRole("region", { name: "Round 1" })).toBeVisible({ timeout: 5000 });
+    await expect(host.getByLabel("Number of rounds")).toHaveCount(0);
     await closeBoth(hostContext, guestContext);
   });
 

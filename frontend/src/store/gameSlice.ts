@@ -41,12 +41,25 @@ const gameSlice = createSlice({
     errorDismissed(state) {
       state.lastError = null;
     },
+    /** R-POWER-10: a seen card is deleted from the store the moment its time is up. */
+    revealsExpired(state, action: PayloadAction<number>) {
+      if (!state.view) return;
+      state.view.view.reveals = state.view.view.reveals.filter(
+        (r) => r.expiresAtEpochMs > action.payload,
+      );
+    },
     gameCleared() {
       return initialState;
     },
   },
 });
 
-export const { viewReceived, gameEventsReceived, commandRefused, errorDismissed, gameCleared } =
-  gameSlice.actions;
+export const {
+  viewReceived,
+  gameEventsReceived,
+  commandRefused,
+  errorDismissed,
+  revealsExpired,
+  gameCleared,
+} = gameSlice.actions;
 export default gameSlice.reducer;

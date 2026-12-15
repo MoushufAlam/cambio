@@ -11,9 +11,10 @@ import java.util.List;
  * @param reveals       cards this viewer, or everyone, may see until their expiry
  * @param lastRound     set only while the round or game is over
  * @param standings     set only when the game is over
+ * @param allowedActions the command types this viewer may send right now; the page only mirrors it, the server still decides (H3)
  */
 public record PlayerView(long version, String viewerId, String phase, int round, String currentPlayerId,
 		int drawPileSize, int discardSize, CardView discardTop, List<SeatView> seats, List<ScoreView> scores,
 		StackWindowView stackWindow, PendingPowerView pendingPower, HeldCardView heldCard, List<RevealView> reveals,
-		RoundResultView lastRound, List<StandingView> standings) {
+		RoundResultView lastRound, List<StandingView> standings, List<String> allowedActions) {
 }

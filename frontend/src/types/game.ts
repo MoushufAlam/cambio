@@ -83,6 +83,8 @@ export interface PlayerView {
   reveals: RevealView[];
   lastRound: RoundResultView | null;
   standings: StandingView[] | null;
+  /** The commands this player may send now. The page only mirrors it; the server decides (H3). */
+  allowedActions: string[];
 }
 
 export interface GameViewMessage {

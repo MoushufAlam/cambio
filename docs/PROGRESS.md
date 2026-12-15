@@ -5,7 +5,7 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 2.5 and 2.5b (kick, lock, leave, reconnect countdown) done; next is 2.6 (table UI, functional and plain)
+- **Step:** 2.5 and 2.5b done; 2.6 (table UI) is BUILT and tested by Claude, waiting for the owner's manual round (branch `step/2.6-table-ui`, not merged yet)
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
@@ -15,15 +15,13 @@ Claude Code: update this file at the end of every session. It is how the project
 
 ## Next action (exact)
 
-**Recommended model:** opus for 2.6 (the table screen is the biggest piece of UI so far); opusplan is also acceptable.
+**Recommended model:** opusplan for 2.7 (many scripted browser scenarios); opus if a scenario needs a rule decision.
 
-Nothing is waiting on the owner. Paste this to continue:
+Waiting on the owner: play one round by hand at http://localhost:3000 (backend 8080) with two browser profiles (rounds = 1, 2 players): peek, draw, swap, throw a power card and use it, stack correctly, stack wrongly, call Cambio, read the scores. Report with the REPORT template; anything that feels like a dead end is a bug. After that, Claude merges step 2.6 and paste this to continue:
 
 ```
-Continue with Phase 2 step 2.6 (table UI, functional and plain, but in the same style as the lobby) from docs/plan/PHASE_2_MULTIPLAYER.md on a new branch step/2.6-table-ui.
+Step 2.6 manual test is done (result in docs/TEST_LOG.md). Merge step 2.6 and start step 2.7 (multi-browser E2E tests) from docs/plan/PHASE_2_MULTIPLAYER.md.
 ```
-
-Try the lobby now: it is running at http://localhost:3000 (backend on 8080). Open it in two different browser profiles, or one normal and one incognito window.
 
 Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase 0 exit).
 
@@ -70,7 +68,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 2.4 | Frontend scaffold and device gate | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0017. Merged. |
 | 2.5 | Lobby UI and socket client | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-16 | T-0020. Merged. |
 | 2.5b | Kick, lock, leave button, reconnect countdown (owner request) | DONE | Claude | 2026-12-16 | T-0021, R-ROOM-10, D-050, D-051. Merged. |
-| 2.6 | Table UI (functional, plain) | TODO | | | |
+| 2.6 | Table UI (functional, plain) | BUILT, WAITING FOR OWNER | Claude | 2026-12-16 | T-0022, D-052. Needs your manual round (Manual verify: YES), then it is merged. |
 | 2.7 | Multi-browser E2E tests | TODO | | | |
 | 2.8 | Make it reachable for friends | TODO | | | |
 | 2.9 | Structured playtests | TODO | | | |

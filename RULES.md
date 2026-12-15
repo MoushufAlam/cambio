@@ -36,7 +36,7 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-PEEK-01 | [C] | At the start of a round every player may see two of their own cards for a short window, then those cards are hidden again. | ViewLeakTest#r_sec_02_noPayloadHoldsAForbiddenCard (peek step) |
+| R-PEEK-01 | [C] | At the start of a round every player may see two of their own cards for a short window, then those cards are hidden again. | ViewLeakTest#r_sec_02_noPayloadHoldsAForbiddenCard (peek step); table UI: GameTable.test.tsx (peek), e2e/round.spec.ts |
 | R-PEEK-02 | [D] | The two cards are slots 1 and 2. The window is 8 seconds (host setting 3 to 15). | GameSetupTest#r_peek_02_*, GameSettingsTest#r_peek_02_* (timing: 1.4), GameServiceTest#r_peek_02_* (timer) |
 | R-PEEK-03 | [C] | A player may never look at their own cards at any other time, except through a Queen power, a drawn card they are holding, or an Ace power view. | ViewLeakTest#r_sec_02_noPayloadHoldsAForbiddenCard, r_peek_03_samplePayloadsForTheOwner |
 | R-PEEK-04 | [D] | If a player leaves the screen (tab hidden, window blurred, full screen exited) during any reveal, the reveal is hidden at once and the table is told "<name> left the screen during a reveal". | GameServiceTest#r_peek_04_* (server side); browser side: 4.3 |
@@ -56,9 +56,9 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
 | R-TURN-01 | [D] | On their turn a player must either call Cambio (if allowed, R-CAMBIO-01) or take a card (R-TURN-02). | TurnFlowTest#r_turn_01_*, CambioScoringTest#r_cambio_01_* |
-| R-TURN-02 | [C] | A player takes either the top card of the draw pile (only they see it) or the top card of the discard pile (everyone already sees it). | TurnFlowTest#r_turn_02_* |
-| R-TURN-03 | [C] | A card drawn from the draw pile can be swapped into any one of the player's occupied slots (the old card goes face up onto the discard pile) or thrown straight onto the discard pile. | TurnFlowTest#r_turn_03_* |
-| R-TURN-04 | [C] swap, [D] no put-back | A card taken from the discard pile must be swapped into one of the player's occupied slots, known or unknown. It cannot be put back. | TurnFlowTest#r_turn_04_* |
+| R-TURN-02 | [C] | A player takes either the top card of the draw pile (only they see it) or the top card of the discard pile (everyone already sees it). | TurnFlowTest#r_turn_02_*; table UI: GameTable.test.tsx, AllowedActionsTest#r_turn_02_* |
+| R-TURN-03 | [C] | A card drawn from the draw pile can be swapped into any one of the player's occupied slots (the old card goes face up onto the discard pile) or thrown straight onto the discard pile. | TurnFlowTest#r_turn_03_*; table UI: slotActions.test.ts, GameTable.test.tsx |
+| R-TURN-04 | [C] swap, [D] no put-back | A card taken from the discard pile must be swapped into one of the player's occupied slots, known or unknown. It cannot be put back. | TurnFlowTest#r_turn_04_*; table UI: GameTable.test.tsx, AllowedActionsTest#r_turn_04_* |
 | R-TURN-05 | [C] | A card swapped into a hand stays face down to everyone, including its owner. The owner only knows it if they remember it. | TurnFlowTest#r_turn_05_* |
 | R-TURN-06 | [C] | Any card that goes onto the discard pile through a normal action (thrown drawn card, or old card replaced by a swap) triggers its power if it is an Ace, Jack, Queen or King. This is true even if it was an unknown card from a slot. Stacked cards never trigger powers (R-POWER-06). | PowerTest#r_turn_06_* (stacked cards never trigger: 1.6) |
 | R-TURN-07 | [C] | Positions are absolute. Slot numbers never change. A stacked card leaves its slot empty. A penalty card gets a new slot number at the end. A returned wrong-stack card goes back to its original slot. | StackTest#r_turn_07_*, r_stack_04_* |
@@ -72,7 +72,7 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
 | R-POWER-01 | [C] | **Ace (visible swap):** choose any occupied slot of an opponent and privately view it. Then choose to swap it with any one of your own occupied slots, or not. After a swap both cards are face down again; the opponent is not shown anything. | PowerTest#r_power_01_* |
-| R-POWER-02 | [C] | **King (blind swap):** choose any one of your own occupied slots and any occupied slot of an opponent and swap them. Nobody sees either card. | PowerTest#r_power_02_* |
+| R-POWER-02 | [C] | **King (blind swap):** choose any one of your own occupied slots and any occupied slot of an opponent and swap them. Nobody sees either card. | PowerTest#r_power_02_*; table UI: slotActions.test.ts and GameTable.test.tsx (two clicks) |
 | R-POWER-03 | [C] | **Queen:** privately view one of your own occupied slots. | PowerTest#r_power_03_* |
 | R-POWER-04 | [C] | **Jack:** privately view one occupied slot of an opponent. | PowerTest#r_power_04_* |
 | R-POWER-05 | [D] | The power must be used within 12 seconds (host setting 5 to 30). Expiry counts as a skip. | PowerTest#r_power_05_*, GameSettingsTest#r_power_05_*, GameServiceTest#r_power_05_* (timer) |
@@ -80,13 +80,13 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | R-POWER-07 | [D] | When a swap (Ace or King) happens, everyone is told which two slots swapped places (as they would see cards move on a real table), but not what the cards are. | PowerTest#r_power_01_aceViewThenSwap, PowerTest#r_power_02_kingBlindSwap |
 | R-POWER-08 | [D] | If no opponent has an occupied slot, a power that needs a target is skipped automatically. | PowerTest#r_power_08_*, PlayerLeftTest#r_room_08_b0001_* (target leaves) |
 | R-POWER-09 | [C] | What a player learned through a power can be used immediately, including stacking: for example a Queen power shows an unknown card that is itself a Queen, and the player may stack it in the stack window that follows. | StackTest#r_power_09_* |
-| R-POWER-10 | [C] | A card a player saw through a power (Queen, Jack, Ace) goes back to hidden as soon as the viewing time is up or the turn is over, whichever comes first. Nobody keeps seeing it indefinitely. The viewing time is 10 seconds. During the stack window that follows the power the card is still visible, so it can be stacked (R-POWER-09). The start-of-round peek works the same way with its own time (R-PEEK-02, default 8 s). | ViewLeakTest#r_power_10_*, r_peek_01_* |
+| R-POWER-10 | [C] | A card a player saw through a power (Queen, Jack, Ace) goes back to hidden as soon as the viewing time is up or the turn is over, whichever comes first. Nobody keeps seeing it indefinitely. The viewing time is 10 seconds. During the stack window that follows the power the card is still visible, so it can be stacked (R-POWER-09). The start-of-round peek works the same way with its own time (R-PEEK-02, default 8 s). | ViewLeakTest#r_power_10_*, r_peek_01_*; table UI: revealSweeper.test.ts (deleted from the store at expiry), GameTable.test.tsx |
 
 ## 7. Stacking
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-STACK-01 | [C] | After a card is put on the discard pile by a normal action, a stack window opens for all players, including the player who threw it. | StackTest#r_stack_01_*, r_stack_06_throwerStacksTwoOwnCards |
+| R-STACK-01 | [C] | After a card is put on the discard pile by a normal action, a stack window opens for all players, including the player who threw it. | StackTest#r_stack_01_*, r_stack_06_throwerStacksTwoOwnCards; table UI: slotActions.test.ts, GameTable.test.tsx, AllowedActionsTest#r_stack_01_* |
 | R-STACK-02 | [C] | During the window a player may try to throw one of their own cards that has the same **rank** as the card that opened the window (suit does not matter; 4 of spades matches 4 of hearts; King matches King). | StackTest#r_stack_04_*, r_stack_05_* |
 | R-STACK-03 | [C] | A player can only stack their own cards. They cannot stack another player's card. | StackTest#r_stack_03_* |
 | R-STACK-04 | [C] | **Correct stack:** the card goes onto the discard pile and its slot becomes empty permanently. The hand is smaller, so the total is lower. | StackTest#r_stack_04_* |
@@ -111,10 +111,10 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-CAMBIO-01 | [C] | Only the player whose turn it is may call Cambio, at the start of their turn instead of taking a card. | CambioScoringTest#r_cambio_01_* |
+| R-CAMBIO-01 | [C] | Only the player whose turn it is may call Cambio, at the start of their turn instead of taking a card. | CambioScoringTest#r_cambio_01_*; table UI: AllowedActionsTest#r_cambio_01_*, e2e/round.spec.ts (whole round) |
 | R-CAMBIO-02 | [C] min required, [D] value | Cambio can be called only after the minimum number of full circles. Default 1 circle (every player has had one turn). Host setting 1 or 2. | CambioScoringTest#r_cambio_02_* |
 | R-CAMBIO-03 | [C] | When Cambio is called the round ends at once. Nobody gets a last turn. | CambioScoringTest#r_cambio_04_* |
-| R-CAMBIO-04 | [C] | All hands are revealed and each player's total is computed. | CambioScoringTest#r_cambio_04_* |
+| R-CAMBIO-04 | [C] | All hands are revealed and each player's total is computed. | CambioScoringTest#r_cambio_04_*; table UI: GameTable.test.tsx (round summary shows every hand) |
 | R-CAMBIO-05 | [C] | The caller is **correct** only if their total is strictly the lowest. If another player has an equal or lower total, the caller is **wrong** (a tie is a penalty). | CambioScoringTest#r_cambio_05_* |
 | R-CAMBIO-06 | [C] | A player with no cards left ends the round automatically, as an automatic Cambio. | StackTest#r_stack_11_* (scoring: 1.7), CambioScoringTest#r_cambio_06_* |
 | R-CAMBIO-07 | [D] | An automatic Cambio is judged by R-CAMBIO-05 like a normal call (total 0 is lowest unless someone else also has 0). | CambioScoringTest#r_cambio_07_* |

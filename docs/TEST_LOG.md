@@ -455,6 +455,20 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Bugs raised: none
 - Limits: NOT RUN: a second real computer on a network. "Online" still means an open socket. The countdown lives on the lobby-style room page; the proper table screen is step 2.6.
 
+### T-0022 — Table UI (step 2.6), automated part
+- Date: 2026-12-16   Tester: CLAUDE   Branch: step/2.6-table-ui (base ebfe6e6)
+- Commands: `cd backend && ./mvnw test`; `cd frontend && npm run lint && npm run typecheck && npm run format:check && npx vitest run && npx playwright test` (production build, real backend, dev profile)
+- Rules covered: R-PEEK-01, R-TURN-02 to R-TURN-04, R-STACK-01, R-POWER-02, R-POWER-10, R-CAMBIO-01, R-CAMBIO-04, R-SEC-02
+- Counts: backend 304 passed, 0 failed (was 295; +9 AllowedActionsTest); frontend unit 104 passed (was 83); Playwright 20 passed (was 19); lint, type-check and Prettier clean.
+- Browser test: two real browser profiles play a whole one-round game through the table: both peek (exactly two cards each as text), the cards hide again, they take turns (draw, throw, skip powers), one stack attempt is made, Cambio is called, both see every hand, the scores and the final ranking, and the host gets Start game again. Run three times in a row, 3 of 3 passed. Screenshots read by Claude: docs/evidence/T-0022_table-peek.png and T-0022_table-round-over.png.
+- Leak scan: a unit test reads the DOM of the table with hidden hands and finds no rank, suit, label or data attribute in any hand; an expired reveal is not in the DOM even if still in the data; the store test confirms a seen card is gone from the store after expiry (also with a browser clock a minute off).
+- Mutation checks (each restored, each caught unless noted): frontend 11 breakages (swap shown without the server allowing it, wrong stack window id, King swap without a first pick, Jack on own slot, reveal timer too late, store not deleting, table not hiding expired, Cambio always shown, throw shown after a taken discard, hidden slot showing a card, next-round button for guests); backend 5 breakages of allowedActions (throw after taken discard, Cambio too early, wrong turn owner, I'm back vs Step away, stack with an empty hand). The last one first survived; a test with an emptied hand was added and then caught it. One early frontend pattern did not match (prettier had reflowed the line) and was redone before being counted.
+- Transient: one run of the unit suite reported every file as failed to load ("Vitest failed to find the current suite") and then passed on the next run with no change; seen twice during this step (also once earlier as "no tests"). Not root-caused; the last 6 full runs were all green. Watch for it.
+- Changed test (not weakened, D-052): e2e/lobby.spec.ts "R-ROOM-01 the host cannot start alone..." expected the lobby's "The game has started" line and a disabled rounds box; the table now replaces the lobby, so it expects the table for both players and the rules box gone.
+- Result: automated part PASS. Step status: waiting for the owner's manual round (Manual verify: YES), so not DONE (H6).
+- Bugs raised: none
+- Limits: NOT RUN: stack race with several browsers at once, power cards in a browser (covered by unit tests only until 2.7), a phone or tablet screen, reconnect in the middle of a peek. The table is plain on purpose.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

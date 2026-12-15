@@ -37,3 +37,58 @@ export function room(
     ...rest,
   };
 }
+
+import type { GameViewMessage, PlayerView, SeatView } from "@/types/game";
+
+/** A seat with slots 1..n face down; pass the numbers of emptied slots to make them dashed. */
+export function seat(playerId: string, slots = 4, empty: number[] = []): SeatView {
+  return {
+    playerId,
+    left: false,
+    away: false,
+    slots: Array.from({ length: slots }, (_, i) => ({
+      slot: i + 1,
+      state: empty.includes(i + 1) ? "EMPTY" : "FACE_DOWN",
+    })),
+  };
+}
+
+/** A two-player view (p_0 is me) in the given phase; override anything. */
+export function playerView(extra: Partial<PlayerView> = {}): PlayerView {
+  return {
+    version: 1,
+    viewerId: "p_0",
+    phase: "TURN_START",
+    round: 1,
+    currentPlayerId: "p_0",
+    drawPileSize: 36,
+    discardSize: 1,
+    discardTop: { rank: "THREE", suit: "HEARTS" },
+    seats: [seat("p_0"), seat("p_1")],
+    scores: [
+      { playerId: "p_0", cumulativeScore: 0 },
+      { playerId: "p_1", cumulativeScore: 0 },
+    ],
+    stackWindow: null,
+    pendingPower: null,
+    heldCard: null,
+    reveals: [],
+    lastRound: null,
+    standings: null,
+    allowedActions: ["STEP_AWAY"],
+    ...extra,
+  };
+}
+
+export function gameMessage(
+  extra: Partial<PlayerView> = {},
+  wait: number | null = null,
+): GameViewMessage {
+  return {
+    view: playerView(extra),
+    names: { p_0: "Asha", p_1: "Ravi" },
+    waitEndsAtEpochMs: wait,
+    serverTimeEpochMs: Date.now(),
+    absentUntilEpochMs: {},
+  };
+}

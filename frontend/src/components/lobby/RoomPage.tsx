@@ -12,6 +12,9 @@ import { errorDismissed } from "@/store/gameSlice";
 import { roomInfoReceived, sessionEnded, sessionStarted } from "@/store/roomSlice";
 import { commandSent, connectRequested, disconnectRequested } from "@/store/socketMiddleware";
 import { ConnectionBadge } from "./ConnectionBadge";
+import { Panel } from "@/components/common/Panel";
+import { GameTable } from "@/components/table/GameTable";
+import { Results } from "@/components/table/Results";
 import { GamePanel } from "./GamePanel";
 import { LeaveButton } from "./LeaveButton";
 import { LockBar } from "./LockBar";
@@ -39,6 +42,7 @@ export function RoomPage({ code }: { code: string }) {
   const refusal = refusalOf?.room === code ? refusalOf.reason : null;
   const lastError = useAppSelector((s) => s.game.lastError);
   const game = useAppSelector((s) => s.game.view);
+  const events = useAppSelector((s) => s.game.events);
   const clockOffsetMs = useAppSelector((s) => s.game.clockOffsetMs);
   const [loadError, setLoadError] = useState("");
   const [leaving, setLeaving] = useState(false);
@@ -120,6 +124,7 @@ export function RoomPage({ code }: { code: string }) {
     const me = session?.playerId ?? null;
     const isHost = !!info && info.hostId === me;
     const started = !!info && info.state !== "LOBBY";
+    const playing = started && !!game;
     body = (
       <>
         <InviteBar code={code} />
@@ -130,30 +135,60 @@ export function RoomPage({ code }: { code: string }) {
         )}
         {info && (
           <>
-            <section aria-label="Table" className="rise w-full" style={{ animationDelay: "0.1s" }}>
-              <PlayersTable
-                room={info}
+            {!playing && (
+              <>
+                <section
+                  aria-label="Table"
+                  className="rise w-full"
+                  style={{ animationDelay: "0.1s" }}
+                >
+                  <PlayersTable
+                    room={info}
+                    me={me}
+                    onRemove={
+                      isHost
+                        ? (playerId) =>
+                            dispatch(
+                              commandSent({
+                                type: "HOST_REMOVE",
+                                payload: { targetPlayerId: playerId },
+                              }),
+                            )
+                        : undefined
+                    }
+                  />
+                </section>
+                {!started && game?.view.standings && (
+                  <div className="w-full max-w-3xl">
+                    <Panel title="Last game">
+                      <Results
+                        view={game.view}
+                        names={game.names}
+                        isHost={false}
+                        onNextRound={() => {}}
+                      />
+                    </Panel>
+                  </div>
+                )}
+                <LockBar room={info} isHost={isHost} token={session?.token ?? ""} />
+                <StartBar
+                  isHost={isHost}
+                  players={info.players.length}
+                  started={started}
+                  onStart={() => dispatch(commandSent({ type: "START_GAME" }))}
+                />
+              </>
+            )}
+            {playing && game && me && (
+              <GameTable
+                game={game}
+                events={events}
                 me={me}
-                onRemove={
-                  isHost
-                    ? (playerId) =>
-                        dispatch(
-                          commandSent({
-                            type: "HOST_REMOVE",
-                            payload: { targetPlayerId: playerId },
-                          }),
-                        )
-                    : undefined
-                }
+                isHost={isHost}
+                clockOffsetMs={clockOffsetMs}
+                onCommand={(type, payload) => dispatch(commandSent({ type, payload }))}
               />
-            </section>
-            <LockBar room={info} isHost={isHost} token={session?.token ?? ""} />
-            <StartBar
-              isHost={isHost}
-              players={info.players.length}
-              started={started}
-              onStart={() => dispatch(commandSent({ type: "START_GAME" }))}
-            />
+            )}
             {lastError && (
               <p
                 role="alert"
@@ -190,9 +225,11 @@ export function RoomPage({ code }: { code: string }) {
                 />
               </div>
             )}
-            <div className="w-full max-w-3xl">
-              <SettingsPanel room={info} isHost={isHost} token={session?.token ?? ""} />
-            </div>
+            {(!playing || game?.view.phase === "ROUND_OVER") && (
+              <div className="w-full max-w-3xl">
+                <SettingsPanel room={info} isHost={isHost} token={session?.token ?? ""} />
+              </div>
+            )}
           </>
         )}
       </>
@@ -200,7 +237,7 @@ export function RoomPage({ code }: { code: string }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-4xl flex-col items-center gap-8 px-6 py-8">
+    <main className="mx-auto flex min-h-screen max-w-5xl flex-col items-center gap-8 px-6 py-8">
       {header}
       {body}
     </main>

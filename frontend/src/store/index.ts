@@ -1,6 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { createRoomSocket, type SocketFactory } from "@/services/socket";
 import { rootReducer } from "./rootReducer";
+import { revealSweeper } from "./revealSweeper";
 import { createSocketMiddleware } from "./socketMiddleware";
 
 export type { RootState } from "./rootReducer";
@@ -13,7 +14,10 @@ export const makeStore = (options: { socketFactory?: SocketFactory } = {}) =>
   configureStore({
     reducer: rootReducer,
     middleware: (getDefault) =>
-      getDefault().concat(createSocketMiddleware(options.socketFactory ?? createRoomSocket)),
+      getDefault().concat(
+        createSocketMiddleware(options.socketFactory ?? createRoomSocket),
+        revealSweeper,
+      ),
     devTools: devToolsEnabled(),
   });
 

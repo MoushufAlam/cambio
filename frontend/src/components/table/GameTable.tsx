@@ -1,0 +1,105 @@
+"use client";
+
+import { useState } from "react";
+import { Panel } from "@/components/common/Panel";
+import { useNow } from "@/hooks/useNow";
+import { cardText } from "@/lib/cards";
+import { prompt, type SlotAction } from "@/lib/slotActions";
+import type { CommandPayload, CommandType, GameEvent, GameViewMessage } from "@/types/game";
+import { ActionBar } from "./ActionBar";
+import { EventLog } from "./EventLog";
+import { Piles } from "./Piles";
+import { Results } from "./Results";
+import { SeatRow } from "./SeatRow";
+
+interface Props {
+  game: GameViewMessage;
+  events: GameEvent[];
+  me: string;
+  isHost: boolean;
+  clockOffsetMs: number;
+  onCommand: (type: CommandType, payload?: CommandPayload) => void;
+}
+
+/**
+ * The table: piles, every hand, the turn buttons, reveals and scores. It shows what the server sent and sends
+ * commands the server listed as allowed; it never decides a move (H3). Plain on purpose: Phase 3 restyles it.
+ */
+export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }: Props) {
+  const now = useNow(250) + clockOffsetMs;
+  const [pick, setPick] = useState<number | null>(null);
+  const view = game.view;
+  const kingPick = view.phase === "AWAITING_POWER" ? pick : null;
+  const name = (id: string) => game.names[id] ?? id;
+  const live = view.reveals.filter((r) => r.expiresAtEpochMs > now);
+  const secondsLeft = game.waitEndsAtEpochMs
+    ? Math.max(0, Math.ceil((game.waitEndsAtEpochMs - now) / 1000))
+    : null;
+
+  function act(action: SlotAction) {
+    if (action.kind === "pick") {
+      setPick(action.slot);
+      return;
+    }
+    setPick(null);
+    onCommand(action.type, action.payload);
+  }
+
+  return (
+    <div className="flex w-full flex-col gap-4">
+      <Panel title={`Round ${view.round}`}>
+        <p role="status" className="mb-3 text-center text-lg font-bold">
+          {prompt(view, me, game.names, kingPick)}
+          {secondsLeft !== null && view.phase !== "ROUND_OVER" && (
+            <span data-testid="wait-seconds" className="ml-2 rounded-full bg-black/30 px-3 py-0.5">
+              {secondsLeft} s
+            </span>
+          )}
+        </p>
+        <Piles view={view} />
+        <div className="mt-4">
+          <ActionBar view={view} onSend={(type) => onCommand(type)} />
+        </div>
+      </Panel>
+
+      {live.length > 0 && (
+        <section aria-label="What you can see" className="rounded-2xl bg-cream p-3 text-ink">
+          <h2 className="font-display text-xl">Remember this: it will be hidden again</h2>
+          <ul>
+            {live.map((r) => (
+              <li key={`${r.ownerId}-${r.slot}`}>
+                {name(r.ownerId)}, slot {r.slot}: <b>{cardText(r.card)}</b> (
+                {Math.max(0, Math.ceil((r.expiresAtEpochMs - now) / 1000))} s)
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <ul aria-label="Hands" className="flex flex-col gap-3">
+        {view.seats.map((seat) => (
+          <SeatRow
+            key={seat.playerId}
+            seat={seat}
+            view={view}
+            name={name(seat.playerId)}
+            me={me}
+            reveals={live}
+            kingPick={kingPick}
+            onAction={act}
+          />
+        ))}
+      </ul>
+
+      <Panel title="Scores">
+        <Results
+          view={view}
+          names={game.names}
+          isHost={isHost}
+          onNextRound={() => onCommand("NEXT_ROUND")}
+        />
+      </Panel>
+      <EventLog events={events} />
+    </div>
+  );
+}

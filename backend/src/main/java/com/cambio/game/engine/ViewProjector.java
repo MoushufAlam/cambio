@@ -2,6 +2,7 @@ package com.cambio.game.engine;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.cambio.game.dto.CardView;
@@ -42,7 +43,63 @@ public final class ViewProjector {
 				stackWindow(game), pendingPower(game), heldCard(game, viewerId), visibleReveals(reveals, viewerId, now),
 				roundFinished && !game.roundHistory().isEmpty() ? roundResult(game.roundHistory().get(game.roundHistory().size() - 1)) : null,
 				game.finalStandings() == null ? null
-						: game.finalStandings().stream().map(s -> new StandingView(s.playerId(), s.cumulativeScore(), s.rank(), s.left(), s.winner())).toList());
+						: game.finalStandings().stream().map(s -> new StandingView(s.playerId(), s.cumulativeScore(), s.rank(), s.left(), s.winner())).toList(),
+				allowedActions(game, viewerId));
+	}
+
+	/**
+	 * The command types this viewer could send right now, so the page can show only buttons that make sense
+	 * and never decides legality itself (H3). Host-only commands are not listed: the room knows the host.
+	 */
+	private static List<String> allowedActions(Game game, String viewerId) {
+		PlayerState me = game.playerById(viewerId);
+		if (me == null || me.hasLeft()) {
+			return List.of();
+		}
+		List<String> actions = new ArrayList<>();
+		boolean myTurn = game.currentPlayer().playerId().equals(viewerId);
+		switch (game.phase()) {
+			case TURN_START -> {
+				if (myTurn) {
+					if (!game.drawPile().isEmpty() || game.discardSize() > 1) {
+						actions.add("DRAW_DECK");
+					}
+					if (game.discardSize() > 0) {
+						actions.add("TAKE_DISCARD");
+					}
+					// R-CAMBIO-02: only after the minimum number of full circles.
+					if (game.turnsPlayed() >= game.settings().minCircles() * game.remainingPlayers()) {
+						actions.add("CALL_CAMBIO");
+					}
+				}
+			}
+			case AWAITING_PLACEMENT -> {
+				if (myTurn) {
+					actions.add("SWAP");
+					// R-TURN-04: a taken discard cannot be thrown back.
+					if (!game.isHeldFromDiscard()) {
+						actions.add("DISCARD");
+					}
+				}
+			}
+			case AWAITING_POWER -> {
+				if (game.pendingPower() != null && game.pendingPower().playerId().equals(viewerId)) {
+					actions.add("USE_POWER");
+					actions.add("SKIP_POWER");
+				}
+			}
+			case STACK_WINDOW -> {
+				if (!me.hand().isEmpty()) {
+					actions.add("STACK");
+				}
+			}
+			default -> {
+			}
+		}
+		if (game.phase() != Phase.GAME_OVER) {
+			actions.add(me.isAway() ? "I_AM_BACK" : "STEP_AWAY");
+		}
+		return actions;
 	}
 
 	private static SeatView seat(PlayerState player) {
