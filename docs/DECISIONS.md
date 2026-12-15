@@ -30,6 +30,7 @@ Status: ACCEPTED, PROPOSED (needs owner confirmation), SUPERSEDED by D-xxx.
 | D-023 | 2026-12-15 | The GitHub repo is created only when it is truly needed; until then the repo is local only. | Owner's choice. No step before the 0.8 exit checklist needs it. Trade-off: no off-machine backup until then. (D-022 is reserved for permissions, step 0.5.) | ACCEPTED |
 | D-024 | 2026-12-15 | R-PEEK-03 stays unchanged. It limits when a player may choose to look at their own cards. A wrong stack is a public event (R-STACK-05, R-PEN-03): the card returns to its slot, everyone sees it, and the player gets a hidden penalty card (R-PEN-01). No rule text change. | Owner confirmed. Claude had suggested adding R-PEN-03 to the R-PEEK-03 list; owner declined. | ACCEPTED |
 | D-025 | 2026-12-15 | CLAUDE.md section 12: the MODEL line is printed only at session start and at step start and end. Elsewhere it appears only when a different model or effort level is needed, with a one-sentence reason. The "Recommended model" line in PROGRESS "Next action" stays. | Owner approved the wording; the line was noise in ordinary replies. | ACCEPTED |
+| D-026 | 2026-12-15 | Risk levels low, medium, high, extreme (CLAUDE.md section 13). Low and medium: keep working without pausing. High: small verified steps, then ask before commit or push. Extreme: stop and ask. | Owner wants fewer stops; git allows rollback. H1 to H11 still apply. | ACCEPTED |
 
 ## Template for new decisions
 

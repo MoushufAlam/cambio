@@ -237,3 +237,18 @@ Every game action writes one structured line (INFO), and the room keeps an in-me
 ## 12. Model reminder
 
 Print the MODEL line only at the start of a session and at the start and end of a step, in this form: MODEL: running <the model you are running> | recommended for the next action: <model> | switch with /model <name> if different. Do not add it to ordinary replies. Outside those moments, print it only if you think a different model or effort level is needed, and give the reason in one short sentence. Recommendations: planning, rules, concurrency design, stubborn bugs (after 3 failed fixes) = opus; normal day-to-day = opusplan; bulk mechanical edits and many small tests = sonnet. I will switch models myself. If you think a different model is needed, say so and why. Also put a 'Recommended model' line in the 'Next action' section of docs/PROGRESS.md at every session end.
+
+---
+
+## 13. Risk levels (owner's standing instruction, D-026)
+
+Before each change I classify it and say the level in one word.
+
+| Level | Examples | What I do |
+|---|---|---|
+| Low | New docs, new files, new tests, reading, local checks | Do it and keep going |
+| Medium | Editing existing code or config, installing plan-named tools, committing, pushing docs to the private repo | Do it, log it, keep going |
+| High | Many files at once, RULES.md, concurrency, security or leak-sensitive code, a dependency not in the plan, deleting files, architecture changes | Smaller steps, verify each step, then ask before committing or pushing |
+| Extreme | Money (H1), hidden-card leaks (H2), weakening tests (H4), secrets (H9), force-push, anything outside the repo | Stop and ask before anything |
+
+Low and medium do not need a plan approval pause. Hard rules H1 to H11 still apply: H10's "ask before" items count as High at least. Everything is in git, so it can be rolled back.

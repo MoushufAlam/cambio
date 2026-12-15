@@ -14,7 +14,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 
 | ID | Date | Step | Type | Tester | Result | Bugs raised | Commit |
 |---|---|---|---|---|---|---|---|
-| (none yet) | | | | | | | |
+| T-0001 | 2026-12-15 | 0.4 | AUDIT | CLAUDE | PARTIAL | none | 26d8ccd |
 
 ## Templates
 
@@ -90,6 +90,19 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 ```
 
 ## Entries
+
+### T-0001 — MCP setup check (Playwright, Context7)
+- Date/time: 2026-12-15
+- Step / phase: 0.4 / Phase 0
+- Type: AUDIT
+- Tester: CLAUDE
+- Commit: 26d8ccd   Branch: main
+- Environment: Node v26.13.1, Windows 11, Claude Code 2.1.347
+- Command(s) run: `claude mcp add playwright -- npx @playwright/mcp@latest`; `claude mcp add context7 -- npx -y @upstash/context7-mcp`; `claude mcp list`
+- Result of `mcp list`: playwright ✔ Connected, context7 ✔ Connected (stored in local user config, scope local, outside the repo)
+- NOT RUN: "open https://example.com and report the page title" (Playwright) and the Context7 STOMP question. The tools are not loaded in the session that added them; they appear after a new session starts.
+- Result: PARTIAL
+- Bugs raised: none
 
 (Entries start here. Example below shows the level of detail expected. Delete the example once real entries exist.)
 
