@@ -4,28 +4,38 @@ Claude Code: update this file at the end of every session. It is how the project
 
 ## Current position
 
-- **Phase:** 1 (Rules engine), started before Phase 0 finished at the owner's request. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 1.9 done; next is 1.10 (Phase 1 exit review)
+- **Phase:** 1 (Rules engine) exit review done; waiting for the owner to say "merge" and "tag". Phase 0 still open: 0.5, 0.6, 0.8.
+- **Step:** 1.10 done except merge and tag; next is Phase 2 step 2.1
 - **Phase file to read:** `docs/plan/PHASE_1_RULES_ENGINE.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
-- **Branches (not merged, not pushed):** stacked `step/1.1-backend-scaffold` -> `1.2-cards-deck` -> `1.3-setup-dealing` -> `1.4-turn-flow` -> `1.5-powers` -> `1.6-stack-penalties` -> `1.7-cambio-scoring` -> `1.8-views-leak-tests` -> `1.9-simulator-fuzz` (current). `main` is at `830a780` and is pushed to https://github.com/MoushufAlam/cambio (private).
-- **Latest commit:** see `git log -1` on `step/1.9-simulator-fuzz`. 176 backend tests pass.
+- **Branches (not merged, not pushed):** stacked `step/1.1-backend-scaffold` -> `1.2-cards-deck` -> `1.3-setup-dealing` -> `1.4-turn-flow` -> `1.5-powers` -> `1.6-stack-penalties` -> `1.7-cambio-scoring` -> `1.8-views-leak-tests` -> `1.9-simulator-fuzz` -> `1.10-phase1-exit` (current). `main` is at `830a780` and is pushed to https://github.com/MoushufAlam/cambio (private).
+- **Latest commit:** see `git log -1` on `step/1.10-phase1-exit`. 177 backend tests pass.
 - **Latest tag:** none
 
 ## Next action (exact)
 
-**Recommended model:** opusplan (the Phase 1 exit review is a read-through and a report; the plan work is small).
+**Recommended model:** opusplan for Phase 2 step 2.1 (rooms and REST); use `/model opus` for 2.3 (commands, timers and concurrency).
 
-Nothing is waiting on the owner. Rule defaults stay as they are; change any of them after playing (D-040).
+Owner: say **merge** (all Phase 1 branches into `main`, locally), then **tag v0.1-engine**, then say whether to push `main` and the tag to GitHub. Nothing else is waiting; rule defaults stay until you have played (D-040).
 
-Paste this to continue:
+Phase 1 exit checklist (PLAN.md section 10):
+- [x] Every Phase 1 step is DONE in the table above (1.10 waits only for the merge and tag).
+- [x] Full suite green, logged with the commit: 177 passed (T-0013).
+- [x] Every rule has tests or a named later step (table in RULES.md; T-0013).
+- [x] No open S1 or S2 bugs (B-0001 fixed); no S3.
+- [x] Phase 1 test report written (TEST_LOG, T-0013).
+- [x] DECISIONS updated; open questions answered or kept as defaults until playtest.
+- [x] PROGRESS updated with the next phase's first action.
+- [ ] Tag created and merged to main: waiting for the owner.
+
+After the merge, paste:
 
 ```
-Continue with step 1.10 (Phase 1 exit review) from docs/plan/PHASE_1_RULES_ENGINE.md. Check every item of the exit checklist yourself and write the Phase 1 test report in docs/TEST_LOG.md. Do not tag or merge to main; list what is ready and ask me.
+Follow the Session start procedure in CLAUDE.md, then start Phase 2 step 2.1 (rooms and guest identity, REST) from docs/plan/PHASE_2_MULTIPLAYER.md on a new branch step/2.1-rooms-rest.
 ```
 
-Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase exit), and later: merging the step branches to main and the tag `v0.1-engine`.
+Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase 0 exit).
 
 ## Environment (fill in at step 0.1)
 
@@ -63,7 +73,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 1.7 | Cambio, scoring, multi-round game | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0010. Owner confirmed the scoring rules in OQ-20 (+10 to others for a correct call, +20 to a wrong caller). The owner did not hand-check the example numbers; Claude did. |
 | 1.8 | Player views and leak tests | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0011. Claude read the sample payloads itself. Power view lasts 10 s and is hidden when the turn ends (R-POWER-10). |
 | 1.9 | Simulator and fuzz tests | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0012. Fuzz found B-0001 (fixed). Claude read the simulator output itself. |
-| 1.10 | Phase 1 exit review | TODO | | | |
+| 1.10 | Phase 1 exit review | TESTING | Claude | 2026-12-15 | T-0013 and the Phase 1 report. Exit checklist met except the merge to main and the tag, which need the owner's word. |
 | 2.1 | Rooms and guest identity (REST) | TODO | | | |
 | 2.2 | WebSocket foundation and lobby events | TODO | | | |
 | 2.3 | Game commands, timers and views over the wire | TODO | | | |
@@ -129,3 +139,4 @@ Still without limits, so the code only refuses nonsense: turn timer (R-TURN-09) 
 | 5 | 2026-12-15 | 1 / 1.7 | Away rule and left players confirmed, host powers recorded (D-034); Cambio, scoring, rounds, standings. 165 tests pass | T-0010 | none | Step 1.8 |
 | 6 | 2026-12-15 | 1 / 1.8 | Owner confirmed OQ-19 and OQ-20 (D-035, D-036); player views, event projection, reveals with expiry, leak test. 170 tests pass | T-0011 | none | Step 1.9 |
 | 7 | 2026-12-15 | 1 / 1.8 to 1.9 | Power view 10 s and hidden when the turn ends (D-038, D-039); working style (D-040); player views and leak test; simulator and 2000-game fuzz, which found and fixed B-0001. 176 tests pass | T-0011, T-0012 | B-0001 | Step 1.10 |
+| 8 | 2026-12-15 | 1 / 1.10 | Phase 1 exit review: rule coverage table complete (67 of 83 rules tested, 16 mapped to later steps), money guard test, Phase 2 plan extended for R-ROOM-08 and R-ROOM-09, Phase 1 report. 177 tests pass | T-0013 | none | Owner says merge and tag, then Phase 2 step 2.1 |

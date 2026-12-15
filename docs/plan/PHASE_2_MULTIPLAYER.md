@@ -27,7 +27,7 @@
 
 Endpoints (Claude proposes exact paths in plan): create room (host name + settings) → `{code, playerId, token}`; join room (code + name) → `{playerId, token}`; get room info (public lobby info); leave; host updates settings; host starts game is added in 2.3.
 
-**Rules covered:** R-ROOM-01 to R-ROOM-06, R-SETUP-02, R-SETUP-05, R-SEC-03 (token identity), R-SEC-07 (basic limits).
+**Rules covered:** R-ROOM-01 to R-ROOM-06, R-ROOM-09 (host powers: the host changes settings only before the game and between rounds; added in Phase 1, see RULES.md), R-SETUP-02, R-SETUP-05, R-SEC-03 (token identity), R-SEC-07 (basic limits).
 
 **Approve only if**
 - Controllers contain no logic; services contain no HTTP types; repository stores only.
@@ -85,7 +85,7 @@ Endpoints (Claude proposes exact paths in plan): create room (host name + settin
 
 **Build:** `GameController` (`@MessageMapping`), `GameService` (lock, engine calls, publishing), `RoomScheduler` (peek end, power expiry, stack window close, turn timeout; each timer callback takes the room lock, checks the window/phase ID is still current, then calls the engine), command types (`START_GAME`, `DRAW_DECK`, `TAKE_DISCARD`, `SWAP`, `DISCARD`, `USE_POWER`, `SKIP_POWER`, `STACK`, `CALL_CAMBIO`, `NEXT_ROUND`, `SCREEN_LEFT`), idempotence by `commandId`, error codes, per-player views with versions, public events, structured action log (CLAUDE.md section 7), dev event-log endpoint (`dev`/`test` only), `test` profile fixed seed option.
 
-**Rules covered:** R-STACK-07, R-STACK-09, R-PEEK-04 (server side), R-TURN-09, R-POWER-05, R-SEC-01 to R-SEC-03, R-SEC-07; all engine rules now reachable over the wire.
+**Rules covered:** R-STACK-07, R-STACK-09, R-PEEK-04 (server side), R-TURN-09, R-POWER-05, R-ROOM-08 (a leaving or timed-out player: call the engine's `playerLeft`), R-ROOM-09 (the host's timeout of an absent player: needs one new engine method that puts a player away at once, and `playerLeft` for removal), R-SEC-01 to R-SEC-03, R-SEC-07; all engine rules now reachable over the wire. The service also keeps the active reveals per game (`RevealFactory.update`) and builds views with `ViewProjector` (Phase 1, D-037).
 
 **Approve only if**
 - The service never sleeps or blocks on timers; it uses a scheduler.

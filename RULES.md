@@ -38,7 +38,7 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 | R-PEEK-01 | [C] | At the start of a round every player may see two of their own cards for a short window, then those cards are hidden again. | ViewLeakTest#r_sec_02_noPayloadHoldsAForbiddenCard (peek step) |
 | R-PEEK-02 | [D] | The two cards are slots 1 and 2. The window is 8 seconds (host setting 3 to 15). | GameSetupTest#r_peek_02_*, GameSettingsTest#r_peek_02_* (timing: 1.4) |
 | R-PEEK-03 | [C] | A player may never look at their own cards at any other time, except through a Queen power, a drawn card they are holding, or an Ace power view. | ViewLeakTest#r_sec_02_noPayloadHoldsAForbiddenCard, r_peek_03_samplePayloadsForTheOwner |
-| R-PEEK-04 | [D] | If a player leaves the screen (tab hidden, window blurred, full screen exited) during any reveal, the reveal is hidden at once and the table is told "<name> left the screen during a reveal". | — |
+| R-PEEK-04 | [D] | If a player leaves the screen (tab hidden, window blurred, full screen exited) during any reveal, the reveal is hidden at once and the table is told "<name> left the screen during a reveal". | later phase: server side in 2.3, client side in 4.3 |
 | R-PEEK-05 | [D] | The first turn starts when every player's peek window has ended. | TurnFlowTest#r_peek_05_* |
 
 ## 4. Piles and reshuffling
@@ -133,24 +133,24 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-ROOM-01 | [C] | A host creates a party, sets the rules (rounds and the host settings above) and shares a room code. | — |
-| R-ROOM-02 | [D] | Room codes are 5 characters from an unambiguous alphabet (no 0/O, 1/I/L). | — |
-| R-ROOM-03 | [D] | A player joins with a name (1 to 20 characters) and a code. The server issues a random secret token that identifies them from then on. | — |
-| R-ROOM-04 | [D] | No new players after the game starts. A disconnected player can rejoin with their token and keeps their seat for 10 minutes. | — |
-| R-ROOM-05 | [D] | If the host leaves, the player who joined earliest becomes host. | — |
-| R-ROOM-06 | [D] | A room with nobody connected for 10 minutes is deleted. | — |
-| R-ROOM-07 | [C] | The game is for laptops and tablets. Phone-size screens see a block screen asking them to use a laptop or tablet. | — |
+| R-ROOM-01 | [C] | A host creates a party, sets the rules (rounds and the host settings above) and shares a room code. | later phase: 2.1 (REST), 2.4 (UI) |
+| R-ROOM-02 | [D] | Room codes are 5 characters from an unambiguous alphabet (no 0/O, 1/I/L). | later phase: 2.1 |
+| R-ROOM-03 | [D] | A player joins with a name (1 to 20 characters) and a code. The server issues a random secret token that identifies them from then on. | later phase: 2.1 |
+| R-ROOM-04 | [D] | No new players after the game starts. A disconnected player can rejoin with their token and keeps their seat for 10 minutes. | later phase: 2.1, 2.2, 4.2 (the engine side of leaving is PlayerLeftTest#r_room_08_*) |
+| R-ROOM-05 | [D] | If the host leaves, the player who joined earliest becomes host. | later phase: 2.2, 2.5 |
+| R-ROOM-06 | [D] | A room with nobody connected for 10 minutes is deleted. | later phase: 2.1, 4.2 |
+| R-ROOM-07 | [C] | The game is for laptops and tablets. Phone-size screens see a block screen asking them to use a laptop or tablet. | later phase: 2.4 |
 | R-ROOM-08 | [C] cards under the draw pile, [D] rest | When a player leaves the game for good (or their 10 minutes in R-ROOM-04 run out), their cards go face down, mixed, under the draw pile, not on the discard pile. Turns pass over their seat and the others play on. A drawn card they were holding goes under the draw pile too; a taken discard goes back on the discard pile. If only one player is left the game ends. A player who left stays on the scoreboard marked "left", with the score they had, and cannot win; during scoring they are ignored (their returned cards do not count as a low total). | PlayerLeftTest#r_room_08_*, CambioScoringTest#r_room_08_*, PlayerLeftTest#r_room_08_b0001_*, FuzzTest |
-| R-ROOM-09 | [C] | The host has power over the private lobby: they can change the rules (settings) and give a timeout to players who are not present. Settings change only before the game and between rounds. Mid-round the host's only power is a timeout for an absent player (put them away at once, or remove them as if they left); the host can never pause the game indefinitely (OQ-19). | — |
+| R-ROOM-09 | [C] | The host has power over the private lobby: they can change the rules (settings) and give a timeout to players who are not present. Settings change only before the game and between rounds. Mid-round the host's only power is a timeout for an absent player (put them away at once, or remove them as if they left); the host can never pause the game indefinitely (OQ-19). | later phase: 2.1 and 2.3 (settings only between rounds is already enforced by the engine having no mid-round settings change; the host timeout needs one engine method, see PHASE_2 step 2.3) |
 
 ## 12. Chat
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-CHAT-01 | [C] | Players in a room can chat with text, emojis and quick emotes. | — |
-| R-CHAT-02 | [D] | Messages are at most 200 characters; at most 5 messages per 5 seconds per player. | — |
-| R-CHAT-03 | [D] | The room keeps the last 100 messages; a rejoining player receives them. | — |
-| R-CHAT-04 | [D] | Messages are shown as plain text only. No HTML is ever rendered. | — |
+| R-CHAT-01 | [C] | Players in a room can chat with text, emojis and quick emotes. | later phase: 4.1 |
+| R-CHAT-02 | [D] | Messages are at most 200 characters; at most 5 messages per 5 seconds per player. | later phase: 4.1 |
+| R-CHAT-03 | [D] | The room keeps the last 100 messages; a rejoining player receives them. | later phase: 4.1 |
+| R-CHAT-04 | [D] | Messages are shown as plain text only. No HTML is ever rendered. | later phase: 4.1 |
 
 ## 13. Security and fairness
 
@@ -160,10 +160,10 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | R-SEC-02 | [C] | Hidden card values are sent only to the player allowed to see them, only for the reveal window, and nowhere else. Face-down cards are blank slots on the wire. | TurnFlowTest#r_sec_02_* (engine events only; wire views in 1.8), PowerTest#r_power_03_*, r_power_04_* (private view events), ViewLeakTest#r_sec_02_* (full engine-level leak test; wire/STOMP check: 2.3 and 4.4), FuzzTest (JSON leak audit after every action of 2000 games) |
 | R-SEC-03 | [C] | A player can act only on their own turn (for turn actions) and only on their own cards (for stacking). Identity comes from the token on every command, never from a field the client fills in. | TurnFlowTest#r_sec_03_* (engine only; token check in 2.2) |
 | R-SEC-04 | [D] | Card instance IDs are random per game and reveal nothing about the card or deck order. | DeckFactoryTest#r_sec_04_* (ids only; wire check in 1.8), ViewLeakTest#r_sec_04_viewsCarryNoCardIds |
-| R-SEC-05 | [D] | Dev and test endpoints (event log, ground truth, fixed seeds) do not exist in production. | — |
-| R-SEC-06 | [D] | We cannot prevent photos, screen recording or most screenshots. We hide reveals when the player leaves the screen, try to detect the PrintScreen key, keep reveals short, and tell the table. This is documented as a known limit. | — |
-| R-SEC-07 | [D] | Commands are rate limited per player and size limited. | — |
-| R-SEC-08 | [C] | No money of any kind (CLAUDE.md H1). | — |
+| R-SEC-05 | [D] | Dev and test endpoints (event log, ground truth, fixed seeds) do not exist in production. | later phase: 4.4, 4.5 (the profiles are not built yet) |
+| R-SEC-06 | [D] | We cannot prevent photos, screen recording or most screenshots. We hide reveals when the player leaves the screen, try to detect the PrintScreen key, keep reveals short, and tell the table. This is documented as a known limit. | later phase: 4.3 (a known limit, documented there) |
+| R-SEC-07 | [D] | Commands are rate limited per player and size limited. | later phase: 2.1, 2.3, 4.1, 4.5 |
+| R-SEC-08 | [C] | No money of any kind (CLAUDE.md H1). | NoMoneyTest#r_sec_08_* (guard on the code); reviewed again at every phase exit |
 
 ---
 

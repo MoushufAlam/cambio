@@ -26,6 +26,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0010 | 2026-12-15 | 1.7 | UNIT | CLAUDE | PASS | none | step/1.7 branch |
 | T-0011 | 2026-12-15 | 1.8 | AUDIT | CLAUDE | PASS | none | step/1.8 branch |
 | T-0012 | 2026-12-15 | 1.9 | SOAK | CLAUDE | PASS | B-0001 | step/1.9 branch |
+| T-0013 | 2026-12-15 | 1.10 | AUDIT | CLAUDE | PASS | none | step/1.10 branch |
 
 ## Templates
 
@@ -296,6 +297,25 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: PASS (after the fix)
 - Bugs raised: B-0001 (FIXED)
 - Limits: the bot starts every game on defaults (rounds 2); game settings other than 1 or 2 full circles are not varied. Hand-picked scenarios live in the other test classes.
+
+### T-0013 — Phase 1 exit check (rule coverage and exit checklist)
+- Date/time: 2026-12-15
+- Step / phase: 1.10 / Phase 1
+- Type: AUDIT
+- Tester: CLAUDE
+- Commit: the commit that adds this entry on branch step/1.10-phase1-exit
+- Command(s) run: `cd backend && ./mvnw test` (177 passed, 0 failed, 0 skipped, fuzz 31.6 s); a script that checks every test name in the RULES.md Tests column against the test code (68 distinct references, 0 unmatched, no missing class); a scan of rule rows still without tests (none); a scan of the code for money words (none; NoMoneyTest added for R-SEC-08).
+- Result: PASS
+
+## Phase 1 test report — 2026-12-15
+- Commit / tag: branch step/1.10-phase1-exit (stacked on steps 1.1 to 1.9, 15 commits ahead of main). Tag v0.1-engine NOT created yet: waiting for the owner to say merge and tag.
+- Automated: 177 tests, 177 passed, 0 failed, 0 skipped. By class: CambioScoringTest 18, CardValueTest 15, DeckBuilderTest 3, DeckFactoryTest 7, DeckShufflerTest 6, EngineIsolationTest 2, FuzzTest 3, GameSettingsTest 25, GameSetupTest 25, NoMoneyTest 1, PlayerLeftTest 8, PowerTest 17, RandomPlayInvariantTest 1, StackTest 17, TurnFlowTest 21, ViewLeakTest 7, application smoke test 1. Line coverage: NOT RUN (the JaCoCo plugin is not in the plan, H10; the rule coverage below matters more). Mutation checks: 50 deliberate breakages across the steps, each caught by the tests (details per step in T-0004 to T-0012); one was missed once (T-0011) and then closed.
+- Manual: the owner did none of the manual verification of this phase; they delegated it to Claude (D-030, D-040) and answered rule questions instead (OQ-16 to OQ-21, D-031 to D-039). Claude read the sample payloads (T-0011) and the three simulated games (T-0012) itself. See T-0001, T-0002, T-0008.
+- Playtests: none yet (first real playtest is Phase 2, step 2.9). Rule defaults stay until the owner plays and changes them.
+- Rules covered / not yet covered: 83 rules in RULES.md. 67 are covered by tests now. 16 are marked "later phase" with the step that covers them: R-PEEK-04 (2.3, 4.3), R-ROOM-01 to R-ROOM-07 and R-ROOM-09 (2.1 to 2.5, 4.2), R-CHAT-01 to R-CHAT-04 (4.1), R-SEC-05 (4.4, 4.5), R-SEC-06 (4.3), R-SEC-07 (2.1, 2.3, 4.1, 4.5). R-PEN-04 (3-second flash) is covered for the view; the real timer comes in 2.3. NOT COVERED without a reason: none.
+- Bugs: opened 1, closed 1. B-0001 (S2: a power left waiting on a player who left) found by the fuzz test, FIXED with a regression test written first. Open S1/S2: 0. Open S3: none.
+- Known limitations accepted: (1) all rule defaults marked [D] were never played by the owner; (2) the leak audit proves the engine-level views and events, not the real wire (2.3, 4.4); (3) the fuzz bot plays 2-round games with 1 or 2 full circles only; (4) no line-coverage figure; (5) timers (turn, power, stack window, 3-second flash, host timeout) are only commands in the engine, the clocks arrive in 2.3; (6) OQ-12 "turn timer 60 s" and the penalty-value ranges are accepted as defaults.
+- Sign-off (owner): pending (merge to main and tag v0.1-engine need the owner's word).
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
