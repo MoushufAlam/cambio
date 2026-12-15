@@ -5,25 +5,25 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 2.3 done; next is 2.4 (frontend scaffold and device gate)
+- **Step:** 2.4 done; next is 2.5 (lobby UI and socket client)
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
-- **Branches:** `main` holds everything up to 2.3 and is pushed to https://github.com/MoushufAlam/cambio (public, owner's choice, D-043).
-- **Latest commit:** see `git log -1` on `main`. 248 backend tests pass.
+- **Branches:** `main` holds everything up to 2.4 and is pushed to https://github.com/MoushufAlam/cambio (public, owner's choice, D-043).
+- **Latest commit:** see `git log -1` on `main`. Backend 250 tests, frontend 24 unit and 9 browser tests pass.
 - **Latest tag:** `v0.1-engine`
 
 ## Next action (exact)
 
-**Recommended model:** opusplan for 2.4 (project setup, mostly routine)
+**Recommended model:** opusplan for 2.5 (lobby screens and the socket client)
 
 Nothing is waiting on the owner. Paste this to continue:
 
 ```
-Continue with Phase 2 step 2.4 (frontend scaffold and device gate) from docs/plan/PHASE_2_MULTIPLAYER.md on a new branch step/2.4-frontend-scaffold.
+Continue with Phase 2 step 2.5 (lobby UI and socket client) from docs/plan/PHASE_2_MULTIPLAYER.md on a new branch step/2.5-lobby-socket.
 ```
 
-Try the game now without a frontend: in `backend` run `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev`, create and join a room with curl (see T-0014), then open http://localhost:8080/dev/console in one tab per player.
+Try the site now: start the backend (`cd backend` then `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev`) and the frontend (`cd frontend` then `npm run dev`), and open http://localhost:3000. You can create a room, join it from another browser, and see the players. Screenshots are in docs/evidence/T-0017_*.png.
 
 Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase 0 exit).
 
@@ -67,7 +67,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 2.1 | Rooms and guest identity (REST) | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0014. Claude ran the curl checks on the real server itself. Merged to main and pushed on the owner's word. |
 | 2.2 | WebSocket foundation and lobby events | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0015. Merged. |
 | 2.3 | Game commands, timers and views over the wire | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0016. Merged. |
-| 2.4 | Frontend scaffold and device gate | TODO | | | |
+| 2.4 | Frontend scaffold and device gate | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0017. Merged. |
 | 2.5 | Lobby UI and socket client | TODO | | | |
 | 2.6 | Table UI (functional, plain) | TODO | | | |
 | 2.7 | Multi-browser E2E tests | TODO | | | |
@@ -133,3 +133,4 @@ Still without limits, so the code only refuses nonsense: turn timer (R-TURN-09) 
 | 9 | 2026-12-15 | 2 / 2.1 | Phase 1 merged, tagged v0.1-engine and pushed. Step 2.1: rooms over REST (create, join, info, leave, host settings), hashed tokens, per-room lock, cleanup of empty rooms, rate limits, error format. Real-server curl run. 209 tests pass | T-0014 | none | Step 2.2 |
 | 10 | 2026-12-15 | 2 / 2.2 | GitGuardian alert: player tokens in an evidence file redacted (B-0002), repo found to be public. Step 2.2: secured socket, live lobby, connection tracking, dev console. 222 tests pass | T-0015 | B-0002 | Step 2.3 |
 | 11 | 2026-12-15 | 2 / 2.3 | Repo stays public; merge and push without asking (D-043). Step 2.3: the whole game over the socket with timers, private views, host timeout, action log, playable dev console. 248 tests pass | T-0016 | B-0003 | Step 2.4 |
+| 12 | 2026-12-15 | 2 / 2.4 | Frontend scaffold: home page with create and join forms, device gate, API service, store; backend CORS allow-list. Backend 250 tests, frontend 24 unit + 9 browser tests pass | T-0017 | none | Step 2.5 |

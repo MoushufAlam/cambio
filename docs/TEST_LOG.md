@@ -30,6 +30,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0014 | 2026-12-15 | 2.1 | INTEGRATION | CLAUDE | PASS | B-0002 (found later by the owner) | step/2.1 branch |
 | T-0015 | 2026-12-15 | 2.2 | INTEGRATION | CLAUDE | PASS | none | step/2.2 branch |
 | T-0016 | 2026-12-15 | 2.3 | INTEGRATION | CLAUDE | PASS | B-0003 | step/2.3 branch |
+| T-0017 | 2026-12-15 | 2.4 | E2E | CLAUDE | PASS | none | step/2.4 branch |
 
 ## Templates
 
@@ -373,6 +374,24 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Mutation checks (each restored, each caught): no room lock; late timers obeyed; private events sent to the room; duplicate commands carried out; views sent to the whole room; drawing restarts the turn timer.
 - Result: PASS
 - Bugs raised: B-0003 (FIXED)
+
+### T-0017 — Frontend scaffold and device gate (step 2.4)
+- Date/time: 2026-12-15
+- Step / phase: 2.4 / Phase 2
+- Type: E2E (real Chromium against the real backend), unit, and screenshots
+- Tester: CLAUDE (owner delegated, D-030 and D-040)
+- Commit: see `git log`, step 2.4
+- Environment: Node v26.13.1, npm 11.20.0, Next.js 16.5.1, Vitest 5.1.2, Playwright 1.66, Java 21.0.12.1, Windows 11
+- Command(s) run: `cd frontend && npm run lint`; `npm run typecheck`; `npm run format:check`; `npm test`; `npm run build`; `npx playwright test`; `cd backend && ./mvnw test`
+- Rules covered: R-ROOM-07, R-ROOM-01 (create form), R-ROOM-03 (join form), R-SEC-03 (CORS list, token only in a header)
+- Counts: frontend unit 24 passed, 0 failed; Playwright 9 passed, 0 failed; backend 250 passed, 0 failed, 0 skipped. Lint, type-check, Prettier and the production build are clean.
+- Playwright (against the packaged backend on the dev profile and the production build of the site): 390x844 phone with touch shows the block message and no forms; 820x1180 tablet portrait and 1366x768 laptop show the home page; narrowing the laptop window to 600 px shows the block and widening to 1000 px removes it; creating a room through the form opens /room/CODE with the host listed and the session stored; the typed settings (7 rounds, turn timer 0, 2 circles) reach the server; an out-of-range setting is flagged by the browser and nothing is sent; a second browser context joins with the code in lower case and both lists are right; a wrong code, a taken name (case ignored) and a blank name each show a clear message; a person who never joined sees that on the room page.
+- Screenshots read by Claude (the laptop home page); the others are saved too: docs/evidence/T-0017_step-2.4_phone-block.png, _tablet-portrait.png, _laptop-home.png, _room-page.png.
+- Failures along the way: the install failed once because Vitest 5 needs a newer @types/node (raised to 24); the type-check needs `next typegen` first (added to the script); lint rejected reading local storage inside an effect (now read through useSyncExternalStore); a unit test showed that a 5-character limit on the code box would cut a pasted code with a leading space (spaces are now stripped instead); two E2E tests failed on my own locators (Next adds its own alert element; the browser itself refuses an out-of-range number, so the test now asserts that).
+- Mutation checks (each restored, each caught): phones allowed from 600 px; a phone turned sideways passes; token in the URL; code not capitalised; session not remembered; DevTools always on; gate ignores resizes (unit); gate removed from the layout (2 of 3 device tests failed in the browser).
+- Result: PASS
+- Bugs raised: none
+- Limits: only a laptop-size Chromium and emulated phone and tablet screens were used, not real devices; the page is deliberately plain.
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
