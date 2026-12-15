@@ -20,12 +20,12 @@ final class RoomMapper {
 	static RoomInfoResponse info(Room room) {
 		List<PlayerInfo> players = room.players().stream()
 				.map(p -> new PlayerInfo(p.playerId(), p.name(), p.playerId().equals(room.hostId()), p.isConnected())).toList();
-		return new RoomInfoResponse(room.code(), room.version(), room.state().name(), room.hostId(), Room.MAX_PLAYERS, players, info(room.settings()));
+		return new RoomInfoResponse(room.code(), room.version(), room.state().name(), room.isLocked(), room.hostId(), Room.MAX_PLAYERS, players, info(room.settings()));
 	}
 
 	static SettingsInfo info(GameSettings s) {
 		return new SettingsInfo(s.rounds(), s.minCircles(), s.peekSeconds(), s.stackSeconds(), s.powerSeconds(), s.turnSeconds(),
-				s.wrongCambioPenalty(), s.correctCambioOthersBonus(), s.undealtPenaltyPoints(), s.seating().name());
+				s.wrongCambioPenalty(), s.correctCambioOthersBonus(), s.undealtPenaltyPoints(), s.seating().name(), s.reconnectSeconds());
 	}
 
 	/** Missing fields keep the value they have in {@code base}; invalid values are refused by GameSettings itself. */
@@ -40,7 +40,8 @@ final class RoomMapper {
 				pick(r.wrongCambioPenalty(), base.wrongCambioPenalty()),
 				pick(r.correctCambioOthersBonus(), base.correctCambioOthersBonus()),
 				pick(r.undealtPenaltyPoints(), base.undealtPenaltyPoints()),
-				seating(r.seating(), base.seating()));
+				seating(r.seating(), base.seating()),
+				pick(r.reconnectSeconds(), base.reconnectSeconds()));
 	}
 
 	private static Seating seating(String requested, Seating current) {

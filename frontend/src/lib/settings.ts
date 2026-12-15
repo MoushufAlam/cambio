@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS: SettingsInfo = {
   wrongCambioPenalty: 20,
   correctCambioOthersBonus: 10,
   undealtPenaltyPoints: 50,
+  reconnectSeconds: 60,
 };
 
 export const SEATING_LABEL = {

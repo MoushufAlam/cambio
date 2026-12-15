@@ -190,6 +190,53 @@ class RoomApiTest {
 		info(host.code()).andExpect(jsonPath("$.settings.seating").value("RANDOM_START"));
 	}
 
+	@Test
+	@DisplayName("R-ROOM-10 the host locks the room: nobody new can join, until it is unlocked; people already in are not affected")
+	void r_room_10_hostLocksTheRoom() throws Exception {
+		Access host = create("Asha", 3);
+		Access ravi = join(host.code(), "Ravi");
+		info(host.code()).andExpect(jsonPath("$.locked").value(false));
+
+		lock(host, true).andExpect(status().isOk()).andExpect(jsonPath("$.locked").value(true));
+		info(host.code()).andExpect(jsonPath("$.locked").value(true)).andExpect(jsonPath("$.players.length()").value(2));
+		post("/api/rooms/" + host.code() + "/join", "{\"name\":\"Stranger\"}")
+				.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("ROOM_LOCKED"));
+
+		lock(host, false).andExpect(jsonPath("$.locked").value(false));
+		join(host.code(), "Meena");
+		info(host.code()).andExpect(jsonPath("$.players.length()").value(3));
+		assertThat(ravi.token()).isNotBlank();
+	}
+
+	@Test
+	@DisplayName("R-ROOM-10 only the host can lock the room, and a token is required")
+	void r_room_10_onlyTheHostLocks() throws Exception {
+		Access host = create("Asha", 3);
+		Access ravi = join(host.code(), "Ravi");
+
+		lock(ravi, true).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("NOT_HOST"));
+		mvc.perform(put("/api/rooms/" + host.code() + "/lock").contentType(MediaType.APPLICATION_JSON).content("{\"locked\":true}"))
+				.andExpect(status().isUnauthorized());
+		info(host.code()).andExpect(jsonPath("$.locked").value(false));
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 the host can set how long the table waits for a dropped player, from 30 to 600 seconds")
+	void r_room_04_hostSetsTheReconnectTime() throws Exception {
+		Access host = create("Asha", 3);
+		info(host.code()).andExpect(jsonPath("$.settings.reconnectSeconds").value(60));
+
+		updateSettings(host, "{\"reconnectSeconds\":120}").andExpect(status().isOk()).andExpect(jsonPath("$.settings.reconnectSeconds").value(120));
+		updateSettings(host, "{\"reconnectSeconds\":10}").andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_SETTINGS"));
+		updateSettings(host, "{\"reconnectSeconds\":601}").andExpect(status().isBadRequest());
+		info(host.code()).andExpect(jsonPath("$.settings.reconnectSeconds").value(120));
+	}
+
+	private ResultActions lock(Access who, boolean locked) throws Exception {
+		return mvc.perform(put("/api/rooms/" + who.code() + "/lock").header("X-Player-Token", who.token())
+				.contentType(MediaType.APPLICATION_JSON).content("{\"locked\":" + locked + "}"));
+	}
+
 	// ---------- join ----------
 
 	@Test

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.cambio.room.dto.CreateRoomRequest;
 import com.cambio.room.dto.JoinRoomRequest;
+import com.cambio.room.dto.LockRequest;
 import com.cambio.room.dto.RoomAccessResponse;
 import com.cambio.room.dto.RoomInfoResponse;
 import com.cambio.room.dto.SettingsRequest;
@@ -53,6 +54,12 @@ class RoomController {
 	ResponseEntity<Void> leave(@PathVariable String code, @RequestHeader(value = TOKEN_HEADER, required = false) String token) {
 		roomService.leaveRoom(code, token);
 		return ResponseEntity.noContent().build();
+	}
+
+	@PutMapping("/{code}/lock")
+	ResponseEntity<RoomInfoResponse> lock(@PathVariable String code,
+			@RequestHeader(value = TOKEN_HEADER, required = false) String token, @RequestBody LockRequest request) {
+		return ResponseEntity.ok(roomService.setLocked(code, token, request.locked()));
 	}
 
 	@PutMapping("/{code}/settings")

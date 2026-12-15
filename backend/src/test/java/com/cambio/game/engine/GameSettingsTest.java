@@ -96,6 +96,29 @@ class GameSettingsTest {
 		assertThat(GameSettings.defaults(3).withSeating(Seating.RANDOM_START).seating()).isEqualTo(Seating.RANDOM_START);
 	}
 
+	@org.junit.jupiter.params.ParameterizedTest
+	@org.junit.jupiter.params.provider.ValueSource(ints = {30, 60, 300, 600})
+	@DisplayName("R-ROOM-04 the time to come back after a disconnect: 30 to 600 seconds is accepted")
+	void r_room_04_reconnectRangeAccepted(int seconds) {
+		assertThatCode(() -> new GameSettings(3, 1, 8, 5, 12, 60, 20, 10, 50, Seating.JOIN_ORDER, seconds)).doesNotThrowAnyException();
+	}
+
+	@org.junit.jupiter.params.ParameterizedTest
+	@org.junit.jupiter.params.provider.ValueSource(ints = {-1, 0, 29, 601, 5000})
+	@DisplayName("R-ROOM-04 the time to come back outside 30 to 600 seconds is refused")
+	void r_room_04_reconnectRangeRefused(int seconds) {
+		assertThatThrownBy(() -> new GameSettings(3, 1, 8, 5, 12, 60, 20, 10, 50, Seating.JOIN_ORDER, seconds))
+				.isInstanceOf(InvalidGameSetupException.class);
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 the time to come back defaults to 60 seconds")
+	void r_room_04_reconnectDefaultIsSixty() {
+		assertThat(GameSettings.defaults(3).reconnectSeconds()).isEqualTo(60);
+		assertThat(new GameSettings(3, 1, 8, 5, 12, 60, 20, 10, 50).reconnectSeconds()).isEqualTo(60);
+		assertThat(GameSettings.defaults(3).withSeating(Seating.RANDOM_START).reconnectSeconds()).isEqualTo(60);
+	}
+
 	@Test
 	@DisplayName("R-SCORE-03/04, R-PEN-02 penalty values cannot be negative")
 	void penaltyValuesCannotBeNegative() {

@@ -51,6 +51,11 @@ export const api = {
   getRoom: (code: string) => request<RoomInfo>(`/api/rooms/${encodeURIComponent(code)}`),
   leaveRoom: (code: string, token: string) =>
     request<void>(`/api/rooms/${encodeURIComponent(code)}/leave`, { method: "POST", token }),
+  setLocked: (code: string, token: string, locked: boolean) =>
+    request<RoomInfo>(`/api/rooms/${encodeURIComponent(code)}/lock`, {
+      ...json("PUT", { locked }),
+      token,
+    }),
   updateSettings: (code: string, token: string, settings: SettingsRequest) =>
     request<RoomInfo>(`/api/rooms/${encodeURIComponent(code)}/settings`, {
       ...json("PUT", settings),

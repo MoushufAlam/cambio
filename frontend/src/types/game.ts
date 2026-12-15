@@ -90,6 +90,8 @@ export interface GameViewMessage {
   names: Record<string, string>;
   waitEndsAtEpochMs: number | null;
   serverTimeEpochMs: number;
+  /** Players whose connection dropped, and when the table stops waiting for them. */
+  absentUntilEpochMs: Record<string, number>;
 }
 
 export interface GameEvent {
@@ -112,7 +114,8 @@ export interface RoomEvent {
     | "SETTINGS_CHANGED"
     | "PLAYER_CONNECTED"
     | "PLAYER_DISCONNECTED"
-    | "STATE_CHANGED";
+    | "STATE_CHANGED"
+    | "LOCK_CHANGED";
   playerId: string;
   room: RoomInfo;
 }
@@ -137,7 +140,9 @@ export type CommandType =
   | "SCREEN_LEFT"
   | "I_AM_BACK"
   | "HOST_TIMEOUT"
-  | "HOST_REMOVE";
+  | "HOST_REMOVE"
+  | "HOST_GIVE_TIME"
+  | "STEP_AWAY";
 
 export interface CommandPayload {
   slot?: number;

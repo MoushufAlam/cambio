@@ -11,6 +11,8 @@ public record RoomEvent(Type type, String playerId, RoomInfoResponse room) {
 	public enum Type {
 		PLAYER_JOINED, PLAYER_LEFT, HOST_CHANGED, SETTINGS_CHANGED, PLAYER_CONNECTED, PLAYER_DISCONNECTED,
 		/** The room moved between lobby, playing and between rounds. */
-		STATE_CHANGED
+		STATE_CHANGED,
+		/** The host locked or unlocked the room. */
+		LOCK_CHANGED
 	}
 }

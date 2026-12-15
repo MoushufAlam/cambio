@@ -61,6 +61,10 @@ public class GameService {
 	private static final Logger log = LoggerFactory.getLogger(GameService.class);
 	private static final String TIMER = "timer";
 	private static final Duration LIMIT_WINDOW = Duration.ofSeconds(5);
+	/** R-ROOM-04: a player who stays away this long after the grace time is removed from the game. */
+	private static final Duration ABSENT_REMOVAL = Duration.ofMinutes(10);
+	/** R-ROOM-04: what one press of "give more time" adds. */
+	private static final Duration EXTRA_TIME = Duration.ofSeconds(60);
 
 	private final RoomService rooms;
 	private final GameFactory games;
@@ -134,6 +138,8 @@ public class GameService {
 				yield engine.startNextRound(game, room.settings());
 			}
 			case HOST_TIMEOUT -> engine.putAway(game, otherPlayer(room, playerId, request));
+			case STEP_AWAY -> engine.putAway(game, playerId);
+			case HOST_GIVE_TIME -> giveTime(room, playerId, request);
 			case I_AM_BACK -> engine.playerReturned(game, playerId);
 			default -> engine.apply(game, CommandMapper.toEngine(playerId, request, game.pendingPower()));
 		};
@@ -149,6 +155,12 @@ public class GameService {
 		}
 		GameSession session = games.create(room.code(), room.players(), room.settings());
 		room.setGame(session);
+		// Somebody who is not connected when the game starts gets the same time to come back.
+		for (RoomPlayer seated : room.players()) {
+			if (!seated.isConnected()) {
+				startGrace(room, session, seated.playerId());
+			}
+		}
 		List<GameEvent> events = new ArrayList<>();
 		if (room.settings().seating() != Seating.JOIN_ORDER) {
 			events.add(new SeatsShuffled(session.game().players().stream().map(PlayerState::playerId).toList()));
@@ -188,18 +200,127 @@ public class GameService {
 	/** R-ROOM-08: when a player leaves the room, the game goes on without them. Runs inside the room's lock. */
 	@EventListener
 	void onRoomChanged(RoomChanged change) {
-		if (change.event().type() != RoomEvent.Type.PLAYER_LEFT) {
+		RoomEvent.Type type = change.event().type();
+		if (type != RoomEvent.Type.PLAYER_LEFT && type != RoomEvent.Type.PLAYER_DISCONNECTED
+				&& type != RoomEvent.Type.PLAYER_CONNECTED) {
 			return;
 		}
 		rooms.withRoom(change.code(), room -> {
 			GameSession session = room.game();
 			String playerId = change.event().playerId();
-			if (session != null && session.game().phase() != Phase.GAME_OVER
-					&& session.game().players().stream().anyMatch(p -> p.playerId().equals(playerId) && !p.hasLeft())) {
-				publish(room, playerId, "LEAVE", null, session.engine().playerLeft(session.game(), playerId));
+			if (session == null || session.game().phase() == Phase.GAME_OVER || !isActiveSeat(session, playerId)) {
+				return null;
+			}
+			switch (type) {
+				case PLAYER_LEFT -> {
+					session.cancelGrace(playerId);
+					session.cancelRemoval(playerId);
+					publish(room, playerId, "LEAVE", null, session.engine().playerLeft(session.game(), playerId));
+				}
+				case PLAYER_DISCONNECTED -> playerDisconnected(room, session, playerId);
+				default -> playerConnected(room, session, playerId);
 			}
 			return null;
 		});
+	}
+
+	// ---------- a player's connection drops (R-ROOM-04) ----------
+
+	private static boolean isActiveSeat(GameSession session, String playerId) {
+		return session.game().players().stream().anyMatch(p -> p.playerId().equals(playerId) && !p.hasLeft());
+	}
+
+	private static boolean isAway(GameSession session, String playerId) {
+		return session.game().players().stream().anyMatch(p -> p.playerId().equals(playerId) && p.isAway());
+	}
+
+	/** True while the game is waiting for this player to do something (take a card, place it, use a power). */
+	private static boolean isWaitingOn(GameSession session, String playerId) {
+		Phase phase = session.game().phase();
+		boolean playerWait = phase == Phase.TURN_START || phase == Phase.AWAITING_PLACEMENT || phase == Phase.AWAITING_POWER;
+		return playerWait && session.game().currentPlayer().playerId().equals(playerId);
+	}
+
+	private void startGrace(Room room, GameSession session, String playerId) {
+		startGrace(room, session, playerId, clock.instant().plusSeconds(session.game().settings().reconnectSeconds()));
+	}
+
+	private void startGrace(Room room, GameSession session, String playerId, Instant ends) {
+		String code = room.code();
+		Duration length = Duration.between(clock.instant(), ends);
+		session.startGrace(playerId, ends, timer.after(length, () -> graceOver(code, session, playerId, ends)));
+	}
+
+	/** Everyone sees a countdown. If it is their turn the table waits for them, not for the turn timer, so a dropped connection costs no penalty card. */
+	private void playerDisconnected(Room room, GameSession session, String playerId) {
+		startGrace(room, session, playerId);
+		if (isWaitingOn(session, playerId)) {
+			session.setTimer(session.game().waitId(), null, () -> { });
+		}
+		publish(room, playerId, "DISCONNECTED", null, List.of());
+	}
+
+	/** Coming back in time (or later, while still away) puts the player straight back in the game. */
+	private void playerConnected(Room room, GameSession session, String playerId) {
+		session.cancelGrace(playerId);
+		session.cancelRemoval(playerId);
+		List<GameEvent> events = new ArrayList<>();
+		if (isAway(session, playerId)) {
+			events.addAll(session.engine().playerReturned(session.game(), playerId));
+		}
+		if (isWaitingOn(session, playerId)) {
+			session.setTimer(null, null, () -> { });   // the turn timer starts afresh
+		}
+		publish(room, playerId, "RECONNECTED", null, events);
+	}
+
+	/** The wait is over: the player is away (no penalty), and is removed if they stay away for 10 minutes. */
+	private void graceOver(String code, GameSession session, String playerId, Instant ends) {
+		try {
+			rooms.withRoom(code, room -> {
+				boolean current = room.game() == session && ends.equals(session.graceEnds().get(playerId));
+				if (!current || session.game().phase() == Phase.GAME_OVER || !isActiveSeat(session, playerId)) {
+					return null;
+				}
+				session.cancelGrace(playerId);
+				session.startRemoval(playerId, timer.after(ABSENT_REMOVAL, () -> removeAfterAbsence(code, session, playerId)));
+				publish(room, TIMER, "ABSENT_AWAY", null, session.engine().putAway(session.game(), playerId));
+				return null;
+			});
+		} catch (RoomNotFoundException gone) {
+			log.debug("Grace timer for removed room {}", code);
+		} catch (RuntimeException unexpected) {
+			log.error("Grace timer failed in room {}", code, unexpected);
+		}
+	}
+
+	private void removeAfterAbsence(String code, GameSession session, String playerId) {
+		try {
+			rooms.withRoom(code, room -> {
+				RoomPlayer player = room.players().stream().filter(p -> p.playerId().equals(playerId)).findFirst().orElse(null);
+				if (room.game() == session && player != null && !player.isConnected() && isActiveSeat(session, playerId)) {
+					rooms.removePlayer(room, playerId);
+				}
+				return null;
+			});
+		} catch (RoomNotFoundException gone) {
+			log.debug("Removal timer for removed room {}", code);
+		} catch (RuntimeException unexpected) {
+			log.error("Removal timer failed in room {}", code, unexpected);
+		}
+	}
+
+	/** R-ROOM-04: the host gives a disconnected player another minute. */
+	private List<GameEvent> giveTime(Room room, String hostId, CommandRequest request) {
+		String target = otherPlayer(room, hostId, request);
+		GameSession session = requireGame(room);
+		Instant ends = session.graceEnds().get(target);
+		if (ends == null) {
+			throw new ValidationFailedException("that player is not waiting to reconnect");
+		}
+		Instant from = ends.isAfter(clock.instant()) ? ends : clock.instant();
+		startGrace(room, session, target, from.plus(EXTRA_TIME));
+		return List.of();
 	}
 
 	// ---------- reading ----------
@@ -224,6 +345,12 @@ public class GameService {
 		GameSession session = room.game();
 		String waitId = session.game().waitId();
 		if (waitId != null && waitId.equals(session.timedWaitId())) {
+			return;
+		}
+		if (isWaitingOn(session, session.game().currentPlayer().playerId())
+				&& session.graceEnds().containsKey(session.game().currentPlayer().playerId())) {
+			// The table is waiting for a player who dropped: their grace countdown replaces the turn timer.
+			session.setTimer(waitId, null, () -> { });
 			return;
 		}
 		int seconds = secondsFor(session.game());
@@ -251,7 +378,10 @@ public class GameService {
 	private void timeUp(String code, GameSession session, String waitId) {
 		try {
 			rooms.withRoom(code, room -> {
-				if (room.game() == session && waitId.equals(session.game().waitId())) {
+				String actor = session.game().currentPlayer().playerId();
+				boolean actorIsDropped = isWaitingOn(session, actor) && session.graceEnds().containsKey(actor);
+				// A dropped player's countdown replaces the turn timer, even if a cancel arrived a moment late.
+				if (room.game() == session && waitId.equals(session.game().waitId()) && !actorIsDropped) {
 					String action = session.game().phase() + "_TIME_UP";
 					publish(room, TIMER, action, null, expire(session));
 				}
@@ -328,7 +458,9 @@ public class GameService {
 	private GameViewMessage viewFor(Room room, String playerId) {
 		GameSession session = room.game();
 		Long endsAt = session.waitEndsAt() == null ? null : session.waitEndsAt().toEpochMilli();
+		Map<String, Long> absent = new LinkedHashMap<>();
+		session.graceEnds().forEach((id, ends) -> absent.put(id, ends.toEpochMilli()));
 		return new GameViewMessage(views.viewFor(session.game(), playerId, room.version(), session.reveals()), session.names(), endsAt,
-				clock.instant().toEpochMilli());
+				clock.instant().toEpochMilli(), absent);
 	}
 }

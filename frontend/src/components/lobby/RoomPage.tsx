@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Button } from "@/components/common/Button";
 import { Logo } from "@/components/common/Logo";
 import { commandErrorText, errorText } from "@/lib/errorText";
 import { api } from "@/services/api";
@@ -13,6 +12,9 @@ import { errorDismissed } from "@/store/gameSlice";
 import { roomInfoReceived, sessionEnded, sessionStarted } from "@/store/roomSlice";
 import { commandSent, connectRequested, disconnectRequested } from "@/store/socketMiddleware";
 import { ConnectionBadge } from "./ConnectionBadge";
+import { GamePanel } from "./GamePanel";
+import { LeaveButton } from "./LeaveButton";
+import { LockBar } from "./LockBar";
 import { InviteBar } from "./InviteBar";
 import { JoinInline } from "./JoinInline";
 import { PlayersTable } from "./PlayersTable";
@@ -36,6 +38,8 @@ export function RoomPage({ code }: { code: string }) {
   const refusalOf = useAppSelector((s) => s.connection.refusal);
   const refusal = refusalOf?.room === code ? refusalOf.reason : null;
   const lastError = useAppSelector((s) => s.game.lastError);
+  const game = useAppSelector((s) => s.game.view);
+  const clockOffsetMs = useAppSelector((s) => s.game.clockOffsetMs);
   const [loadError, setLoadError] = useState("");
   const [leaving, setLeaving] = useState(false);
 
@@ -80,7 +84,16 @@ export function RoomPage({ code }: { code: string }) {
       <Link href="/" className="text-3xl" aria-label="Cambio, back to the home page">
         <Logo />
       </Link>
-      {stored === "yes" && <ConnectionBadge status={status} />}
+      {stored === "yes" && !refusal && (
+        <div className="flex items-center gap-3">
+          <ConnectionBadge status={status} />
+          <LeaveButton
+            started={!!info && info.state !== "LOBBY"}
+            disabled={leaving}
+            onLeave={leave}
+          />
+        </div>
+      )}
     </header>
   );
 
@@ -118,8 +131,23 @@ export function RoomPage({ code }: { code: string }) {
         {info && (
           <>
             <section aria-label="Table" className="rise w-full" style={{ animationDelay: "0.1s" }}>
-              <PlayersTable room={info} me={me} />
+              <PlayersTable
+                room={info}
+                me={me}
+                onRemove={
+                  isHost
+                    ? (playerId) =>
+                        dispatch(
+                          commandSent({
+                            type: "HOST_REMOVE",
+                            payload: { targetPlayerId: playerId },
+                          }),
+                        )
+                    : undefined
+                }
+              />
             </section>
+            <LockBar room={info} isHost={isHost} token={session?.token ?? ""} />
             <StartBar
               isHost={isHost}
               players={info.players.length}
@@ -137,12 +165,34 @@ export function RoomPage({ code }: { code: string }) {
                 </button>
               </p>
             )}
+            {started && (
+              <div className="w-full max-w-3xl">
+                <GamePanel
+                  game={game}
+                  me={me}
+                  isHost={isHost}
+                  clockOffsetMs={clockOffsetMs}
+                  onStepAway={() => dispatch(commandSent({ type: "STEP_AWAY" }))}
+                  onBack={() => dispatch(commandSent({ type: "I_AM_BACK" }))}
+                  onGiveTime={(playerId) =>
+                    dispatch(
+                      commandSent({
+                        type: "HOST_GIVE_TIME",
+                        payload: { targetPlayerId: playerId },
+                      }),
+                    )
+                  }
+                  onRemove={(playerId) =>
+                    dispatch(
+                      commandSent({ type: "HOST_REMOVE", payload: { targetPlayerId: playerId } }),
+                    )
+                  }
+                />
+              </div>
+            )}
             <div className="w-full max-w-3xl">
               <SettingsPanel room={info} isHost={isHost} token={session?.token ?? ""} />
             </div>
-            <Button look="ghost" onClick={leave} disabled={leaving}>
-              Leave room
-            </Button>
           </>
         )}
       </>

@@ -14,6 +14,12 @@ const EXTRA: { key: NumberKey; label: string; min: number; max?: number }[] = [
   { key: "peekSeconds", label: "Start peek, seconds (3 to 15)", min: 3, max: 15 },
   { key: "stackSeconds", label: "Stack window, seconds (3 to 10)", min: 3, max: 10 },
   { key: "powerSeconds", label: "Power time, seconds (5 to 30)", min: 5, max: 30 },
+  {
+    key: "reconnectSeconds",
+    label: "Time to come back after a disconnect, seconds (30 to 600)",
+    min: 30,
+    max: 600,
+  },
   { key: "wrongCambioPenalty", label: "Points added for a wrong Cambio call", min: 0 },
   {
     key: "correctCambioOthersBonus",

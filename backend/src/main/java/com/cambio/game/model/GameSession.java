@@ -3,6 +3,7 @@ package com.cambio.game.model;
 import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -25,6 +26,9 @@ public final class GameSession {
 	private Instant waitEndsAt;
 	private Runnable cancelTimer = () -> { };
 	private long lastSeq;
+	private final Map<String, Instant> graceEnds = new HashMap<>();
+	private final Map<String, Runnable> graceTimers = new HashMap<>();
+	private final Map<String, Runnable> removalTimers = new HashMap<>();
 
 	public GameSession(GameEngine engine, Game game, Map<String, String> names) {
 		this.engine = engine;
@@ -68,6 +72,39 @@ public final class GameSession {
 		this.timedWaitId = waitId;
 		this.waitEndsAt = endsAt;
 		this.cancelTimer = cancel;
+	}
+
+	/** Players whose connection dropped, and when the table stops waiting for them (R-ROOM-04). */
+	public Map<String, Instant> graceEnds() {
+		return Map.copyOf(graceEnds);
+	}
+
+	/** Starts, or restarts, the wait for a player to come back. */
+	public void startGrace(String playerId, Instant ends, Runnable cancelTimer) {
+		cancelGrace(playerId);
+		graceEnds.put(playerId, ends);
+		graceTimers.put(playerId, cancelTimer);
+	}
+
+	public void cancelGrace(String playerId) {
+		Runnable cancel = graceTimers.remove(playerId);
+		graceEnds.remove(playerId);
+		if (cancel != null) {
+			cancel.run();
+		}
+	}
+
+	/** After the grace time the player is away; this timer removes them if they never come back. */
+	public void startRemoval(String playerId, Runnable cancelTimer) {
+		cancelRemoval(playerId);
+		removalTimers.put(playerId, cancelTimer);
+	}
+
+	public void cancelRemoval(String playerId) {
+		Runnable cancel = removalTimers.remove(playerId);
+		if (cancel != null) {
+			cancel.run();
+		}
 	}
 
 	public long nextSeq() {

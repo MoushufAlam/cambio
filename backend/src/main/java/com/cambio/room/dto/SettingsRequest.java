@@ -17,12 +17,21 @@ public record SettingsRequest(
 		Integer wrongCambioPenalty,
 		Integer correctCambioOthersBonus,
 		Integer undealtPenaltyPoints,
-		String seating) {
+		String seating,
+		Integer reconnectSeconds) {
 
 	/** Without a seating choice: the room keeps its current one (or the default for a new room). */
 	public SettingsRequest(Integer rounds, Integer minCircles, Integer peekSeconds, Integer stackSeconds, Integer powerSeconds,
 			Integer turnSeconds, Integer wrongCambioPenalty, Integer correctCambioOthersBonus, Integer undealtPenaltyPoints) {
 		this(rounds, minCircles, peekSeconds, stackSeconds, powerSeconds, turnSeconds, wrongCambioPenalty,
-				correctCambioOthersBonus, undealtPenaltyPoints, null);
+				correctCambioOthersBonus, undealtPenaltyPoints, null, null);
+	}
+
+	/** Without a time to come back: the room keeps its current one. */
+	public SettingsRequest(Integer rounds, Integer minCircles, Integer peekSeconds, Integer stackSeconds, Integer powerSeconds,
+			Integer turnSeconds, Integer wrongCambioPenalty, Integer correctCambioOthersBonus, Integer undealtPenaltyPoints,
+			String seating) {
+		this(rounds, minCircles, peekSeconds, stackSeconds, powerSeconds, turnSeconds, wrongCambioPenalty,
+				correctCambioOthersBonus, undealtPenaltyPoints, seating, null);
 	}
 }

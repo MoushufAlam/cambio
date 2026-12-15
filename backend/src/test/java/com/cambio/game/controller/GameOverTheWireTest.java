@@ -239,6 +239,31 @@ class GameOverTheWireTest {
 	}
 
 	@Test
+	@DisplayName("R-ROOM-04 over real sockets: when a player's tab closes the others see a countdown for them, and coming back removes it")
+	void r_room_04_dropAndReturnOverTheWire() throws Exception {
+		factory.useDeck("2S", "3S", "5S", "6S", "8S", "9S", "2H", "3H", "5H", "6H", "8H", "9D", "10D");
+		List<PlayingClient> table = table("Asha", "Ravi");
+		PlayingClient asha = table.get(0);
+		PlayingClient ravi = table.get(1);
+		play(table, asha, "START_GAME", null);
+		long beforeDrop = version(asha);
+
+		ravi.close();
+
+		eventually("Asha sees Ravi's countdown", () -> !asha.<java.util.Map<String, Object>>view("$.absentUntilEpochMs").isEmpty());
+		java.util.Map<String, Object> absent = asha.view("$.absentUntilEpochMs");
+		assertThat(absent).containsOnlyKeys(ravi.who.playerId());
+		assertThat(((Number) absent.get(ravi.who.playerId())).longValue())
+				.isBetween(System.currentTimeMillis() + 50_000, System.currentTimeMillis() + 61_000);
+		assertThat(version(asha)).isGreaterThan(beforeDrop);
+
+		PlayingClient back = new PlayingClient(port, ravi.who, server);
+		clients.add(back);
+
+		eventually("the countdown is gone", () -> asha.<java.util.Map<String, Object>>view("$.absentUntilEpochMs").isEmpty());
+	}
+
+	@Test
 	@DisplayName("R-STACK-09 stack race: 4 players stack at the same moment, 100 times; exactly the matching cards leave and no card is lost")
 	void r_stack_09_stackRace() throws Exception {
 		List<String> deck = new ArrayList<>(List.of("2S", "4H", "4D", "4C", "3S", "5S", "6S", "7S", "2H", "3H", "5H", "6H", "2D", "3D", "5D", "6D",

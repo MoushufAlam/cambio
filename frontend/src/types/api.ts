@@ -14,6 +14,8 @@ export interface SettingsInfo {
   correctCambioOthersBonus: number;
   undealtPenaltyPoints: number;
   seating: Seating;
+  /** R-ROOM-04: how long the table waits for a player whose connection dropped. */
+  reconnectSeconds: number;
 }
 
 /** Every field is optional except rounds when creating; a missing one keeps its default. */
@@ -32,6 +34,8 @@ export interface RoomInfo {
   code: string;
   version: number;
   state: RoomState;
+  /** R-ROOM-10: while locked, nobody new can join. */
+  locked: boolean;
   hostId: string | null;
   capacity: number;
   players: PlayerInfo[];

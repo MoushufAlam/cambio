@@ -443,6 +443,18 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Bugs raised: none open (the four above were found and fixed before the step was committed)
 - Limits: the game table screen is step 2.6; "Online" means a socket is open, not that the person is looking at the page; a person with two tabs counts as one player.
 
+### T-0021 — Kick, lock, leave and reconnect countdown (owner request, step 2.5b)
+- Date: 2026-12-16   Tester: CLAUDE   Branch: step/2.5b-kick-lock-reconnect (base aabe210)
+- Commands: `cd backend && ./mvnw clean test`; `cd frontend && npm run lint && npm run typecheck && npm run format:check && npm test && npx playwright test` (browser tests against the production build and a real backend, dev profile)
+- Rules covered: R-ROOM-04, R-ROOM-10, R-TURN-09, R-ROOM-09
+- Counts: backend 295 passed, 0 failed, 0 skipped (was 265); frontend unit 83 passed (was 73); Playwright 19 passed (was 16); lint, type-check and Prettier clean.
+- New browser tests (two real browser profiles): the host removes a guest with two clicks and the guest is told the seat is gone; a locked room refuses a newcomer with a clear message and accepts after Unlock; a guest whose window closes mid-game makes the host see a "lost their connection" countdown, the host presses "Give 60 s more" and the number jumps, and when the guest opens the page again the countdown disappears.
+- Mutation checks (each restored, each caught): backend 13 breakages (grace length, turn timer not suspended, penalty after grace, return not cancelling timers, give-time for someone not in grace, removal after 10 minutes missing, lock ignored, lock not host-only, and others); frontend 4 breakages (countdown ignoring the server clock offset, Remove shown to non-hosts, host Remove on own seat, no second click). One frontend mutation first survived (the clock offset), so a test with a different clock was added and it was then caught. Early backend patterns that did not apply were redone before being counted.
+- Problems found while testing: my own browser test used a selector that matched two alerts (test bug, fixed); a removed guest sees "Your seat in this room is gone." (the socket is refused first), not the removal sentence, and the test now expects that.
+- Result: PASS
+- Bugs raised: none
+- Limits: NOT RUN: a second real computer on a network. "Online" still means an open socket. The countdown lives on the lobby-style room page; the proper table screen is step 2.6.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

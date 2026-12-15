@@ -46,6 +46,7 @@ class GameServiceTest {
 	private final ManualTimer timer = new ManualTimer();
 	private final RiggedGameFactory factory = new RiggedGameFactory();
 	private final List<GameChanged> sent = new ArrayList<>();
+	private final List<RoomChanged> roomEvents = new ArrayList<>();
 	private RoomService rooms;
 	private GameService games;
 	private RoomAccessResponse asha;
@@ -57,13 +58,20 @@ class GameServiceTest {
 	void threePlayersInARoom() {
 		SecureRandom random = new SecureRandom();
 		rooms = new RoomService(new InMemoryRoomRepository(), new RoomCodeGenerator(random), new PlayerTokenService(random), clock, random,
-				event -> games.onRoomChanged((RoomChanged) event));
+				event -> {
+					roomEvents.add((RoomChanged) event);
+					games.onRoomChanged((RoomChanged) event);
+				});
 		games = new GameService(rooms, factory, timer, new ActionLog(clock, JsonMapper.builder().build()), event -> sent.add((GameChanged) event),
 				clock, 1000);
 		factory.useDeck(DECK);
 		asha = rooms.createRoom(new CreateRoomRequest("Asha", new SettingsRequest(2, null, null, null, null, null, null, null, null, "JOIN_ORDER")));
 		ravi = rooms.joinRoom(asha.code(), new JoinRoomRequest("Ravi"));
 		meena = rooms.joinRoom(asha.code(), new JoinRoomRequest("Meena"));
+		// Real players have a connection open; a player without one gets the reconnect countdown.
+		rooms.connect(asha.code(), asha.token(), "s-asha");
+		rooms.connect(asha.code(), ravi.token(), "s-ravi");
+		rooms.connect(asha.code(), meena.token(), "s-meena");
 	}
 
 	private void send(RoomAccessResponse who, Type type, Payload payload) {
@@ -361,6 +369,279 @@ class GameServiceTest {
 
 		assertThat(game().phase()).isEqualTo(Phase.PEEK);
 		assertThat(view(asha).view().version()).as("versions never go back").isGreaterThan(versionBefore);
+	}
+
+	// ---------- the lobby: removing someone (R-ROOM-10) ----------
+
+	@Test
+	@DisplayName("R-ROOM-10 the host removes someone in the lobby: they are out, their connection is cut, and their seat is gone")
+	void r_room_10_hostRemovesSomeoneInTheLobby() {
+		roomEvents.clear();
+
+		send(asha, Type.HOST_REMOVE, new Payload(null, ravi.playerId(), null, null));
+
+		assertThat(rooms.getRoom(asha.code()).players()).extracting(p -> p.name()).containsExactly("Asha", "Meena");
+		RoomChanged left = roomEvents.stream().filter(e -> e.event().type().name().equals("PLAYER_LEFT")).findFirst().orElseThrow();
+		assertThat(left.event().playerId()).isEqualTo(ravi.playerId());
+		assertThat(left.endedSessions()).containsExactly("s-ravi");
+		assertThatThrownBy(() -> send(ravi, Type.START_GAME)).hasMessage("INVALID_TOKEN");
+	}
+
+	@Test
+	@DisplayName("R-ROOM-10 only the host can remove someone, and not themselves")
+	void r_room_10_onlyTheHostRemoves() {
+		assertRefused("NOT_HOST", ravi, Type.HOST_REMOVE, new Payload(null, meena.playerId(), null, null));
+		assertRefused("VALIDATION_FAILED", asha, Type.HOST_REMOVE, new Payload(null, asha.playerId(), null, null));
+		assertThat(rooms.getRoom(asha.code()).players()).hasSize(3);
+	}
+
+	// ---------- a player's connection drops (R-ROOM-04) ----------
+
+	private void drop(RoomAccessResponse who) {
+		rooms.disconnect(asha.code(), who.playerId(), "s-" + who.playerId().substring(2) + "-x");
+	}
+
+	private void dropRavi() {
+		rooms.disconnect(asha.code(), ravi.playerId(), "s-ravi");
+	}
+
+	private void raviComesBack() {
+		rooms.connect(asha.code(), ravi.token(), "s-ravi-2");
+	}
+
+	private long inSeconds(long seconds) {
+		return clock.instant().plusSeconds(seconds).toEpochMilli();
+	}
+
+	/** Asha plays a turn so that it becomes Ravi's turn, with his turn timer running. */
+	private void itIsRavisTurn() {
+		startAndEndPeek();
+		drawAndDiscard(asha);
+		timer.running().fire();
+		assertThat(game().currentPlayer().playerId()).isEqualTo(ravi.playerId());
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 when someone's connection drops everyone gets a 60 second countdown, and the game carries on")
+	void r_room_04_dropShowsACountdownToEveryone() {
+		startAndEndPeek();
+		String before = snapshot();
+
+		dropRavi();
+
+		for (RoomAccessResponse who : List.of(asha, ravi, meena)) {
+			assertThat(view(who).absentUntilEpochMs()).containsOnlyKeys(ravi.playerId()).containsValue(inSeconds(60));
+		}
+		assertThat(snapshot()).as("nothing in the game changed").isEqualTo(before);
+		assertThat(lastEvents()).isEmpty();
+		assertThat(sent.get(sent.size() - 1).events().events()).isEmpty();
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 coming back in time ends the countdown and nothing happened to the player")
+	void r_room_04_backInTime() {
+		startAndEndPeek();
+		dropRavi();
+
+		raviComesBack();
+
+		assertThat(view(asha).absentUntilEpochMs()).isEmpty();
+		assertThat(view(asha).view().seats().get(1).away()).isFalse();
+		ManualTimer.Entry grace = timer.running();
+		assertThat(timer.liveCount()).as("only the turn timer is left").isEqualTo(1);
+		assertThat(grace.delay).isEqualTo(Duration.ofSeconds(60));
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 the table waits for a dropped player's turn: no turn timer, no penalty card; when the countdown ends they are put away")
+	void r_room_04_theTableWaitsThenPutsThemAway() {
+		itIsRavisTurn();
+		ManualTimer.Entry turnTimer = timer.running();
+
+		dropRavi();
+
+		assertThat(turnTimer.isCancelled()).as("the turn timer is stopped").isTrue();
+		assertThat(timer.running().delay).as("the countdown is the only running timer").isEqualTo(Duration.ofSeconds(60));
+		assertThat(view(asha).waitEndsAtEpochMs()).isNull();
+		assertThat(game().currentPlayer().playerId()).isEqualTo(ravi.playerId());
+
+		timer.running().fire();
+
+		assertThat(lastEvents()).doesNotContain("PENALTY_CARD_DEALT").contains("PLAYER_MARKED_AWAY", "TURN_SKIPPED", "TURN_STARTED");
+		assertThat(game().currentPlayer().playerId()).isEqualTo(meena.playerId());
+		assertThat(view(asha).view().seats().get(1).away()).isTrue();
+		assertThat(view(asha).view().seats().get(1).slots()).as("no penalty card").hasSize(5);
+		assertThat(view(asha).absentUntilEpochMs()).isEmpty();
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 a late turn timer cannot punish a player whose connection dropped")
+	void r_room_04_lateTurnTimerDoesNothing() {
+		itIsRavisTurn();
+		ManualTimer.Entry turnTimer = timer.running();
+		dropRavi();
+		String before = snapshot();
+
+		turnTimer.fire();
+
+		assertThat(snapshot()).isEqualTo(before);
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 coming back during their own turn starts the turn timer afresh")
+	void r_room_04_backDuringTheirTurn() {
+		itIsRavisTurn();
+		ManualTimer.Entry oldTurnTimer = timer.running();
+		dropRavi();
+
+		raviComesBack();
+
+		assertThat(timer.running()).isNotSameAs(oldTurnTimer);
+		assertThat(timer.running().delay).isEqualTo(Duration.ofSeconds(60));
+		assertThat(timer.liveCount()).isEqualTo(1);
+		assertThat(view(ravi).waitEndsAtEpochMs()).isEqualTo(inSeconds(60));
+		send(ravi, Type.DRAW_DECK);
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 the countdown uses the host's setting, up to 10 minutes")
+	void r_room_04_hostChoosesTheCountdown() {
+		rooms.updateSettings(asha.code(), asha.token(), new SettingsRequest(null, null, null, null, null, null, null, null, null, null, 90));
+		startAndEndPeek();
+
+		dropRavi();
+
+		assertThat(view(asha).absentUntilEpochMs().get(ravi.playerId())).isEqualTo(inSeconds(90));
+		assertThat(timer.running().delay).isEqualTo(Duration.ofSeconds(90));
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 the host gives a dropped player another minute; the old countdown then does nothing")
+	void r_room_04_hostGivesMoreTime() {
+		itIsRavisTurn();
+		dropRavi();
+		ManualTimer.Entry oldCountdown = timer.running();
+		clock.advance(Duration.ofSeconds(20));
+
+		send(asha, Type.HOST_GIVE_TIME, new Payload(null, ravi.playerId(), null, null));
+
+		assertThat(view(meena).absentUntilEpochMs().get(ravi.playerId())).isEqualTo(clock.instant().plusSeconds(40 + 60).toEpochMilli());
+		assertThat(oldCountdown.isCancelled()).isTrue();
+		String before = snapshot();
+		oldCountdown.fire();
+		assertThat(snapshot()).as("the replaced countdown is stale").isEqualTo(before);
+		assertThat(game().currentPlayer().playerId()).isEqualTo(ravi.playerId());
+		assertThat(timer.running().delay).isEqualTo(Duration.ofSeconds(100));
+
+		timer.running().fire();
+		assertThat(view(asha).view().seats().get(1).away()).isTrue();
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 only the host can give time, and only to someone who is waiting to reconnect")
+	void r_room_04_giveTimeIsChecked() {
+		startAndEndPeek();
+		dropRavi();
+
+		assertRefused("NOT_HOST", meena, Type.HOST_GIVE_TIME, new Payload(null, ravi.playerId(), null, null));
+		assertRefused("VALIDATION_FAILED", asha, Type.HOST_GIVE_TIME, new Payload(null, meena.playerId(), null, null));
+		assertRefused("VALIDATION_FAILED", asha, Type.HOST_GIVE_TIME, new Payload(null, asha.playerId(), null, null));
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 a player who is away can still come back by reconnecting, and the 10 minute removal is cancelled")
+	void r_room_04_awayPlayerComesBack() {
+		startAndEndPeek();
+		dropRavi();
+		timer.running().fire();
+		ManualTimer.Entry removal = timer.running();
+		assertThat(removal.delay).isEqualTo(Duration.ofMinutes(10));
+		assertThat(view(asha).view().seats().get(1).away()).isTrue();
+
+		raviComesBack();
+
+		assertThat(view(asha).view().seats().get(1).away()).isFalse();
+		assertThat(lastEvents()).containsExactly("PLAYER_RETURNED");
+		assertThat(removal.isCancelled()).isTrue();
+		String before = snapshot();
+		removal.fire();
+		assertThat(snapshot()).as("a late removal timer does nothing").isEqualTo(before);
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 R-ROOM-08 away for 10 minutes means the player has left: cards under the draw pile, seat gone, the game goes on")
+	void r_room_04_awayForTenMinutesMeansLeft() {
+		startAndEndPeek();
+		dropRavi();
+		timer.running().fire();
+		ManualTimer.Entry removal = timer.running();
+
+		removal.fire();
+
+		assertThat(rooms.getRoom(asha.code()).players()).extracting(p -> p.name()).containsExactly("Asha", "Meena");
+		assertThat(view(asha).view().seats().get(1).left()).isTrue();
+		assertThat(game().phase()).isNotEqualTo(Phase.GAME_OVER);
+		assertThatThrownBy(() -> send(ravi, Type.DRAW_DECK)).hasMessage("INVALID_TOKEN");
+		GameInvariants.assertCardsAccounted(game(), 26);
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 someone who is not connected when the game starts gets the countdown too")
+	void r_room_04_notConnectedAtTheStart() {
+		RoomAccessResponse host = rooms.createRoom(new CreateRoomRequest("H", new SettingsRequest(2, null, null, null, null, null, null, null, null, "JOIN_ORDER")));
+		RoomAccessResponse online = rooms.joinRoom(host.code(), new JoinRoomRequest("On"));
+		RoomAccessResponse offline = rooms.joinRoom(host.code(), new JoinRoomRequest("Off"));
+		rooms.connect(host.code(), host.token(), "h1");
+		rooms.connect(host.code(), online.token(), "o1");
+		factory.useDeck(DECK);
+
+		games.handle(host.code(), host.playerId(), new CommandRequest("go", Type.START_GAME, null));
+
+		assertThat(games.currentView(host.code(), host.playerId()).orElseThrow().absentUntilEpochMs()).containsOnlyKeys(offline.playerId());
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 leaving while the countdown runs cancels it, and the game goes on without them")
+	void r_room_04_leavingDuringTheCountdown() {
+		startAndEndPeek();
+		dropRavi();
+		ManualTimer.Entry countdown = timer.running();
+
+		rooms.leaveRoom(asha.code(), ravi.token());
+
+		assertThat(countdown.isCancelled()).isTrue();
+		assertThat(view(asha).absentUntilEpochMs()).isEmpty();
+		assertThat(view(asha).view().seats().get(1).left()).isTrue();
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 a dropped connection does not pause the stack window: it still closes, and then the table waits for the dropped player")
+	void r_room_04_stackWindowIsNotPaused() {
+		startAndEndPeek();
+		drawAndDiscard(asha);
+		ManualTimer.Entry window = timer.running();
+		dropRavi();
+
+		assertThat(window.isCancelled()).isFalse();
+		window.fire();
+
+		assertThat(game().currentPlayer().playerId()).isEqualTo(ravi.playerId());
+		assertThat(view(asha).waitEndsAtEpochMs()).as("their turn waits for the countdown, not a turn timer").isNull();
+	}
+
+	@Test
+	@DisplayName("R-TURN-09 stepping away puts me away at once with no penalty; I'm back brings me back")
+	void r_turn_09_stepAwayAndBack() {
+		itIsRavisTurn();
+
+		send(ravi, Type.STEP_AWAY);
+
+		assertThat(lastEvents()).containsExactly("PLAYER_MARKED_AWAY", "TURN_SKIPPED", "TURN_STARTED");
+		assertThat(view(asha).view().seats().get(1).slots()).hasSize(5);
+		assertThat(game().currentPlayer().playerId()).isEqualTo(meena.playerId());
+
+		send(ravi, Type.I_AM_BACK);
+		assertThat(view(asha).view().seats().get(1).away()).isFalse();
 	}
 
 	// ---------- seating ----------

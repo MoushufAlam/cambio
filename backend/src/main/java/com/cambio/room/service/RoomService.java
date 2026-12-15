@@ -19,6 +19,7 @@ import com.cambio.common.exception.InvalidTokenException;
 import com.cambio.common.exception.NameTakenException;
 import com.cambio.common.exception.NotHostException;
 import com.cambio.common.exception.RoomFullException;
+import com.cambio.common.exception.RoomLockedException;
 import com.cambio.common.exception.RoomNotFoundException;
 import com.cambio.common.exception.SettingsLockedException;
 import com.cambio.common.exception.ValidationFailedException;
@@ -94,6 +95,9 @@ public class RoomService {
 		return withRoom(code, room -> {
 			if (room.state() != RoomState.LOBBY) {
 				throw new GameAlreadyStartedException();
+			}
+			if (room.isLocked()) {
+				throw new RoomLockedException();
 			}
 			if (room.isFull()) {
 				throw new RoomFullException();
@@ -204,6 +208,20 @@ public class RoomService {
 		} finally {
 			room.lock().unlock();
 		}
+	}
+
+	/** R-ROOM-10: the host locks the room so that nobody new can join, or unlocks it again. */
+	public RoomInfoResponse setLocked(String code, String token, boolean locked) {
+		return withRoom(code, room -> {
+			RoomPlayer player = authenticate(room, token);
+			requireHost(room, player.playerId());
+			if (room.isLocked() != locked) {
+				room.setLocked(locked);
+				announce(room, RoomEvent.Type.LOCK_CHANGED, player.playerId());
+				log.info("ROOM_{} room={} by={}", locked ? "LOCKED" : "UNLOCKED", room.code(), player.playerId());
+			}
+			return RoomMapper.info(room);
+		});
 	}
 
 	/** R-ROOM-06: removes rooms where nobody has been connected for 10 minutes. Returns how many were removed. */

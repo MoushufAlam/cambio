@@ -10,17 +10,27 @@ interface GameState {
   events: GameEvent[];
   /** The last refusal of one of my commands. */
   lastError: CommandError | null;
+  /** The server's clock minus this browser's clock when the view arrived, so countdowns are right on any clock. */
+  clockOffsetMs: number;
 }
 
-const initialState: GameState = { view: null, events: [], lastError: null };
+const initialState: GameState = { view: null, events: [], lastError: null, clockOffsetMs: 0 };
 
 const gameSlice = createSlice({
   name: "game",
   initialState,
   reducers: {
-    viewReceived(state, action: PayloadAction<GameViewMessage>) {
-      if (state.view && action.payload.view.version < state.view.view.version) return;
-      state.view = action.payload;
+    viewReceived: {
+      reducer(state, action: PayloadAction<GameViewMessage, string, { offsetMs: number }>) {
+        if (state.view && action.payload.view.version < state.view.view.version) return;
+        state.view = action.payload;
+        state.clockOffsetMs = action.meta.offsetMs;
+      },
+      // The browser's clock is read here, outside the reducer, which must stay pure.
+      prepare: (message: GameViewMessage) => ({
+        payload: message,
+        meta: { offsetMs: message.serverTimeEpochMs - Date.now() },
+      }),
     },
     gameEventsReceived(state, action: PayloadAction<GameEventsMessage>) {
       state.events = [...state.events, ...action.payload.events].slice(-KEEP_EVENTS);

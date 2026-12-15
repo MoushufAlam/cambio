@@ -5,12 +5,12 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 2.5 done; next is 2.6 (table UI, functional and plain)
+- **Step:** 2.5 and 2.5b (kick, lock, leave, reconnect countdown) done; next is 2.6 (table UI, functional and plain)
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
 - **Branches:** `main` holds everything up to 2.4 and is pushed to https://github.com/MoushufAlam/cambio (public, owner's choice, D-043).
-- **Latest commit:** see `git log -1` on `main`. Backend 265 tests, frontend 73 unit and 16 browser tests pass.
+- **Latest commit:** see `git log -1` on `main`. Backend 295 tests, frontend 83 unit and 19 browser tests pass.
 - **Latest tag:** `v0.1-engine`
 
 ## Next action (exact)
@@ -69,6 +69,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 2.3 | Game commands, timers and views over the wire | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0016. Merged. |
 | 2.4 | Frontend scaffold and device gate | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0017. Merged. |
 | 2.5 | Lobby UI and socket client | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-16 | T-0020. Merged. |
+| 2.5b | Kick, lock, leave button, reconnect countdown (owner request) | DONE | Claude | 2026-12-16 | T-0021, R-ROOM-10, D-050, D-051. Merged. |
 | 2.6 | Table UI (functional, plain) | TODO | | | |
 | 2.7 | Multi-browser E2E tests | TODO | | | |
 | 2.8 | Make it reachable for friends | TODO | | | |
@@ -96,6 +97,8 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 ## Last session summary
 
 2026-12-15: Phase 0 setup (tools, repo, MCPs tested, GitHub). Then, with the owner away, built steps 1.1 to 1.3 on stacked branches using the default answers for the open questions: Spring Boot 4.2.0 scaffold, card/deck/shuffler/values, setup and dealing. 78 automated tests pass; two mutation checks per step showed the tests catch deliberate breakage. Later in the same session: steps 1.4 and 1.5 (turn flow and powers, 123 tests). Nothing from Phase 1 is merged or pushed yet. No bugs.
+
+2026-12-16: step 2.5b from the owner's three complaints: the host can remove a player and lock the room (R-ROOM-10); a Leave room button is in the header; a dropped connection starts a visible countdown (default 60 s, host setting, "Give 60 s more"), the table waits for that player's turn without penalty, then away, then removed after 10 minutes (R-ROOM-04). 295 backend, 83 unit, 19 browser tests.
 
 ## Blockers
 
@@ -137,3 +140,4 @@ Still without limits, so the code only refuses nonsense: turn timer (R-TURN-09) 
 | 13 | 2026-12-16 | 2 / 2.4b | Owner approved the working site and asked for a better look: researched three game sites, new felt-table theme, card fan, avatars, invite code tiles, self-refreshing room page (D-047). Frontend 30 unit + 9 browser tests pass | T-0018 | none | Step 2.5 |
 | 14 | 2026-12-16 | 2 / 2.4d | Owner asked for random seating: new rule R-SETUP-07 (join order, drawn at the start, drawn every round), host setting in the create form, engine, REST, events. Backend 265 tests, frontend 31 unit + 9 browser tests pass | T-0019 | none | Step 2.5 |
 | 15 | 2026-12-16 | 2 / 2.5 | Live lobby over the socket: players online or offline, host settings, Start, invite link, reconnect on refresh. Backend 265 tests, frontend 73 unit + 16 browser tests pass | T-0020 | none | Step 2.6 |
+| 16 | 2026-12-16 | 2 / 2.5b | Owner: no kick, no leave button, what if someone drops. Remove + Lock room, Leave button, disconnect countdown with host extra time, Step away. Backend 295, frontend 83 unit + 19 browser tests | T-0021 | none | Step 2.6 |

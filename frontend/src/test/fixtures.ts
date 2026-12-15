@@ -11,6 +11,7 @@ export const settings: SettingsInfo = {
   correctCambioOthersBonus: 10,
   undealtPenaltyPoints: 50,
   seating: "RANDOM_START",
+  reconnectSeconds: 60,
 };
 
 /** A room whose first player is the host. Names are listed in join order; p_0 is the host. */
@@ -23,6 +24,7 @@ export function room(
     code: "ABCDE",
     version: 1,
     state: "LOBBY",
+    locked: false,
     hostId: "p_0",
     capacity: 8,
     settings,

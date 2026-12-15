@@ -27,7 +27,11 @@ public record CommandRequest(@NotBlank @Size(max = 64) String commandId, @NotNul
 		/** "I'm back" after being away (R-TURN-09). */
 		I_AM_BACK,
 		/** Host only: targetPlayerId (R-ROOM-09). */
-		HOST_TIMEOUT, HOST_REMOVE
+		HOST_TIMEOUT, HOST_REMOVE,
+		/** Host only: targetPlayerId. Gives a disconnected player another minute to come back (R-ROOM-04). */
+		HOST_GIVE_TIME,
+		/** "I need a break": the player is put away at once, with no penalty (R-TURN-09). */
+		STEP_AWAY
 	}
 
 	public record Payload(Integer slot, String targetPlayerId, Integer targetSlot, Long windowId) {

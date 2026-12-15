@@ -1,8 +1,18 @@
+"use client";
+
 import { avatarColor, initials } from "@/lib/avatar";
+import { useConfirm } from "@/hooks/useConfirm";
 import type { PlayerInfo, RoomInfo } from "@/types/api";
 
+interface Props {
+  room: RoomInfo;
+  me: string | null;
+  /** Only given to the host: removes somebody else from the room (R-ROOM-10). */
+  onRemove?: (playerId: string) => void;
+}
+
 /** Who is at the table: avatar, name, host and you badges, and whether each person is online right now. */
-export function PlayersTable({ room, me }: { room: RoomInfo; me: string | null }) {
+export function PlayersTable({ room, me, onRemove }: Props) {
   const empty = Math.max(0, room.capacity - room.players.length);
   return (
     <div className="mx-auto w-full max-w-3xl rounded-[50%/38%] border-[10px] border-[#6b4423] bg-felt-700 p-8 shadow-card sm:p-12">
@@ -11,7 +21,13 @@ export function PlayersTable({ room, me }: { room: RoomInfo; me: string | null }
       </p>
       <ul aria-label="Players" className="flex flex-wrap items-start justify-center gap-4">
         {room.players.map((p, i) => (
-          <Seat key={p.playerId} player={p} seat={i} isMe={p.playerId === me} />
+          <Seat
+            key={p.playerId}
+            player={p}
+            seat={i}
+            isMe={p.playerId === me}
+            onRemove={onRemove && p.playerId !== me ? () => onRemove(p.playerId) : undefined}
+          />
         ))}
         {Array.from({ length: empty }, (_, i) => (
           <li key={`empty-${i}`} aria-hidden="true" className="w-24">
@@ -25,7 +41,17 @@ export function PlayersTable({ room, me }: { room: RoomInfo; me: string | null }
   );
 }
 
-function Seat({ player, seat, isMe }: { player: PlayerInfo; seat: number; isMe: boolean }) {
+function Seat({
+  player,
+  seat,
+  isMe,
+  onRemove,
+}: {
+  player: PlayerInfo;
+  seat: number;
+  isMe: boolean;
+  onRemove?: () => void;
+}) {
   return (
     <li className="flex w-24 flex-col items-center gap-1 text-center">
       <span
@@ -49,6 +75,22 @@ function Seat({ player, seat, isMe }: { player: PlayerInfo; seat: number; isMe: 
           {player.connected ? "Online" : "Offline"}
         </span>
       </span>
+      {onRemove && <RemoveButton name={player.name} onConfirm={onRemove} />}
     </li>
+  );
+}
+
+/** Two clicks, so a mis-click cannot throw a friend out. */
+export function RemoveButton({ name, onConfirm }: { name: string; onConfirm: () => void }) {
+  const { asking, click } = useConfirm(onConfirm);
+  return (
+    <button
+      type="button"
+      onClick={click}
+      aria-label={asking ? `Really remove ${name}` : `Remove ${name}`}
+      className={`rounded-full px-3 py-0.5 text-xs font-bold ${asking ? "bg-ruby text-white" : "bg-black/30 text-cream-200 hover:bg-ruby/60"}`}
+    >
+      {asking ? "Sure?" : "Remove"}
+    </button>
   );
 }

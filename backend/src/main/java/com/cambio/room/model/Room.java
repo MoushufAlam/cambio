@@ -30,6 +30,7 @@ public final class Room {
 	private long version;
 	private GameSession game;
 	private boolean closed;
+	private boolean locked;
 
 	public Room(String code, Instant createdAt, GameSettings settings) {
 		this.code = code;
@@ -82,6 +83,15 @@ public final class Room {
 
 	public boolean isClosed() {
 		return closed;
+	}
+
+	/** R-ROOM-10: while locked, nobody new can join. */
+	public boolean isLocked() {
+		return locked;
+	}
+
+	public void setLocked(boolean locked) {
+		this.locked = locked;
 	}
 
 	public boolean isFull() {
