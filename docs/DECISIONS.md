@@ -38,6 +38,7 @@ Status: ACCEPTED, PROPOSED (needs owner confirmation), SUPERSEDED by D-xxx.
 | D-031 | 2026-12-15 | R-TURN-09: every turn timeout costs one penalty card. Turns skipped automatically while a player is away cost nothing, so an absent player gets at most 3 cards. The power timer (R-POWER-05) stays a plain skip. | Timeout penalty: owner. The two limits: Claude's reading, owner to confirm. | ACCEPTED |
 | D-032 | 2026-12-15 | R-ROOM-08: a player who leaves for good has their cards put under the draw pile, mixed so nobody can follow a card they once saw. The rest play on; with one player left the game ends. | Cards under the draw pile: owner. Mixing, held cards and the one-player ending: Claude. | ACCEPTED |
 | D-033 | 2026-12-15 | OQ-18: everyone sees which slot a power touches; only the player using the Queen, Jack or Ace sees the card. | Owner. | ACCEPTED |
+| D-034 | 2026-12-15 | Owner confirmed: the away rule stays as it is (OQ-17); players who leave stay on the scoreboard marked "left" and cannot win; the host has power over the private lobby (change rules, give timeouts to absent players, R-ROOM-09). The exact host actions are proposed in OQ-19 and are built in Phase 2 with the rooms. | Private lobby among friends, so the host decides. | ACCEPTED (OQ-19 details PROPOSED) |
 
 ## Template for new decisions
 

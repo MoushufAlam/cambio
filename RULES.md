@@ -139,7 +139,8 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | R-ROOM-05 | [D] | If the host leaves, the player who joined earliest becomes host. | — |
 | R-ROOM-06 | [D] | A room with nobody connected for 10 minutes is deleted. | — |
 | R-ROOM-07 | [C] | The game is for laptops and tablets. Phone-size screens see a block screen asking them to use a laptop or tablet. | — |
-| R-ROOM-08 | [C] cards under the draw pile, [D] rest | When a player leaves the game for good (or their 10 minutes in R-ROOM-04 run out), their cards go face down, mixed, under the draw pile, not on the discard pile. Turns pass over their seat and the others play on. A drawn card they were holding goes under the draw pile too; a taken discard goes back on the discard pile. If only one player is left the game ends. | PlayerLeftTest#r_room_08_* |
+| R-ROOM-08 | [C] cards under the draw pile, [D] rest | When a player leaves the game for good (or their 10 minutes in R-ROOM-04 run out), their cards go face down, mixed, under the draw pile, not on the discard pile. Turns pass over their seat and the others play on. A drawn card they were holding goes under the draw pile too; a taken discard goes back on the discard pile. If only one player is left the game ends. A player who left stays on the scoreboard marked "left", with the score they had, and cannot win; during scoring they are ignored (their returned cards do not count as a low total). | PlayerLeftTest#r_room_08_* |
+| R-ROOM-09 | [C] host powers, [O] details | The host has power over the private lobby: they can change the rules (settings) and give a timeout to players who are not present. Exactly what a timeout does and when settings may change is open: see OQ-19. | — |
 
 ## 12. Chat
 
@@ -188,7 +189,8 @@ Answer in step 0.7. "Accept" means the default stays. Anything unanswered keeps 
 | OQ-15 | Cambio only at the start of a turn (before taking a card)? | Yes | 1.7 | Default kept (owner left it to Claude, D-030) |
 | OQ-16 | The turn timer runs out while a player holds a card they took. What happens to it? | A drawn card goes face up on the discard pile with no power; a taken discard goes back on the discard pile; the turn is skipped | 2.3 | The player gets a penalty card for the timeout (owner, 2026-12-15); what happens to the held card stays as the default |
 | OQ-18 | When someone looks at a card with a power (Queen, Jack, Ace), does the table see who looked at which slot (never the card)? | Yes, like at a real table; swaps are always announced (R-POWER-07) | 1.5 | Yes: everyone sees which slot is touched, only the power user sees the card (owner, 2026-12-15) |
-| OQ-17 | How does an away player (3 skipped turns, R-TURN-09) come back? | Any action by them clears away (in the app: a "I'm back" button or any move), the engine has `playerReturned` | 2.3 | |
+| OQ-19 | What exactly can the host do? Claude's proposal: change settings while the game has not started and between rounds (never in the middle of a round); put an absent player "away" at once (their turns are skipped automatically, like after 3 timeouts); remove an absent player (same as that player leaving, R-ROOM-08). | As proposed | 2.1 | |
+| OQ-17 | How does an away player (3 skipped turns, R-TURN-09) come back? | Any action by them clears away (in the app: a "I'm back" button or any move), the engine has `playerReturned` | 2.3 | Fine as proposed (owner, 2026-12-15) |
 
 ---
 
@@ -200,3 +202,4 @@ Answer in step 0.7. "Accept" means the default stays. Anything unanswered keeps 
 | 2026-12-15 | R-POWER-05 | Host setting range 5 to 30 seconds (default stays 12). Number of rounds (R-SETUP-05) has no maximum: the host decides. | Owner asked Claude to choose a realistic power time and said rounds are the host's choice | D-029 |
 | 2026-12-15 | R-TURN-09 | A turn timeout also costs a penalty card | Owner | D-031 |
 | 2026-12-15 | R-ROOM-08 | New rule: a leaving player's cards go under the draw pile | Owner | D-032 |
+| 2026-12-15 | R-ROOM-09 | New rule: the host can change rules and give timeouts to absent players (details open, OQ-19) | Owner | D-034 |
