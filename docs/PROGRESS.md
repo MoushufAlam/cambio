@@ -46,7 +46,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 0.1 | Install and check tools | TESTING | Claude | 2026-12-15 | All tools found. `claude` is not on PATH; the copy inside the VS Code extension prints 2.1.347. Needs owner confirmation. Second Chrome profile NOT CHECKED (needed from Phase 2). |
 | 0.2 | Create repo and place files | TESTING | Claude | 2026-12-15 | Done: repo, `.gitignore`, files, commits, pushed to GitHub. Left: owner confirms the GitHub page shows CLAUDE.md, RULES.md, PLAN.md and docs/. |
 | 0.3 | Start Claude Code and set model | TESTING | Claude | 2026-12-15 | Files listed, Environment table filled. Left: owner sets `/model opusplan` (session ran on Opus 5.5). |
-| 0.4 | Add MCPs (Playwright, Context7) | TESTING | Claude (partial) | 2026-12-15 | Both added, `mcp list` shows both connected (T-0001). Functional tests NOT RUN: tools load only in a new session. |
+| 0.4 | Add MCPs (Playwright, Context7) | TESTING | Claude | 2026-12-15 | Both added and tested: example.com title "Example Domain", Context7 returned STOMP docs (T-0001, T-0002). Waiting for the owner to confirm. |
 | 0.5 | Permissions | TODO | | | |
 | 0.6 | Orientation check | TODO | | | |
 | 0.7 | Rules sign-off | TODO | | | |

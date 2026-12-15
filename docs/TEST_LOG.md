@@ -15,6 +15,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | ID | Date | Step | Type | Tester | Result | Bugs raised | Commit |
 |---|---|---|---|---|---|---|---|
 | T-0001 | 2026-12-15 | 0.4 | AUDIT | CLAUDE | PARTIAL | none | 26d8ccd |
+| T-0002 | 2026-12-15 | 0.4 | AUDIT | CLAUDE | PASS | none | 36155ba |
 
 ## Templates
 
@@ -105,6 +106,18 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Bugs raised: none
 
 (Entries start here. Example below shows the level of detail expected. Delete the example once real entries exist.)
+
+### T-0002 — MCP functional tests (Playwright, Context7)
+- Date/time: 2026-12-15
+- Step / phase: 0.4 / Phase 0
+- Type: AUDIT
+- Tester: CLAUDE (owner still to confirm, step is Manual verify: YES)
+- Commit: 36155ba   Branch: main
+- Environment: Node v26.13.1, Windows 11, new session after VS Code restart
+- Playwright: navigated to https://example.com, page title returned: "Example Domain". Result: PASS.
+- Context7: resolved `/spring-projects/spring-framework`, queried STOMP over WebSocket configuration; returned current docs (`@EnableWebSocketMessageBroker`, `WebSocketTransportRegistration` with message size limit default 64K and time-to-first-message default 60 s, source links to the spring-framework repo). Result: PASS. Note: the answer did not show the full `WebSocketConfiguration` snippet (an unexpanded include in the docs); the Spring Boot version was not checked.
+- Result: PASS
+- Bugs raised: none
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10

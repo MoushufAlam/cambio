@@ -8,4 +8,5 @@ target/
 .vscode/
 .DS_Store
 playwright-report/
+.playwright-mcp/
 test-results/

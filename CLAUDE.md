@@ -213,6 +213,7 @@ Every game action writes one structured line (INFO), and the room keeps an in-me
 
 - One branch per step: `step/1.4-turn-flow`.
 - Small commits, conventional style: `feat(game): ...`, `test(game): ...`, `fix(room): ...`, `docs: ...`.
+- No `Co-Authored-By` trailer and no Claude or AI attribution in commits, PR text or files. Commits carry only the owner's own git identity (owner's instruction, D-027).
 - **Commit only when I say so.** Never force-push. Never commit `.env`, tokens, build output or `node_modules`.
 - Merge to `main` after the step's Done-when is met and I say so. Tag phase ends: `v0.1-engine`, `v0.2-playable`, `v0.3-pretty`, `v0.4-release-candidate`.
 
