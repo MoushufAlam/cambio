@@ -4,25 +4,31 @@ Claude Code: update this file at the end of every session. It is how the project
 
 ## Current position
 
-- **Phase:** 0 (Setup)
-- **Step:** 0.4 (needs a new session to test the MCPs)
-- **Phase file to read:** `docs/plan/PHASE_0_SETUP.md`
+- **Phase:** 1 (Rules engine), started before Phase 0 finished at the owner's request. Phase 0 still open: 0.5 to 0.8.
+- **Step:** 1.3 built and tested; next is 1.4
+- **Phase file to read:** `docs/plan/PHASE_1_RULES_ENGINE.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
-- **Latest commit:** see `git log -1`. Pushed to https://github.com/MoushufAlam/cambio (private), `main` tracks `origin/main`.
+- **Branches (not merged, not pushed):** `step/1.1-backend-scaffold` -> `step/1.2-cards-deck` -> `step/1.3-setup-dealing` (stacked, current). `main` is at `830a780` and is pushed to https://github.com/MoushufAlam/cambio (private).
+- **Latest commit:** see `git log -1` on `step/1.3-setup-dealing`.
 - **Latest tag:** none
 
 ## Next action (exact)
 
-**Recommended model:** opusplan
+**Recommended model:** opus for planning step 1.4 (it designs the command and event structure the whole engine uses), then opusplan.
 
-1. Owner: start a NEW session (so the MCP tools load), then paste:
+Owner, when back (none of this is urgent, in this order):
+1. Light manual check of 1.1: `cd backend`, `./mvnw test` (expect BUILD SUCCESS), `./mvnw spring-boot:run`, open http://localhost:8080/actuator/health (expect `{"groups":["liveness","readiness"],"status":"UP"}`), stop with Ctrl+C. Note: the health reply has the extra "groups" part; that is normal.
+2. Skim the test names of 1.2 and 1.3 (`backend/src/test/java/com/cambio/game/engine/`) and confirm the card values match how you play (Ace 1, 2 to 10, J/Q/K 10).
+3. Open https://github.com/MoushufAlam/cambio and confirm CLAUDE.md, RULES.md, PLAN.md, docs/ are there (closes 0.2).
+4. Step 0.7: answer OQ-01 to OQ-15 in RULES.md section 14 ("Accept" is fine). Steps 1.2 and 1.3 already used the defaults for OQ-01, 02, 07, 13, so a changed answer means rework there.
+5. Step 0.5 (permissions) and 0.6 (orientation check) are still to do with you.
+
+Then paste:
 
 ```
-Follow the Session start procedure in CLAUDE.md. Then finish step 0.4: use Playwright to open https://example.com and report the page title; use context7 to explain STOMP over WebSocket in the latest Spring Boot. Log the results in docs/TEST_LOG.md. Then do step 0.5 (permissions) using the risk levels in CLAUDE.md section 13.
+Follow the Session start procedure in CLAUDE.md. Step 1.4 is next. Use plan mode and show me the plan. Also tell me which branches are ready to merge to main.
 ```
-
-2. Owner: confirm the GitHub page shows CLAUDE.md, RULES.md, PLAN.md and docs/ (closes 0.2).
 
 ## Environment (fill in at step 0.1)
 
@@ -92,7 +98,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 
 ## Last session summary
 
-2026-12-15: Added CLAUDE.md section 12 (model reminder). Checked tools, filled the Environment table, created the git repo and `.gitignore`, confirmed the folder layout, made the first commit. No code and no automated tests yet.
+2026-12-15: Phase 0 setup (tools, repo, MCPs tested, GitHub). Then, with the owner away, built steps 1.1 to 1.3 on stacked branches using the default answers for the open questions: Spring Boot 4.2.0 scaffold, card/deck/shuffler/values, setup and dealing. 78 automated tests pass; two mutation checks per step showed the tests catch deliberate breakage. Nothing from Phase 1 is merged or pushed yet. No bugs.
 
 ## Blockers
 
@@ -122,4 +128,5 @@ Found while building 1.3: RULES.md gives no limits for these settings, so the co
 | # | Date | Phase/Step | What was done | Tests run (T-ids) | Bugs (B-ids) | Next |
 |---|---|---|---|---|---|---|
 | 0 | 2026-12-15 | planning | Rules, plan and docs written in the Claude chat | — | — | Step 0.1 |
-| 1 | 2026-12-15 | 0 / 0.1 to 0.3 | Tool check, local repo, first commit, model reminder rule | none | none | Owner sets opusplan, then 0.4 |
+| 1 | 2026-12-15 | 0 / 0.1 to 0.4 | Tool check, repo, model reminder rule, MCPs tested, GitHub repo recreated with commits cleaned of the Claude co-author line | T-0001, T-0002 | none | Phase 1 |
+| 2 | 2026-12-15 | 1 / 1.1 to 1.3 | Backend scaffold, cards/deck/shuffler/values, setup and dealing. 78 automated tests pass. Built before the 0.7 sign-off at the owner's request | T-0003 to T-0005 | none | Step 1.4 (plan with Opus) |
