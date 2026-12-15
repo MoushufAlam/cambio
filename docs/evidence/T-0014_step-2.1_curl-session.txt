@@ -1,0 +1,38 @@
+### 1 create a room as Asha with 3 rounds
+$ curl -X POST /api/rooms -d '{"name":"Asha","settings":{"rounds":3}}'
+{"code":"MEB3N","playerId":"p_1e37acf1","token":"yY2eKQqRftQYORdqLa6oFg"}
+[HTTP 201]
+
+### 2 join as Ravi, then fetch room info
+$ curl -X POST /api/rooms/MEB3N/join -d '{"name":"Ravi"}'
+{"code":"MEB3N","playerId":"p_6392af8e","token":"WjqnHiOS3uKGW6bx8pnc0Q"}
+[HTTP 200]
+
+$ curl /api/rooms/MEB3N
+{"code":"MEB3N","state":"LOBBY","hostId":"p_1e37acf1","capacity":8,"players":[{"playerId":"p_1e37acf1","name":"Asha","host":true},{"playerId":"p_6392af8e","name":"Ravi","host":false}],"settings":{"rounds":3,"minCircles":1,"peekSeconds":8,"stackSeconds":5,"powerSeconds":12,"turnSeconds":60,"wrongCambioPenalty":20,"correctCambioOthersBonus":10,"undealtPenaltyPoints":50}}
+[HTTP 200]
+
+### 3 wrong code
+$ curl -X POST /api/rooms/ZZZZZ/join
+{"detail":"No room with that code","status":404,"title":"Not Found","code":"ROOM_NOT_FOUND"}
+[HTTP 404]
+
+### 4 fill the room: Asha + Ravi + 6 more = 8, then the 9th
+$ curl -X POST /api/rooms/MEB3N/join -d '{"name":"P9"}'   (the 9th player)
+{"detail":"This room is full","status":409,"title":"Conflict","code":"ROOM_FULL"}
+[HTTP 409]
+
+### 5 empty name
+$ curl -X POST /api/rooms/MEB3N/join -d '{"name":""}'
+{"detail":"The request is not valid","status":400,"title":"Validation failed","code":"VALIDATION_FAILED","errors":["name: must not be blank"]}
+[HTTP 400]
+
+### extra: leave with a wrong token, then settings change by a non-host
+$ curl -X POST /api/rooms/MEB3N/leave -H 'X-Player-Token: nope'
+{"detail":"A valid player token is required","status":401,"title":"Unauthorized","code":"INVALID_TOKEN"}
+[HTTP 401]
+
+$ curl -X PUT /api/rooms/MEB3N/settings (as Ravi, not the host)
+{"detail":"Only the host can do this","status":403,"title":"Forbidden","code":"NOT_HOST"}
+[HTTP 403]
+

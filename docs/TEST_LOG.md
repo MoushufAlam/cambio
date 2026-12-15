@@ -27,6 +27,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0011 | 2026-12-15 | 1.8 | AUDIT | CLAUDE | PASS | none | step/1.8 branch |
 | T-0012 | 2026-12-15 | 1.9 | SOAK | CLAUDE | PASS | B-0001 | step/1.9 branch |
 | T-0013 | 2026-12-15 | 1.10 | AUDIT | CLAUDE | PASS | none | step/1.10 branch |
+| T-0014 | 2026-12-15 | 2.1 | INTEGRATION | CLAUDE | PASS | none | step/2.1 branch |
 
 ## Templates
 
@@ -316,6 +317,25 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Bugs: opened 1, closed 1. B-0001 (S2: a power left waiting on a player who left) found by the fuzz test, FIXED with a regression test written first. Open S1/S2: 0. Open S3: none.
 - Known limitations accepted: (1) all rule defaults marked [D] were never played by the owner; (2) the leak audit proves the engine-level views and events, not the real wire (2.3, 4.4); (3) the fuzz bot plays 2-round games with 1 or 2 full circles only; (4) no line-coverage figure; (5) timers (turn, power, stack window, 3-second flash, host timeout) are only commands in the engine, the clocks arrive in 2.3; (6) OQ-12 "turn timer 60 s" and the penalty-value ranges are accepted as defaults.
 - Sign-off (owner): yes for merge, tag and push (2026-12-15). The owner has not yet played the game; rule defaults stay until they do.
+
+### T-0014 — Rooms and guest identity over REST (step 2.1)
+- Date/time: 2026-12-15
+- Step / phase: 2.1 / Phase 2
+- Type: INTEGRATION (MockMvc inside Spring, service tests, and a real server run with curl)
+- Tester: CLAUDE (owner delegated the "You test" list, D-030 and D-040; the owner has not run it)
+- Commit: see `git log` on branch step/2.1-rooms-rest
+- Environment: Java 21.0.12.1, Maven wrapper, Spring Boot 4.2.0, Windows 11
+- Command(s) run: `cd backend && ./mvnw test`; then the packaged jar was started and the five "You test" curl calls (plus a bad-token and a non-host call) were run against http://localhost:8080; the jar was stopped afterwards.
+- Rules covered: R-ROOM-01 to R-ROOM-06, R-ROOM-09 (settings part), R-SETUP-02, R-SETUP-05, R-SEC-03 (REST), R-SEC-07 (REST part)
+- Counts: passed 209, failed 0, skipped 0. New this step: RoomApiTest 20, RoomServiceTest 8, RateLimitTest 1, ApiExceptionHandlerTest 2, NoMoneyTest +1.
+- Concurrency: 20 threads join an 8-seat room, 25 times over: exactly 7 joins succeed (the host holds the 8th seat), 13 get ROOM_FULL, 8 players in the room. 20 threads joining with the same name: exactly 1 wins.
+- Cleanup: an empty room is still there after 9 min 59 s and gone at 10 min on the fake clock; a room with players is never removed; a room removed in cleanup cannot be joined.
+- Real server run (docs/evidence/T-0014_step-2.1_curl-session.txt): 1) create "Asha", 3 rounds: HTTP 201, code MEB3N, a 22-character token. 2) join "Ravi": 200; room info shows 2 players and the default settings. 3) wrong code: 404 ROOM_NOT_FOUND. 4) the 9th player: 409 ROOM_FULL. 5) empty name: 400 VALIDATION_FAILED ("name: must not be blank"). Extra: wrong token on leave: 401 INVALID_TOKEN; Ravi changing settings: 403 NOT_HOST. The server log lines hold room codes and player ids only; the host's token appears 0 times in the log.
+- Failures along the way (all in my own new tests, none in the code): a helper named post() hid the static MockMvc post(), fixed by qualifying the calls; the rate-limit test miscounted (the 3 room creations already used 3 of the 6 calls per minute); and the money guard (NoMoneyTest, step 1.10) flagged the word "currency" inside "concurrency" in a Room.java comment. The guard now matches whole words, with new checks that it still flags wallet, payment, currency and prize but not concurrency, current or prizefighter. It still protects what it protected.
+- Mutation checks (each restored): 9th player allowed; newest player becomes host; no room lock; any token accepted; token written to the log; empty rooms removed after 9 minutes; duplicate names allowed; non-host may change settings; settings changeable during a round. All were caught (names in the run output, 1 to 3 failing tests each).
+- Result: PASS
+- Bugs raised: none
+- Limits: rooms are in memory; nothing yet connects a socket to a room (2.2); starting a game and the host's timeout come in 2.3; no CORS yet (2.5, 2.8).
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10

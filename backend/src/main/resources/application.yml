@@ -12,6 +12,11 @@ management:
     health:
       show-details: never
 
+cambio:
+  rate-limit:
+    requests-per-minute: 300
+    room-creations-per-minute: 10
+
 logging:
   level:
     com.cambio: INFO

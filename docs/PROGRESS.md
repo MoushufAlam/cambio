@@ -4,23 +4,25 @@ Claude Code: update this file at the end of every session. It is how the project
 
 ## Current position
 
-- **Phase:** 1 (Rules engine) DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8. Phase 2 (Multiplayer) is next.
-- **Step:** next is Phase 2 step 2.1
+- **Phase:** 2 (Multiplayer) in progress, step 2.1 done on branch `step/2.1-rooms-rest`. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
+- **Step:** 2.1 done; next is 2.2 (WebSocket foundation and lobby events)
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
-- **Branches:** all Phase 1 step branches are merged into `main` (fast-forward). `main` and the tag `v0.1-engine` are pushed to https://github.com/MoushufAlam/cambio (private). The old step branches exist only locally and can be deleted when you say so.
-- **Latest commit:** see `git log -1` on `main`. 177 backend tests pass.
+- **Branches:** `main` (v0.1-engine, pushed). `step/2.1-rooms-rest` is committed locally, not merged and not pushed.
+- **Latest commit:** see `git log -1` on `step/2.1-rooms-rest`. 209 backend tests pass.
 - **Latest tag:** `v0.1-engine`
 
 ## Next action (exact)
 
-**Recommended model:** opusplan for Phase 2 step 2.1 (rooms and REST); `/model opus` for 2.3 (commands, timers and concurrency).
+**Recommended model:** opus for 2.2 (the socket protocol and who may subscribe is design work); opusplan is also acceptable.
 
-Nothing is waiting on the owner. Paste this to continue:
+Owner: say whether to **merge step 2.1 into main** and whether to push. Nothing else is waiting. Rule defaults and the REST choices (D-041) stay until you have played.
+
+After that, paste:
 
 ```
-Follow the Session start procedure in CLAUDE.md, then start Phase 2 step 2.1 (rooms and guest identity, REST) from docs/plan/PHASE_2_MULTIPLAYER.md on a new branch step/2.1-rooms-rest.
+Continue with Phase 2 step 2.2 (WebSocket foundation and lobby events) from docs/plan/PHASE_2_MULTIPLAYER.md on a new branch step/2.2-websocket-lobby.
 ```
 
 Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase 0 exit).
@@ -62,7 +64,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 1.8 | Player views and leak tests | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0011. Claude read the sample payloads itself. Power view lasts 10 s and is hidden when the turn ends (R-POWER-10). |
 | 1.9 | Simulator and fuzz tests | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0012. Fuzz found B-0001 (fixed). Claude read the simulator output itself. |
 | 1.10 | Phase 1 exit review | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0013. Merged to main and tagged v0.1-engine on the owner's word. |
-| 2.1 | Rooms and guest identity (REST) | TODO | | | |
+| 2.1 | Rooms and guest identity (REST) | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0014. Claude ran the curl checks on the real server itself. Not merged to main yet. |
 | 2.2 | WebSocket foundation and lobby events | TODO | | | |
 | 2.3 | Game commands, timers and views over the wire | TODO | | | |
 | 2.4 | Frontend scaffold and device gate | TODO | | | |
@@ -128,3 +130,4 @@ Still without limits, so the code only refuses nonsense: turn timer (R-TURN-09) 
 | 6 | 2026-12-15 | 1 / 1.8 | Owner confirmed OQ-19 and OQ-20 (D-035, D-036); player views, event projection, reveals with expiry, leak test. 170 tests pass | T-0011 | none | Step 1.9 |
 | 7 | 2026-12-15 | 1 / 1.8 to 1.9 | Power view 10 s and hidden when the turn ends (D-038, D-039); working style (D-040); player views and leak test; simulator and 2000-game fuzz, which found and fixed B-0001. 176 tests pass | T-0011, T-0012 | B-0001 | Step 1.10 |
 | 8 | 2026-12-15 | 1 / 1.10 | Phase 1 exit review: rule coverage table complete (67 of 83 rules tested, 16 mapped to later steps), money guard test, Phase 2 plan extended for R-ROOM-08 and R-ROOM-09, Phase 1 report. 177 tests pass | T-0013 | none | Owner says merge and tag, then Phase 2 step 2.1 |
+| 9 | 2026-12-15 | 2 / 2.1 | Phase 1 merged, tagged v0.1-engine and pushed. Step 2.1: rooms over REST (create, join, info, leave, host settings), hashed tokens, per-room lock, cleanup of empty rooms, rate limits, error format. Real-server curl run. 209 tests pass | T-0014 | none | Step 2.2 |
