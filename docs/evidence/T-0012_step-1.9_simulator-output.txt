@@ -1,0 +1,384 @@
+################ seed 11, 2 players
+Game: seed 11, 2 players, 2 rounds, Cambio after 2 full circle(s)
+Round 1: p1 starts; the discard pile starts with the 10 of spades
+   1  the start-of-round peek ends
+   2  p1 runs out of time   => p1's turn is skipped (timeout); p1 gets penalty card in slot 6
+   3  p2 draws Ace of clubs from the deck
+   4  p2 swaps the Ace of clubs into slot 5, putting the Ace of diamonds on the discard pile
+   5  p2 uses the Ace: looks at p1's slot 6 (10 of hearts)
+   6  p2 decides not to swap   => power not used (skipped)
+   7  p1 tries to stack slot 5 (9 of spades) on the ACE   => WRONG, everyone sees the 9 of spades; p1 gets penalty card in slot 7
+   8  p1 tries to stack slot 1 (Jack of diamonds) on the ACE   => WRONG, everyone sees the Jack of diamonds; p1 gets penalty card in slot 8
+   9  p1 tries to stack slot 2 (Queen of diamonds) on the ACE   => WRONG, everyone sees the Queen of diamonds; p1 gets penalty card in slot 9
+  10  p2 tries to stack slot 3 (4 of diamonds) on the ACE   => WRONG, everyone sees the 4 of diamonds; p2 gets penalty card in slot 6
+  11  p2 tries to stack slot 2 (Ace of spades) on the ACE
+  12  p1 tries to stack slot 9 (9 of hearts) on the ACE   => WRONG, everyone sees the 9 of hearts; p1 gets penalty card in slot 10
+  13  p2 tries to stack slot 3 (4 of diamonds) on the ACE   => WRONG, everyone sees the 4 of diamonds; p2 gets penalty card in slot 7
+  14  p1 tries to stack slot 10 (2 of spades) on the ACE   => WRONG, everyone sees the 2 of spades; p1 gets penalty card in slot 11
+  15  p1 tries to stack slot 3 (7 of hearts) on the ACE   => WRONG, everyone sees the 7 of hearts; p1 gets penalty card in slot 12
+  16  the stack window for ACE closes
+  17  p1 takes the Ace of spades from the discard pile
+  18  p1 runs out of time holding the Ace of spades   => p1's turn is skipped (timeout); p1 gets penalty card in slot 13
+  19  p2 runs out of time   => p2's turn is skipped (timeout); p2 gets penalty card in slot 8
+  20  p1 draws 6 of hearts from the deck
+  21  p1 throws the 6 of hearts on the discard pile
+  22  p1 tries to stack slot 7 (5 of diamonds) on the SIX   => WRONG, everyone sees the 5 of diamonds; p1 gets penalty card in slot 14
+  23  the stack window for SIX closes
+  24  p2 takes the 6 of hearts from the discard pile
+  25  p2 swaps the 6 of hearts into slot 6, putting the 7 of clubs on the discard pile
+  26  the stack window for SEVEN closes
+  27  p1 takes the 7 of clubs from the discard pile
+  28  p1 swaps the 7 of clubs into slot 8, putting the 4 of clubs on the discard pile
+  29  the stack window for FOUR closes
+  30  p2 draws King of hearts from the deck
+  31  p2 throws the King of hearts on the discard pile
+  32  p2 uses the King: blind swap of own slot 7 with p1's slot 13
+  33  the stack window for KING closes
+  34  p1 draws 2 of diamonds from the deck
+  35  p1 swaps the 2 of diamonds into slot 10, putting the 2 of spades on the discard pile
+  36  p1 tries to stack slot 12 (10 of diamonds) on the TWO   => WRONG, everyone sees the 10 of diamonds; p1 gets penalty card in slot 15
+  37  p1 tries to stack slot 10 (2 of diamonds) on the TWO
+  38  p2 tries to stack slot 4 (Ace of hearts) on the TWO   => WRONG, everyone sees the Ace of hearts; p2 gets penalty card in slot 9
+  39  p1 tries to stack slot 15 (King of spades) on the TWO   => WRONG, everyone sees the King of spades; p1 gets penalty card in slot 16
+  40  p1 tries to stack slot 2 (Queen of diamonds) on the TWO   => WRONG, everyone sees the Queen of diamonds; p1 gets penalty card in slot 17
+  41  p2 tries to stack slot 9 (5 of hearts) on the TWO   => WRONG, everyone sees the 5 of hearts; p2 gets penalty card in slot 10
+  42  the stack window for TWO closes
+  43  p2 takes the 2 of diamonds from the discard pile
+  44  p2 runs out of time holding the 2 of diamonds   => p2's turn is skipped (timeout); p2 gets penalty card in slot 11
+  45  p1 draws 3 of diamonds from the deck
+  46  p1 throws the 3 of diamonds on the discard pile
+  47  p2 tries to stack slot 7 (9 of diamonds) on the THREE   => WRONG, everyone sees the 9 of diamonds; p2 gets penalty card in slot 12
+  48  p1 tries to stack slot 13 (4 of spades) on the THREE   => WRONG, everyone sees the 4 of spades; p1 gets penalty card in slot 18
+  49  the stack window for THREE closes
+  50  p2 runs out of time   => p2's turn is skipped (timeout); p2 gets penalty card in slot 13
+  51  p1 draws 8 of clubs from the deck
+  52  p1 throws the 8 of clubs on the discard pile
+  53  p1 tries to stack slot 11 (9 of clubs) on the EIGHT   => WRONG, everyone sees the 9 of clubs; p1 gets penalty card in slot 19
+  54  p1 tries to stack slot 13 (4 of spades) on the EIGHT   => WRONG, everyone sees the 4 of spades; p1 gets penalty card in slot 20
+  55  the stack window for EIGHT closes
+  56  p2 draws Jack of spades from the deck
+  57  p2 throws the Jack of spades on the discard pile
+  58  p2 skips the JACK power   => power not used (skipped)
+  59  p2 tries to stack slot 8 (Jack of clubs) on the JACK
+  60  the stack window for JACK closes
+  61  p1 draws 5 of clubs from the deck
+  62  p1 throws the 5 of clubs on the discard pile
+  63  p2 tries to stack slot 6 (6 of hearts) on the FIVE   => WRONG, everyone sees the 6 of hearts; p2 gets penalty card in slot 14
+  64  p1 tries to stack slot 19 (5 of spades) on the FIVE
+  65  the stack window for FIVE closes
+  66  p2 draws 3 of clubs from the deck
+  67  p2 throws the 3 of clubs on the discard pile
+  68  p1 tries to stack slot 5 (9 of spades) on the THREE   => WRONG, everyone sees the 9 of spades; p1 gets penalty card in slot 21
+  69  the stack window for THREE closes
+  70  p1 calls CAMBIO   => ROUND 1 ENDS (called by p1, wrong): p1 181 (total 181), p2 63 (total 63)
+  71  the next round is dealt
+  72  the start-of-round peek ends
+  73  p2 draws 9 of spades from the deck
+  74  p2 swaps the 9 of spades into slot 1, putting the 8 of spades on the discard pile
+  75  the stack window for EIGHT closes
+  76  p1 draws 10 of spades from the deck
+  77  p1 swaps the 10 of spades into slot 5, putting the 7 of hearts on the discard pile
+  78  the stack window for SEVEN closes
+  79  p2 takes the 7 of hearts from the discard pile
+  80  p2 swaps the 7 of hearts into slot 1, putting the 9 of spades on the discard pile
+  81  p2 tries to stack slot 5 (10 of diamonds) on the NINE   => WRONG, everyone sees the 10 of diamonds; p2 gets penalty card in slot 6
+  82  the stack window for NINE closes
+  83  p1 draws 6 of spades from the deck
+  84  p1 throws the 6 of spades on the discard pile
+  85  p1 tries to stack slot 4 (Ace of spades) on the SIX   => WRONG, everyone sees the Ace of spades; p1 gets penalty card in slot 6
+  86  p2 tries to stack slot 2 (6 of clubs) on the SIX
+  87  p1 tries to stack slot 1 (5 of clubs) on the SIX   => WRONG, everyone sees the 5 of clubs; p1 gets penalty card in slot 7
+  88  the stack window for SIX closes
+  89  p2 takes the 6 of clubs from the discard pile
+  90  p2 swaps the 6 of clubs into slot 4, putting the 8 of clubs on the discard pile
+  91  the stack window for EIGHT closes
+  92  p1 draws King of hearts from the deck
+  93  p1 throws the King of hearts on the discard pile
+  94  p1 uses the King: blind swap of own slot 2 with p2's slot 4
+  95  p1 tries to stack slot 5 (10 of spades) on the KING   => WRONG, everyone sees the 10 of spades; p1 gets penalty card in slot 8
+  96  p1 tries to stack slot 4 (Ace of spades) on the KING   => WRONG, everyone sees the Ace of spades; p1 gets penalty card in slot 9
+  97  p1 tries to stack slot 2 (6 of clubs) on the KING   => WRONG, everyone sees the 6 of clubs; p1 gets penalty card in slot 10
+  98  p1 tries to stack slot 9 (Jack of diamonds) on the KING   => WRONG, everyone sees the Jack of diamonds; p1 gets penalty card in slot 11
+  99  the stack window for KING closes
+ 100  p2 takes the King of hearts from the discard pile
+ 101  p2 swaps the King of hearts into slot 4, putting the 8 of hearts on the discard pile
+ 102  p1 tries to stack slot 6 (9 of hearts) on the EIGHT   => WRONG, everyone sees the 9 of hearts; p1 gets penalty card in slot 12
+ 103  p1 tries to stack slot 3 (2 of hearts) on the EIGHT   => WRONG, everyone sees the 2 of hearts; p1 gets penalty card in slot 13
+ 104  the stack window for EIGHT closes
+ 105  p1 draws Queen of hearts from the deck
+ 106  p1 throws the Queen of hearts on the discard pile
+ 107  p1 uses the Queen: looks at own slot 1 (5 of clubs)
+ 108  the stack window for QUEEN closes
+ 109  p2 draws Jack of clubs from the deck
+ 110  p2 throws the Jack of clubs on the discard pile
+ 111  p2 uses the Jack: looks at p1's slot 1 (5 of clubs)
+ 112  p1 tries to stack slot 9 (Jack of diamonds) on the JACK
+ 113  p2 tries to stack slot 5 (10 of diamonds) on the JACK   => WRONG, everyone sees the 10 of diamonds; p2 gets penalty card in slot 7
+ 114  p1 tries to stack slot 4 (Ace of spades) on the JACK   => WRONG, everyone sees the Ace of spades; p1 gets penalty card in slot 14
+ 115  p2 tries to stack slot 6 (10 of clubs) on the JACK   => WRONG, everyone sees the 10 of clubs; p2 gets penalty card in slot 8
+ 116  the stack window for JACK closes
+ 117  p1 draws 3 of clubs from the deck
+ 118  p1 swaps the 3 of clubs into slot 13, putting the 5 of diamonds on the discard pile
+ 119  p2 tries to stack slot 5 (10 of diamonds) on the FIVE   => WRONG, everyone sees the 10 of diamonds; p2 gets penalty card in slot 9
+ 120  the stack window for FIVE closes
+ 121  p2 calls CAMBIO   => ROUND 2 ENDS (called by p2, wrong): p1 55 (total 236), p2 86 (total 149)
+Final scores: [Standing[playerId=p2, cumulativeScore=149, rank=1, left=false, winner=true], Standing[playerId=p1, cumulativeScore=236, rank=2, left=false, winner=false]]
+
+################ seed 12, 4 players
+Game: seed 12, 4 players, 2 rounds, Cambio after 1 full circle(s)
+Round 1: p4 starts; the discard pile starts with the Ace of clubs
+   1  the start-of-round peek ends
+   2  p4 draws Jack of clubs from the deck
+   3  p4 throws the Jack of clubs on the discard pile
+   4  p4 uses the Jack: looks at p2's slot 3 (Ace of hearts)
+   5  p2 tries to stack slot 2 (6 of spades) on the JACK   => WRONG, everyone sees the 6 of spades; p2 gets penalty card in slot 6
+   6  the stack window for JACK closes
+   7  p1 draws Queen of clubs from the deck
+   8  p1 swaps the Queen of clubs into slot 5, putting the Jack of spades on the discard pile
+   9  p1 uses the Jack: looks at p3's slot 5 (7 of hearts)
+  10  the stack window for JACK closes
+  11  p2 draws 5 of clubs from the deck
+  12  p2 swaps the 5 of clubs into slot 6, putting the Jack of hearts on the discard pile
+  13  p2 uses the Jack: looks at p4's slot 4 (Ace of diamonds)
+  14  p2 tries to stack slot 4 (Queen of diamonds) on the JACK   => WRONG, everyone sees the Queen of diamonds; p2 gets penalty card in slot 7
+  15  p3 tries to stack slot 3 (7 of clubs) on the JACK   => WRONG, everyone sees the 7 of clubs; p3 gets penalty card in slot 6
+  16  p3 tries to stack slot 1 (10 of spades) on the JACK   => WRONG, everyone sees the 10 of spades; p3 gets penalty card in slot 7
+  17  p4 tries to stack slot 2 (King of diamonds) on the JACK   => WRONG, everyone sees the King of diamonds; p4 gets penalty card in slot 6
+  18  p1 tries to stack slot 4 (9 of clubs) on the JACK   => WRONG, everyone sees the 9 of clubs; p1 gets penalty card in slot 6
+  19  p2 tries to stack slot 3 (Ace of hearts) on the JACK   => WRONG, everyone sees the Ace of hearts; p2 gets penalty card in slot 8
+  20  the stack window for JACK closes
+  21  p3 draws King of spades from the deck
+  22  p3 swaps the King of spades into slot 6, putting the 8 of clubs on the discard pile
+  23  p1 tries to stack slot 1 (3 of diamonds) on the EIGHT   => WRONG, everyone sees the 3 of diamonds; p1 gets penalty card in slot 7
+  24  the stack window for EIGHT closes
+  25  p4 draws King of hearts from the deck
+  26  p4 throws the King of hearts on the discard pile
+  27  p4 skips the KING power   => power not used (skipped)
+  28  the stack window for KING closes
+  29  p1 draws 6 of hearts from the deck
+  30  p1 swaps the 6 of hearts into slot 6, putting the 9 of spades on the discard pile
+  31  the stack window for NINE closes
+  32  p2 takes the 9 of spades from the discard pile
+  33  p2 swaps the 9 of spades into slot 5, putting the 10 of clubs on the discard pile
+  34  the stack window for TEN closes
+  35  p3 draws 2 of clubs from the deck
+  36  p3 swaps the 2 of clubs into slot 3, putting the 7 of clubs on the discard pile
+  37  the stack window for SEVEN closes
+  38  p4 draws Ace of spades from the deck
+  39  p4 swaps the Ace of spades into slot 1, putting the 2 of spades on the discard pile
+  40  the stack window for TWO closes
+  41  p1 takes the 2 of spades from the discard pile
+  42  p1 swaps the 2 of spades into slot 4, putting the 9 of clubs on the discard pile
+  43  p1 tries to stack slot 5 (Queen of clubs) on the NINE   => WRONG, everyone sees the Queen of clubs; p1 gets penalty card in slot 8
+  44  the stack window for NINE closes
+  45  p2 draws King of clubs from the deck
+  46  p2 runs out of time holding the King of clubs   => p2's turn is skipped (timeout); p2 gets penalty card in slot 9
+  47  p3 draws 9 of diamonds from the deck
+  48  p3 swaps the 9 of diamonds into slot 7, putting the 9 of hearts on the discard pile
+  49  the stack window for NINE closes
+  50  p4 calls CAMBIO   => ROUND 1 ENDS (called by p4, correct): p1 48 (total 48), p2 71 (total 71), p3 55 (total 55), p4 28 (total 28)
+  51  the next round is dealt
+  52  the start-of-round peek ends
+  53  p1 draws 4 of diamonds from the deck
+  54  p1 throws the 4 of diamonds on the discard pile
+  55  the stack window for FOUR closes
+  56  p2 draws 6 of hearts from the deck
+  57  p2 swaps the 6 of hearts into slot 2, putting the 10 of hearts on the discard pile
+  58  the stack window for TEN closes
+  59  p3 draws 2 of diamonds from the deck
+  60  p3 throws the 2 of diamonds on the discard pile
+  61  the stack window for TWO closes
+  62  p4 draws 7 of spades from the deck
+  63  p4 swaps the 7 of spades into slot 1, putting the 2 of clubs on the discard pile
+  64  the stack window for TWO closes
+  65  p1 calls CAMBIO   => ROUND 2 ENDS (called by p1, wrong): p1 52 (total 100), p2 30 (total 101), p3 45 (total 100), p4 41 (total 69)
+Final scores: [Standing[playerId=p4, cumulativeScore=69, rank=1, left=false, winner=true], Standing[playerId=p1, cumulativeScore=100, rank=2, left=false, winner=false], Standing[playerId=p3, cumulativeScore=100, rank=2, left=false, winner=false], Standing[playerId=p2, cumulativeScore=101, rank=4, left=false, winner=false]]
+
+################ seed 13, 8 players
+Game: seed 13, 8 players, 2 rounds, Cambio after 2 full circle(s)
+Round 1: p4 starts; the discard pile starts with the 2 of hearts
+   1  the start-of-round peek ends
+   2  p4 takes the 2 of hearts from the discard pile
+   3  p4 swaps the 2 of hearts into slot 1, putting the 8 of hearts on the discard pile
+   4  the stack window for EIGHT closes
+   5  p5 draws 2 of clubs from the deck
+   6  p5 swaps the 2 of clubs into slot 3, putting the 2 of spades on the discard pile
+   7  p7 tries to stack slot 5 (7 of clubs) on the TWO   => WRONG, everyone sees the 7 of clubs; p7 gets penalty card in slot 6
+   8  the stack window for TWO closes
+   9  p6 takes the 2 of spades from the discard pile
+  10  p6 swaps the 2 of spades into slot 5, putting the King of hearts on the discard pile
+  11  p6 uses the King: blind swap of own slot 1 with p7's slot 2
+  12  the stack window for KING closes
+  13  p7 draws King of diamonds from the deck
+  14  p7 swaps the King of diamonds into slot 2, putting the 9 of diamonds on the discard pile
+  15  the stack window for NINE closes
+  16  p8 draws 10 of hearts from the deck
+  17  p8 throws the 10 of hearts on the discard pile
+  18  p4 tries to stack slot 3 (3 of hearts) on the TEN   => WRONG, everyone sees the 3 of hearts; p4 gets penalty card in slot 6
+  19  the stack window for TEN closes
+  20  p1 runs out of time   => p1's turn is skipped (timeout); p1 gets penalty card in slot 6
+  21  p2 takes the 10 of hearts from the discard pile
+  22  p2 swaps the 10 of hearts into slot 5, putting the Queen of clubs on the discard pile
+  23  p2 uses the Queen: looks at own slot 5 (10 of hearts)
+  24  the stack window for QUEEN closes
+  25  p3 takes the Queen of clubs from the discard pile
+  26  p3 swaps the Queen of clubs into slot 4, putting the 4 of diamonds on the discard pile
+  27  the stack window for FOUR closes
+  28  p4 draws 9 of spades from the deck
+  29  p4 swaps the 9 of spades into slot 3, putting the 3 of hearts on the discard pile
+  30  p4 tries to stack slot 6 (10 of clubs) on the THREE   => WRONG, everyone sees the 10 of clubs; p4 gets penalty card in slot 7
+  31  the stack window for THREE closes
+  32  p5 takes the 3 of hearts from the discard pile
+  33  p5 swaps the 3 of hearts into slot 4, putting the 10 of diamonds on the discard pile
+  34  p8 tries to stack slot 5 (5 of diamonds) on the TEN   => WRONG, everyone sees the 5 of diamonds; p8 gets penalty card in slot 6
+  35  the stack window for TEN closes
+  36  p6 takes the 10 of diamonds from the discard pile
+  37  p6 swaps the 10 of diamonds into slot 2, putting the 7 of hearts on the discard pile
+  38  p8 tries to stack slot 1 (Ace of hearts) on the SEVEN   => WRONG, everyone sees the Ace of hearts; p8 gets penalty card in slot 7
+  39  p5 tries to stack slot 2 (Queen of hearts) on the SEVEN   => WRONG, everyone sees the Queen of hearts; p5 gets penalty card in slot 6
+  40  the stack window for SEVEN closes
+  41  p7 draws 9 of diamonds from the deck
+  42  p7 throws the 9 of diamonds on the discard pile
+  43  the stack window for NINE closes
+  44  p8 draws 4 of diamonds from the deck
+  45  p8 swaps the 4 of diamonds into slot 6, putting the 8 of diamonds on the discard pile
+  46  p2 tries to stack slot 3 (4 of clubs) on the EIGHT   => WRONG, everyone sees the 4 of clubs; p2 gets penalty card in slot 6
+  47  p8 tries to stack slot 1 (Ace of hearts) on the EIGHT   => WRONG, everyone sees the Ace of hearts; p8 gets penalty card in slot 8
+  48  p7 tries to stack slot 6 (5 of clubs) on the EIGHT   => WRONG, everyone sees the 5 of clubs; p7 gets penalty card in slot 7
+  49  p3 tries to stack slot 1 (4 of hearts) on the EIGHT   => WRONG, everyone sees the 4 of hearts; p3 gets penalty card in slot 6
+  50  p2 tries to stack slot 6 (8 of hearts) on the EIGHT
+  51  p7 tries to stack slot 5 (7 of clubs) on the EIGHT   => WRONG, everyone sees the 7 of clubs; p7 gets penalty card in slot 8
+  52  p5 tries to stack slot 2 (Queen of hearts) on the EIGHT   => WRONG, everyone sees the Queen of hearts; p5 gets 50 penalty points (no card left)
+  53  p5 tries to stack slot 3 (2 of clubs) on the EIGHT   => WRONG, everyone sees the 2 of clubs; p5 gets 50 penalty points (no card left)
+  54  the stack window for EIGHT closes
+  55  p1 takes the 8 of hearts from the discard pile
+  56  p1 swaps the 8 of hearts into slot 4, putting the 6 of spades on the discard pile
+  57  the stack window for SIX closes
+  58  p2 takes the 6 of spades from the discard pile
+  59  p2 swaps the 6 of spades into slot 2, putting the 6 of hearts on the discard pile
+  60  p6 tries to stack slot 4 (9 of hearts) on the SIX   => WRONG, everyone sees the 9 of hearts; p6 gets 50 penalty points (no card left)
+  61  p3 tries to stack slot 4 (Queen of clubs) on the SIX   => WRONG, everyone sees the Queen of clubs; p3 gets 50 penalty points (no card left)
+  62  p7 tries to stack slot 7 (9 of diamonds) on the SIX   => WRONG, everyone sees the 9 of diamonds; p7 gets 50 penalty points (no card left)
+  63  p8 tries to stack slot 3 (6 of diamonds) on the SIX
+  64  p7 tries to stack slot 8 (8 of diamonds) on the SIX   => WRONG, everyone sees the 8 of diamonds; p7 gets penalty card in slot 9
+  65  p2 tries to stack slot 2 (6 of spades) on the SIX
+  66  the stack window for SIX closes
+  67  p3 draws 6 of diamonds from the deck
+  68  p3 swaps the 6 of diamonds into slot 1, putting the 4 of hearts on the discard pile
+  69  p8 tries to stack slot 6 (4 of diamonds) on the FOUR
+  70  p7 tries to stack slot 2 (King of diamonds) on the FOUR   => WRONG, everyone sees the King of diamonds; p7 gets penalty card in slot 10
+  71  p3 tries to stack slot 5 (Jack of hearts) on the FOUR   => WRONG, everyone sees the Jack of hearts; p3 gets penalty card in slot 7
+  72  the stack window for FOUR closes
+  73  p4 takes the 4 of diamonds from the discard pile
+  74  p4 swaps the 4 of diamonds into slot 3, putting the 9 of spades on the discard pile
+  75  the stack window for NINE closes
+  76  p5 takes the 9 of spades from the discard pile
+  77  p5 swaps the 9 of spades into slot 2, putting the Queen of hearts on the discard pile
+  78  p5 uses the Queen: looks at own slot 5 (Queen of diamonds)
+  79  p7 tries to stack slot 4 (Queen of spades) on the QUEEN
+  80  p1 tries to stack slot 5 (7 of diamonds) on the QUEEN   => WRONG, everyone sees the 7 of diamonds; p1 gets penalty card in slot 7
+  81  the stack window for QUEEN closes
+  82  p6 takes the Queen of spades from the discard pile
+  83  p6 swaps the Queen of spades into slot 1, putting the 10 of spades on the discard pile
+  84  p6 tries to stack slot 2 (10 of diamonds) on the TEN
+  85  p4 tries to stack slot 6 (10 of clubs) on the TEN
+  86  p6 tries to stack slot 1 (Queen of spades) on the TEN   => WRONG, everyone sees the Queen of spades; p6 gets penalty card in slot 6
+  87  p4 tries to stack slot 5 (Ace of diamonds) on the TEN   => WRONG, everyone sees the Ace of diamonds; p4 gets penalty card in slot 8
+  88  p6 tries to stack slot 6 (10 of spades) on the TEN
+  89  the stack window for TEN closes
+  90  p7 draws 10 of clubs from the deck
+  91  p7 throws the 10 of clubs on the discard pile
+  92  p4 tries to stack slot 8 (10 of diamonds) on the TEN
+  93  the stack window for TEN closes
+  94  p8 calls CAMBIO   => ROUND 1 ENDS (called by p8, wrong): p1 53 (total 53), p2 19 (total 19), p3 102 (total 102), p4 22 (total 22), p5 136 (total 136), p6 76 (total 76), p7 117 (total 117), p8 55 (total 55)
+  95  the next round is dealt
+  96  the start-of-round peek ends
+  97  p5 draws 6 of spades from the deck
+  98  p5 swaps the 6 of spades into slot 5, putting the Jack of clubs on the discard pile
+  99  p5 uses the Jack: looks at p8's slot 2 (Jack of diamonds)
+ 100  p4 tries to stack slot 2 (10 of hearts) on the JACK   => WRONG, everyone sees the 10 of hearts; p4 gets penalty card in slot 6
+ 101  the stack window for JACK closes
+ 102  p6 takes the Jack of clubs from the discard pile
+ 103  p6 swaps the Jack of clubs into slot 1, putting the 6 of clubs on the discard pile
+ 104  p8 tries to stack slot 1 (King of hearts) on the SIX   => WRONG, everyone sees the King of hearts; p8 gets penalty card in slot 6
+ 105  the stack window for SIX closes
+ 106  p7 draws 5 of clubs from the deck
+ 107  p7 swaps the 5 of clubs into slot 3, putting the Ace of hearts on the discard pile
+ 108  p7 uses the Ace: looks at p2's slot 4 (6 of diamonds)
+ 109  p7 decides not to swap   => power not used (skipped)
+ 110  p1 tries to stack slot 5 (9 of clubs) on the ACE   => WRONG, everyone sees the 9 of clubs; p1 gets penalty card in slot 6
+ 111  p5 tries to stack slot 1 (Queen of clubs) on the ACE   => WRONG, everyone sees the Queen of clubs; p5 gets penalty card in slot 6
+ 112  p2 tries to stack slot 2 (8 of diamonds) on the ACE   => WRONG, everyone sees the 8 of diamonds; p2 gets penalty card in slot 6
+ 113  p6 tries to stack slot 4 (8 of clubs) on the ACE   => WRONG, everyone sees the 8 of clubs; p6 gets penalty card in slot 6
+ 114  the stack window for ACE closes
+ 115  p8 draws 4 of hearts from the deck
+ 116  p8 swaps the 4 of hearts into slot 5, putting the King of diamonds on the discard pile
+ 117  p8 uses the King: blind swap of own slot 5 with p1's slot 1
+ 118  the stack window for KING closes
+ 119  p1 takes the King of diamonds from the discard pile
+ 120  p1 swaps the King of diamonds into slot 6, putting the 9 of spades on the discard pile
+ 121  p6 tries to stack slot 1 (Jack of clubs) on the NINE   => WRONG, everyone sees the Jack of clubs; p6 gets penalty card in slot 7
+ 122  p4 tries to stack slot 1 (4 of diamonds) on the NINE   => WRONG, everyone sees the 4 of diamonds; p4 gets penalty card in slot 7
+ 123  the stack window for NINE closes
+ 124  p2 draws 6 of clubs from the deck
+ 125  p2 throws the 6 of clubs on the discard pile
+ 126  p2 tries to stack slot 4 (6 of diamonds) on the SIX
+ 127  the stack window for SIX closes
+ 128  p3 draws Ace of hearts from the deck
+ 129  p3 throws the Ace of hearts on the discard pile
+ 130  p3 uses the Ace: looks at p8's slot 1 (King of hearts)
+ 131  p3 decides not to swap   => power not used (skipped)
+ 132  p3 tries to stack slot 4 (3 of clubs) on the ACE   => WRONG, everyone sees the 3 of clubs; p3 gets penalty card in slot 6
+ 133  the stack window for ACE closes
+ 134  p4 takes the Ace of hearts from the discard pile
+ 135  p4 swaps the Ace of hearts into slot 5, putting the King of spades on the discard pile
+ 136  p4 uses the King: blind swap of own slot 6 with p1's slot 5
+ 137  the stack window for KING closes
+ 138  p5 takes the King of spades from the discard pile
+ 139  p5 swaps the King of spades into slot 6, putting the 10 of spades on the discard pile
+ 140  the stack window for TEN closes
+ 141  p6 takes the 10 of spades from the discard pile
+ 142  p6 swaps the 10 of spades into slot 1, putting the Jack of clubs on the discard pile
+ 143  p6 uses the Jack: looks at p8's slot 3 (Queen of spades)
+ 144  p3 tries to stack slot 4 (3 of clubs) on the JACK   => WRONG, everyone sees the 3 of clubs; p3 gets penalty card in slot 7
+ 145  the stack window for JACK closes
+ 146  p7 draws 9 of spades from the deck
+ 147  p7 throws the 9 of spades on the discard pile
+ 148  the stack window for NINE closes
+ 149  p8 draws 6 of clubs from the deck
+ 150  p8 swaps the 6 of clubs into slot 1, putting the King of hearts on the discard pile
+ 151  p8 uses the King: blind swap of own slot 5 with p7's slot 2
+ 152  p3 tries to stack slot 1 (7 of hearts) on the KING   => WRONG, everyone sees the 7 of hearts; p3 gets penalty card in slot 8
+ 153  p4 tries to stack slot 4 (6 of hearts) on the KING   => WRONG, everyone sees the 6 of hearts; p4 gets penalty card in slot 8
+ 154  p4 tries to stack slot 6 (9 of clubs) on the KING   => WRONG, everyone sees the 9 of clubs; p4 gets 50 penalty points (no card left)
+ 155  the stack window for KING closes
+ 156  p1 takes the King of hearts from the discard pile
+ 157  p1 swaps the King of hearts into slot 1, putting the 4 of hearts on the discard pile
+ 158  the stack window for FOUR closes
+ 159  p2 takes the 4 of hearts from the discard pile
+ 160  p2 swaps the 4 of hearts into slot 6, putting the Ace of diamonds on the discard pile
+ 161  p2 uses the Ace: looks at p5's slot 4 (Queen of diamonds)
+ 162  p2 skips the ACE power   => power not used (skipped)
+ 163  the stack window for ACE closes
+ 164  p5 leaves the game for good
+ 165  p3 takes the Ace of diamonds from the discard pile
+ 166  p3 swaps the Ace of diamonds into slot 7, putting the 6 of diamonds on the discard pile
+ 167  p7 tries to stack slot 2 (7 of spades) on the SIX   => WRONG, everyone sees the 7 of spades; p7 gets penalty card in slot 6
+ 168  p1 tries to stack slot 2 (4 of spades) on the SIX   => WRONG, everyone sees the 4 of spades; p1 gets penalty card in slot 7
+ 169  the stack window for SIX closes
+ 170  p4 draws 7 of diamonds from the deck
+ 171  p4 throws the 7 of diamonds on the discard pile
+ 172  the stack window for SEVEN closes
+ 173  p6 draws Queen of diamonds from the deck
+ 174  p6 swaps the Queen of diamonds into slot 3, putting the 5 of hearts on the discard pile
+ 175  p2 tries to stack slot 2 (8 of diamonds) on the FIVE   => WRONG, everyone sees the 8 of diamonds; p2 gets penalty card in slot 7
+ 176  p8 tries to stack slot 5 (5 of spades) on the FIVE
+ 177  the stack window for FIVE closes
+ 178  p7 takes the 5 of spades from the discard pile
+ 179  p7 swaps the 5 of spades into slot 4, putting the King of clubs on the discard pile
+ 180  p7 uses the King: blind swap of own slot 2 with p6's slot 2
+ 181  the stack window for KING closes
+ 182  p8 runs out of time   => p8's turn is skipped (timeout); p8 gets penalty card in slot 7
+ 183  p1 calls CAMBIO   => ROUND 2 ENDS (called by p1, wrong): p1 76 (total 129), p2 32 (total 51), p3 40 (total 142), p4 96 (total 118), p5 left, p6 63 (total 139), p7 41 (total 158), p8 34 (total 89)
+Final scores: [Standing[playerId=p2, cumulativeScore=51, rank=1, left=false, winner=true], Standing[playerId=p8, cumulativeScore=89, rank=2, left=false, winner=false], Standing[playerId=p4, cumulativeScore=118, rank=3, left=false, winner=false], Standing[playerId=p1, cumulativeScore=129, rank=4, left=false, winner=false], Standing[playerId=p6, cumulativeScore=139, rank=5, left=false, winner=false], Standing[playerId=p3, cumulativeScore=142, rank=6, left=false, winner=false], Standing[playerId=p7, cumulativeScore=158, rank=7, left=false, winner=false], Standing[playerId=p5, cumulativeScore=136, rank=0, left=true, winner=false]]
+

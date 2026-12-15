@@ -110,6 +110,23 @@ class PlayerLeftTest {
 	}
 
 	@Test
+	@DisplayName("R-ROOM-08 B-0001 the player whose slot an Ace just viewed leaves: the Ace power ends and the stack window opens")
+	void r_room_08_b0001_viewedPlayerLeavesDuringAnAce() {
+		newGame("AS");
+		engine.endPeek(game);
+		engine.apply(game, new DrawFromDeck("p1"));
+		engine.apply(game, new DiscardDrawn("p1"));
+		engine.apply(game, new Command.UseAce("p1", "p2", 1));
+
+		List<GameEvent> events = leave("p2");
+
+		assertThat(events).contains(new GameEvent.PowerSkipped("p1", Rank.ACE, GameEvent.PowerSkipReason.NO_TARGET));
+		assertThat(game.pendingPower()).isNull();
+		assertThat(game.phase()).isEqualTo(Phase.STACK_WINDOW);
+		assertThat(engine.closeStackWindow(game, game.stackWindow().id())).contains(new TurnStarted("p3"));
+	}
+
+	@Test
 	@DisplayName("R-ROOM-08 if the starter leaves during the peek, the next player starts")
 	void r_room_08_starterLeavesDuringPeek() {
 		newGame("7D");

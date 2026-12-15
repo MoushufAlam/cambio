@@ -5,29 +5,27 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 1 (Rules engine), started before Phase 0 finished at the owner's request. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 1.8 built and tested, waiting for the owner; next is 1.9
+- **Step:** 1.9 done; next is 1.10 (Phase 1 exit review)
 - **Phase file to read:** `docs/plan/PHASE_1_RULES_ENGINE.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
-- **Branches (not merged, not pushed):** stacked `step/1.1-backend-scaffold` -> `1.2-cards-deck` -> `1.3-setup-dealing` -> `1.4-turn-flow` -> `1.5-powers` -> `1.6-stack-penalties` -> `1.7-cambio-scoring` -> `1.8-views-leak-tests` (current). `main` is at `830a780` and is pushed to https://github.com/MoushufAlam/cambio (private).
-- **Latest commit:** see `git log -1` on `step/1.8-views-leak-tests`. 172 backend tests pass.
+- **Branches (not merged, not pushed):** stacked `step/1.1-backend-scaffold` -> `1.2-cards-deck` -> `1.3-setup-dealing` -> `1.4-turn-flow` -> `1.5-powers` -> `1.6-stack-penalties` -> `1.7-cambio-scoring` -> `1.8-views-leak-tests` -> `1.9-simulator-fuzz` (current). `main` is at `830a780` and is pushed to https://github.com/MoushufAlam/cambio (private).
+- **Latest commit:** see `git log -1` on `step/1.9-simulator-fuzz`. 176 backend tests pass.
 - **Latest tag:** none
 
 ## Next action (exact)
 
-**Recommended model:** sonnet is enough for 1.9 (simulator and fuzz test: mostly mechanical); opusplan is also fine.
+**Recommended model:** opusplan (the Phase 1 exit review is a read-through and a report; the plan work is small).
 
-Owner (when back, none urgent):
-1. Step 1.8 sample payloads: checked by Claude (p2's line holds only the public Queen of spades; none of p1's five hidden cards). Nothing for the owner to do.
-2. Nothing else is waiting. Rule defaults stay as they are; change any of them after playing (D-040).
+Nothing is waiting on the owner. Rule defaults stay as they are; change any of them after playing (D-040).
 
-Then paste:
+Paste this to continue:
 
 ```
-Continue with step 1.9 (simulator and fuzz tests) from docs/plan/PHASE_1_RULES_ENGINE.md on a new branch step/1.9-simulator-fuzz, building on step/1.8-views-leak-tests.
+Continue with step 1.10 (Phase 1 exit review) from docs/plan/PHASE_1_RULES_ENGINE.md. Check every item of the exit checklist yourself and write the Phase 1 test report in docs/TEST_LOG.md. Do not tag or merge to main; list what is ready and ask me.
 ```
 
-Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase exit).
+Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase exit), and later: merging the step branches to main and the tag `v0.1-engine`.
 
 ## Environment (fill in at step 0.1)
 
@@ -63,8 +61,8 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 1.5 | Powers | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0007. Owner confirmed who sees what when a power is used (D-033). |
 | 1.6 | Stack window and penalties | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0009. Owner answers built in (D-031 to D-034). |
 | 1.7 | Cambio, scoring, multi-round game | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0010. Owner confirmed the scoring rules in OQ-20 (+10 to others for a correct call, +20 to a wrong caller). The owner did not hand-check the example numbers; Claude did. |
-| 1.8 | Player views and leak tests | TESTING | Claude | 2026-12-15 | 172 tests pass (T-0011). Manual verify: YES: read the sample payloads in docs/evidence/T-0011_step-1.8_sample-payloads.txt. |
-| 1.9 | Simulator and fuzz tests | TODO | | | |
+| 1.8 | Player views and leak tests | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0011. Claude read the sample payloads itself. Power view lasts 10 s and is hidden when the turn ends (R-POWER-10). |
+| 1.9 | Simulator and fuzz tests | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0012. Fuzz found B-0001 (fixed). Claude read the simulator output itself. |
 | 1.10 | Phase 1 exit review | TODO | | | |
 | 2.1 | Rooms and guest identity (REST) | TODO | | | |
 | 2.2 | WebSocket foundation and lobby events | TODO | | | |
@@ -130,3 +128,4 @@ Still without limits, so the code only refuses nonsense: turn timer (R-TURN-09) 
 | 4 | 2026-12-15 | 1 / 1.6 | Owner answers (D-030 to D-033); stack window, penalties, timeout penalty, leaving players. 147 tests pass | T-0008, T-0009 | none | Step 1.7 |
 | 5 | 2026-12-15 | 1 / 1.7 | Away rule and left players confirmed, host powers recorded (D-034); Cambio, scoring, rounds, standings. 165 tests pass | T-0010 | none | Step 1.8 |
 | 6 | 2026-12-15 | 1 / 1.8 | Owner confirmed OQ-19 and OQ-20 (D-035, D-036); player views, event projection, reveals with expiry, leak test. 170 tests pass | T-0011 | none | Step 1.9 |
+| 7 | 2026-12-15 | 1 / 1.8 to 1.9 | Power view 10 s and hidden when the turn ends (D-038, D-039); working style (D-040); player views and leak test; simulator and 2000-game fuzz, which found and fixed B-0001. 176 tests pass | T-0011, T-0012 | B-0001 | Step 1.10 |

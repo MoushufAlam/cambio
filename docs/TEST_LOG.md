@@ -25,6 +25,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0009 | 2026-12-15 | 1.6 | UNIT | CLAUDE | PASS | none | step/1.6 branch |
 | T-0010 | 2026-12-15 | 1.7 | UNIT | CLAUDE | PASS | none | step/1.7 branch |
 | T-0011 | 2026-12-15 | 1.8 | AUDIT | CLAUDE | PASS | none | step/1.8 branch |
+| T-0012 | 2026-12-15 | 1.9 | SOAK | CLAUDE | PASS | B-0001 | step/1.9 branch |
 
 ## Templates
 
@@ -278,6 +279,23 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: PASS (automated). Step 1.8 is Manual verify: YES (read the scenario list and the two sample payloads).
 - Bugs raised: none
 - Limits: this proves the engine-level views and events. The real wire (STOMP, REST) is covered again in steps 2.3 and 4.4.
+
+### T-0012 — Simulator and fuzz test (step 1.9)
+- Date/time: 2026-12-15
+- Step / phase: 1.9 / Phase 1
+- Type: SOAK
+- Tester: CLAUDE
+- Commit: see `git log` on branch step/1.9-simulator-fuzz
+- Environment: Java 21.0.12.1, Maven wrapper, Spring Boot 4.2.0, Windows 11
+- Command(s) run: `cd backend && ./mvnw test`; simulator: `java -cp "target/classes;target/test-classes" com.cambio.game.engine.GameSimulator --seed 11 --players 2 --rounds 2` (and seed 12 with 4 players, seed 13 with 8 players)
+- Counts: passed 176, failed 0, skipped 0 (FuzzTest 3, PlayerLeftTest 8, others 165)
+- Fuzz: 2000 seeded games, players 2 to 8, 2 rounds each, 4000 rounds scored, 31.5 s, all reached GAME_OVER. After EVERY action: 52 distinct cards in the game; slot numbers 1, 2, 3 ... in order and no hand ever loses a slot; every scored round recomputed from the rules (totals, +20, +10, penalty points, judged correct or wrong, cumulative scores); standings sound (at least one winner, only the lowest total wins, nobody who left wins); every player's view and events as JSON searched for any card they may not know. The bot plays timeouts, skipped powers, deliberate wrong stacks and players leaving.
+- First run: FAILED on seed 2 (4 players, step 103/104): a power waiting on a player who then left. Logged as B-0001 (S2), regression test written first and seen failing (`PlayerLeftTest#r_room_08_b0001_viewedPlayerLeavesDuringAnAce`), then fixed; all 2000 seeds then passed.
+- Mutation checks (each restored): correct-call bonus off by one -> fails (seed 1, step 101); reshuffle keeps the discard top -> 53 cards (seed 3); held card sent to everyone -> LEAK found (seed 1, step 5); penalty slot numbered wrongly -> fails (step 1); B-0001 fix removed -> fails again on seed 2 at step 104; a stacked card put on the pile twice -> 53 cards (seed 1).
+- Simulator: 3 games, 2 / 4 / 8 players, 369 action lines, every one plain words; saved in docs/evidence/T-0012_step-1.9_simulator-output.txt; read by Claude.
+- Result: PASS (after the fix)
+- Bugs raised: B-0001 (FIXED)
+- Limits: the bot starts every game on defaults (rounds 2); game settings other than 1 or 2 full circles are not varied. Hand-picked scenarios live in the other test classes.
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10

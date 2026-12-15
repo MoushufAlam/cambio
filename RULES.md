@@ -24,7 +24,7 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-SETUP-01 | [C] one deck, [D] no jokers | One standard 52-card deck, no jokers. | DeckFactoryTest#r_setup_01_*, GameSetupTest#r_setup_01_*, RandomPlayInvariantTest#r_setup_01_*, CambioScoringTest#r_setup_06_newRoundResetsEverything |
+| R-SETUP-01 | [C] one deck, [D] no jokers | One standard 52-card deck, no jokers. | DeckFactoryTest#r_setup_01_*, GameSetupTest#r_setup_01_*, RandomPlayInvariantTest#r_setup_01_*, CambioScoringTest#r_setup_06_newRoundResetsEverything, FuzzTest#r_setup_01_* (2000 games) |
 | R-SETUP-02 | [C] max 8, [D] min 2 | 2 to 8 players per room. | GameSetupTest#r_setup_02_* |
 | R-SETUP-03 | [C] | Each player is dealt 5 cards face down into slots 1 to 5. Slot numbers are fixed for the whole round. | GameSetupTest#r_setup_03_* |
 | R-SETUP-04 | [D] | After dealing, the top card of the draw pile is flipped face up to start the discard pile. It triggers no power and opens no stack window. | GameSetupTest#r_setup_04_* (power/window part in 1.5, 1.6) |
@@ -77,7 +77,7 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | R-POWER-05 | [D] | The power must be used within 12 seconds (host setting 5 to 30). Expiry counts as a skip. | PowerTest#r_power_05_*, GameSettingsTest#r_power_05_* |
 | R-POWER-06 | [C] | A card thrown by stacking never triggers its power, even if it is an Ace, Jack, Queen or King. | StackTest#r_power_06_* |
 | R-POWER-07 | [D] | When a swap (Ace or King) happens, everyone is told which two slots swapped places (as they would see cards move on a real table), but not what the cards are. | PowerTest#r_power_01_aceViewThenSwap, PowerTest#r_power_02_kingBlindSwap |
-| R-POWER-08 | [D] | If no opponent has an occupied slot, a power that needs a target is skipped automatically. | PowerTest#r_power_08_* |
+| R-POWER-08 | [D] | If no opponent has an occupied slot, a power that needs a target is skipped automatically. | PowerTest#r_power_08_*, PlayerLeftTest#r_room_08_b0001_* (target leaves) |
 | R-POWER-09 | [C] | What a player learned through a power can be used immediately, including stacking: for example a Queen power shows an unknown card that is itself a Queen, and the player may stack it in the stack window that follows. | StackTest#r_power_09_* |
 | R-POWER-10 | [C] | A card a player saw through a power (Queen, Jack, Ace) goes back to hidden as soon as the viewing time is up or the turn is over, whichever comes first. Nobody keeps seeing it indefinitely. The viewing time is 10 seconds. During the stack window that follows the power the card is still visible, so it can be stacked (R-POWER-09). The start-of-round peek works the same way with its own time (R-PEEK-02, default 8 s). | ViewLeakTest#r_power_10_*, r_peek_01_* |
 
@@ -140,7 +140,7 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | R-ROOM-05 | [D] | If the host leaves, the player who joined earliest becomes host. | — |
 | R-ROOM-06 | [D] | A room with nobody connected for 10 minutes is deleted. | — |
 | R-ROOM-07 | [C] | The game is for laptops and tablets. Phone-size screens see a block screen asking them to use a laptop or tablet. | — |
-| R-ROOM-08 | [C] cards under the draw pile, [D] rest | When a player leaves the game for good (or their 10 minutes in R-ROOM-04 run out), their cards go face down, mixed, under the draw pile, not on the discard pile. Turns pass over their seat and the others play on. A drawn card they were holding goes under the draw pile too; a taken discard goes back on the discard pile. If only one player is left the game ends. A player who left stays on the scoreboard marked "left", with the score they had, and cannot win; during scoring they are ignored (their returned cards do not count as a low total). | PlayerLeftTest#r_room_08_*, CambioScoringTest#r_room_08_* |
+| R-ROOM-08 | [C] cards under the draw pile, [D] rest | When a player leaves the game for good (or their 10 minutes in R-ROOM-04 run out), their cards go face down, mixed, under the draw pile, not on the discard pile. Turns pass over their seat and the others play on. A drawn card they were holding goes under the draw pile too; a taken discard goes back on the discard pile. If only one player is left the game ends. A player who left stays on the scoreboard marked "left", with the score they had, and cannot win; during scoring they are ignored (their returned cards do not count as a low total). | PlayerLeftTest#r_room_08_*, CambioScoringTest#r_room_08_*, PlayerLeftTest#r_room_08_b0001_*, FuzzTest |
 | R-ROOM-09 | [C] | The host has power over the private lobby: they can change the rules (settings) and give a timeout to players who are not present. Settings change only before the game and between rounds. Mid-round the host's only power is a timeout for an absent player (put them away at once, or remove them as if they left); the host can never pause the game indefinitely (OQ-19). | — |
 
 ## 12. Chat
@@ -157,7 +157,7 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
 | R-SEC-01 | [C] | The server holds all game state and validates every command. | ViewLeakTest#r_sec_02_* (server-built views; command checks: TurnFlowTest#r_sec_03_*) |
-| R-SEC-02 | [C] | Hidden card values are sent only to the player allowed to see them, only for the reveal window, and nowhere else. Face-down cards are blank slots on the wire. | TurnFlowTest#r_sec_02_* (engine events only; wire views in 1.8), PowerTest#r_power_03_*, r_power_04_* (private view events), ViewLeakTest#r_sec_02_* (full engine-level leak test; wire/STOMP check: 2.3 and 4.4) |
+| R-SEC-02 | [C] | Hidden card values are sent only to the player allowed to see them, only for the reveal window, and nowhere else. Face-down cards are blank slots on the wire. | TurnFlowTest#r_sec_02_* (engine events only; wire views in 1.8), PowerTest#r_power_03_*, r_power_04_* (private view events), ViewLeakTest#r_sec_02_* (full engine-level leak test; wire/STOMP check: 2.3 and 4.4), FuzzTest (JSON leak audit after every action of 2000 games) |
 | R-SEC-03 | [C] | A player can act only on their own turn (for turn actions) and only on their own cards (for stacking). Identity comes from the token on every command, never from a field the client fills in. | TurnFlowTest#r_sec_03_* (engine only; token check in 2.2) |
 | R-SEC-04 | [D] | Card instance IDs are random per game and reveal nothing about the card or deck order. | DeckFactoryTest#r_sec_04_* (ids only; wire check in 1.8), ViewLeakTest#r_sec_04_viewsCarryNoCardIds |
 | R-SEC-05 | [D] | Dev and test endpoints (event log, ground truth, fixed seeds) do not exist in production. | — |

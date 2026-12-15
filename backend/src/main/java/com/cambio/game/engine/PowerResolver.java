@@ -105,6 +105,20 @@ final class PowerResolver {
 		game.clearPower();
 	}
 
+	/**
+	 * False when the waiting power can no longer be used because a player left: an Ace whose viewed
+	 * slot is gone, or any power with no target left (R-POWER-08).
+	 */
+	boolean stillUsable(Game game) {
+		PendingPower power = game.pendingPower();
+		PlayerState actor = game.currentPlayer();
+		if (power.rank() == Rank.ACE && power.hasViewed()) {
+			PlayerState viewed = game.playerById(power.viewedPlayerId());
+			return !viewed.hasLeft() && viewed.hand().slot(power.viewedSlot()).isOccupied() && hasOccupiedSlot(actor);
+		}
+		return hasTarget(game, actor, power.rank());
+	}
+
 	// R-POWER-08: Queen needs an own card; Jack and Ace need an opponent card; King needs both.
 	private static boolean hasTarget(Game game, PlayerState actor, Rank rank) {
 		boolean own = hasOccupiedSlot(actor);

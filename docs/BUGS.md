@@ -18,7 +18,7 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 
 | ID | Title | Severity | Status | Found in step | Found by | Opened | Closed |
 |---|---|---|---|---|---|---|---|
-| (none yet) | | | | | | | |
+| B-0001 | A power can be left waiting on a player who just left | S2 | FIXED | 1.9 | CLAUDE (fuzz) | 2026-12-15 | |
 
 ## Template (copy for each new bug)
 
@@ -46,6 +46,27 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 ```
 
 ## Bugs
+
+### B-0001 — A power can be left waiting on a player who just left
+- Severity: S2
+- Status: FIXED (tests green; the owner delegated verification to Claude, D-030, D-040)
+- Found: 2026-12-15 in step 1.9 by CLAUDE (fuzz test, seed 2, 4 players, 2 rounds, step 103; test entry: T-0012)
+- Build: step/1.9-simulator-fuzz   Environment: unit test
+- Rule(s) affected: R-ROOM-08, R-POWER-01, R-POWER-08
+- Steps to reproduce:
+  1. p3 throws an Ace and uses it to look at p1's slot 7.
+  2. p1 leaves the game for good (their cards go under the draw pile).
+  3. p3 tries to swap with the viewed slot.
+- Expected: the power ends at once because its target is gone (like R-POWER-08), and the stack window opens.
+- Actual: the power stays open; the swap is refused with SLOT_EMPTY; the player has to skip or wait for the power timer.
+- Evidence: `java -cp "target/classes;target/test-classes" com.cambio.game.engine.GameSimulator --seed 2 --players 4 --rounds 2`
+- Frequency: always, whenever the viewed or only-possible target leaves during a power
+- Suspected area: GameEngine.continueWithout (does not check a pending power after someone else leaves)
+- Regression test: PlayerLeftTest#r_room_08_b0001_viewedPlayerLeavesDuringAnAce
+- Root cause: `GameEngine.continueWithout` reacted to a leaving player only when it was their turn; a power waiting on someone else was not re-checked.
+- Fix summary: after any player leaves, a waiting power that has lost its target (an Ace whose viewed slot is gone, or no target left) ends like R-POWER-08 and the stack window opens (`PowerResolver.stillUsable`).
+- Fix commit(s): see `git log` on step/1.9-simulator-fuzz.
+- Notes / attempts log: attempt 1 fixed it. Putting the bug back makes the fuzz fail on seed 2 at step 104 again (T-0012).
 
 (Entries start here.)
 

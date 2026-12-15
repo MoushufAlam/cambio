@@ -338,6 +338,12 @@ public final class GameEngine {
 			endGame(game, events);
 			return;
 		}
+		if (game.phase() == Phase.AWAITING_POWER && !powers.stillUsable(game)) {
+			// B-0001: the power's target left, so the power ends like R-POWER-08 and the stack window opens.
+			powers.skip(game, PowerSkipReason.NO_TARGET, events);
+			finishAction(game, events);
+			return;
+		}
 		if (!wasCurrent) {
 			return;
 		}
