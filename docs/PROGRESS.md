@@ -4,32 +4,20 @@ Claude Code: update this file at the end of every session. It is how the project
 
 ## Current position
 
-- **Phase:** 1 (Rules engine) exit review done; waiting for the owner to say "merge" and "tag". Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 1.10 done except merge and tag; next is Phase 2 step 2.1
-- **Phase file to read:** `docs/plan/PHASE_1_RULES_ENGINE.md`
+- **Phase:** 1 (Rules engine) DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8. Phase 2 (Multiplayer) is next.
+- **Step:** next is Phase 2 step 2.1
+- **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
-- **Branches (not merged, not pushed):** stacked `step/1.1-backend-scaffold` -> `1.2-cards-deck` -> `1.3-setup-dealing` -> `1.4-turn-flow` -> `1.5-powers` -> `1.6-stack-penalties` -> `1.7-cambio-scoring` -> `1.8-views-leak-tests` -> `1.9-simulator-fuzz` -> `1.10-phase1-exit` (current). `main` is at `830a780` and is pushed to https://github.com/MoushufAlam/cambio (private).
-- **Latest commit:** see `git log -1` on `step/1.10-phase1-exit`. 177 backend tests pass.
-- **Latest tag:** none
+- **Branches:** all Phase 1 step branches are merged into `main` (fast-forward). `main` and the tag `v0.1-engine` are pushed to https://github.com/MoushufAlam/cambio (private). The old step branches exist only locally and can be deleted when you say so.
+- **Latest commit:** see `git log -1` on `main`. 177 backend tests pass.
+- **Latest tag:** `v0.1-engine`
 
 ## Next action (exact)
 
-**Recommended model:** opusplan for Phase 2 step 2.1 (rooms and REST); use `/model opus` for 2.3 (commands, timers and concurrency).
+**Recommended model:** opusplan for Phase 2 step 2.1 (rooms and REST); `/model opus` for 2.3 (commands, timers and concurrency).
 
-Owner: say **merge** (all Phase 1 branches into `main`, locally), then **tag v0.1-engine**, then say whether to push `main` and the tag to GitHub. Nothing else is waiting; rule defaults stay until you have played (D-040).
-
-Phase 1 exit checklist (PLAN.md section 10):
-- [x] Every Phase 1 step is DONE in the table above (1.10 waits only for the merge and tag).
-- [x] Full suite green, logged with the commit: 177 passed (T-0013).
-- [x] Every rule has tests or a named later step (table in RULES.md; T-0013).
-- [x] No open S1 or S2 bugs (B-0001 fixed); no S3.
-- [x] Phase 1 test report written (TEST_LOG, T-0013).
-- [x] DECISIONS updated; open questions answered or kept as defaults until playtest.
-- [x] PROGRESS updated with the next phase's first action.
-- [ ] Tag created and merged to main: waiting for the owner.
-
-After the merge, paste:
+Nothing is waiting on the owner. Paste this to continue:
 
 ```
 Follow the Session start procedure in CLAUDE.md, then start Phase 2 step 2.1 (rooms and guest identity, REST) from docs/plan/PHASE_2_MULTIPLAYER.md on a new branch step/2.1-rooms-rest.
@@ -73,7 +61,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 1.7 | Cambio, scoring, multi-round game | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0010. Owner confirmed the scoring rules in OQ-20 (+10 to others for a correct call, +20 to a wrong caller). The owner did not hand-check the example numbers; Claude did. |
 | 1.8 | Player views and leak tests | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0011. Claude read the sample payloads itself. Power view lasts 10 s and is hidden when the turn ends (R-POWER-10). |
 | 1.9 | Simulator and fuzz tests | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0012. Fuzz found B-0001 (fixed). Claude read the simulator output itself. |
-| 1.10 | Phase 1 exit review | TESTING | Claude | 2026-12-15 | T-0013 and the Phase 1 report. Exit checklist met except the merge to main and the tag, which need the owner's word. |
+| 1.10 | Phase 1 exit review | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0013. Merged to main and tagged v0.1-engine on the owner's word. |
 | 2.1 | Rooms and guest identity (REST) | TODO | | | |
 | 2.2 | WebSocket foundation and lobby events | TODO | | | |
 | 2.3 | Game commands, timers and views over the wire | TODO | | | |
