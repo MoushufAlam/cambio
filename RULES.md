@@ -28,7 +28,7 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 | R-SETUP-02 | [C] max 8, [D] min 2 | 2 to 8 players per room. | GameSetupTest#r_setup_02_*, RoomApiTest#r_setup_02_*, RoomServiceTest#r_setup_02_* (20 threads) |
 | R-SETUP-03 | [C] | Each player is dealt 5 cards face down into slots 1 to 5. Slot numbers are fixed for the whole round. | GameSetupTest#r_setup_03_* |
 | R-SETUP-04 | [D] | After dealing, the top card of the draw pile is flipped face up to start the discard pile. It triggers no power and opens no stack window. | GameSetupTest#r_setup_04_* (power/window part in 1.5, 1.6) |
-| R-SETUP-05 | [C] | The host chooses the number of rounds when creating the party. The game ends after that many rounds. | GameSetupTest#r_setup_05_roundsAreKept (round counting: 1.7), CambioScoringTest#r_score_05_threeRoundsAccumulate, RoomApiTest#r_setup_05_roundsRequiredAndNotCapped |
+| R-SETUP-05 | [C] | The host chooses the number of rounds when creating the party. The game ends after that many rounds. | GameSetupTest#r_setup_05_roundsAreKept (round counting: 1.7), CambioScoringTest#r_score_05_threeRoundsAccumulate, RoomApiTest#r_setup_05_roundsRequiredAndNotCapped, GameServiceTest#r_setup_05_* |
 | R-SETUP-06 | [D] | Round 1 starts with a random player. Each later round starts with the next player clockwise from the previous round's starter. Turn order is clockwise by seat. | GameSetupTest#r_setup_06_* (round 1 only; later rounds in 1.7), TurnFlowTest#r_setup_06_* (turn order), CambioScoringTest#r_setup_06_* (later rounds) |
 
 ## 3. Peek (start of round)
@@ -36,9 +36,9 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
 | R-PEEK-01 | [C] | At the start of a round every player may see two of their own cards for a short window, then those cards are hidden again. | ViewLeakTest#r_sec_02_noPayloadHoldsAForbiddenCard (peek step) |
-| R-PEEK-02 | [D] | The two cards are slots 1 and 2. The window is 8 seconds (host setting 3 to 15). | GameSetupTest#r_peek_02_*, GameSettingsTest#r_peek_02_* (timing: 1.4) |
+| R-PEEK-02 | [D] | The two cards are slots 1 and 2. The window is 8 seconds (host setting 3 to 15). | GameSetupTest#r_peek_02_*, GameSettingsTest#r_peek_02_* (timing: 1.4), GameServiceTest#r_peek_02_* (timer) |
 | R-PEEK-03 | [C] | A player may never look at their own cards at any other time, except through a Queen power, a drawn card they are holding, or an Ace power view. | ViewLeakTest#r_sec_02_noPayloadHoldsAForbiddenCard, r_peek_03_samplePayloadsForTheOwner |
-| R-PEEK-04 | [D] | If a player leaves the screen (tab hidden, window blurred, full screen exited) during any reveal, the reveal is hidden at once and the table is told "<name> left the screen during a reveal". | later phase: server side in 2.3, client side in 4.3 |
+| R-PEEK-04 | [D] | If a player leaves the screen (tab hidden, window blurred, full screen exited) during any reveal, the reveal is hidden at once and the table is told "<name> left the screen during a reveal". | GameServiceTest#r_peek_04_* (server side); browser side: 4.3 |
 | R-PEEK-05 | [D] | The first turn starts when every player's peek window has ended. | TurnFlowTest#r_peek_05_* |
 
 ## 4. Piles and reshuffling
@@ -62,7 +62,7 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 | R-TURN-06 | [C] | Any card that goes onto the discard pile through a normal action (thrown drawn card, or old card replaced by a swap) triggers its power if it is an Ace, Jack, Queen or King. This is true even if it was an unknown card from a slot. Stacked cards never trigger powers (R-POWER-06). | PowerTest#r_turn_06_* (stacked cards never trigger: 1.6) |
 | R-TURN-07 | [C] | Positions are absolute. Slot numbers never change. A stacked card leaves its slot empty. A penalty card gets a new slot number at the end. A returned wrong-stack card goes back to its original slot. | StackTest#r_turn_07_*, r_stack_04_* |
 | R-TURN-08 | [D] | A card cannot be swapped into an empty slot. Powers can only target occupied slots. | TurnFlowTest#r_turn_08_* |
-| R-TURN-09 | [C] timeout penalty, [D] rest | Turn timer 60 seconds (host setting, 0 = off). On timeout the turn is skipped and the player gets a penalty card (R-PEN-01). A card they were holding goes face up on the discard pile with no power and no stack window. Three skips in a row marks the player away (their turns are skipped automatically until they act); automatic skips cost no further penalty. | TurnFlowTest#r_turn_09_* (engine only; timers in 2.3) |
+| R-TURN-09 | [C] timeout penalty, [D] rest | Turn timer 60 seconds (host setting, 0 = off). On timeout the turn is skipped and the player gets a penalty card (R-PEN-01). A card they were holding goes face up on the discard pile with no power and no stack window. Three skips in a row marks the player away (their turns are skipped automatically until they act); automatic skips cost no further penalty. | TurnFlowTest#r_turn_09_* (engine only; timers in 2.3), GameServiceTest#r_turn_09_* (timers) |
 
 ## 6. Powers
 
@@ -74,7 +74,7 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | R-POWER-02 | [C] | **King (blind swap):** choose any one of your own occupied slots and any occupied slot of an opponent and swap them. Nobody sees either card. | PowerTest#r_power_02_* |
 | R-POWER-03 | [C] | **Queen:** privately view one of your own occupied slots. | PowerTest#r_power_03_* |
 | R-POWER-04 | [C] | **Jack:** privately view one occupied slot of an opponent. | PowerTest#r_power_04_* |
-| R-POWER-05 | [D] | The power must be used within 12 seconds (host setting 5 to 30). Expiry counts as a skip. | PowerTest#r_power_05_*, GameSettingsTest#r_power_05_* |
+| R-POWER-05 | [D] | The power must be used within 12 seconds (host setting 5 to 30). Expiry counts as a skip. | PowerTest#r_power_05_*, GameSettingsTest#r_power_05_*, GameServiceTest#r_power_05_* (timer) |
 | R-POWER-06 | [C] | A card thrown by stacking never triggers its power, even if it is an Ace, Jack, Queen or King. | StackTest#r_power_06_* |
 | R-POWER-07 | [D] | When a swap (Ace or King) happens, everyone is told which two slots swapped places (as they would see cards move on a real table), but not what the cards are. | PowerTest#r_power_01_aceViewThenSwap, PowerTest#r_power_02_kingBlindSwap |
 | R-POWER-08 | [D] | If no opponent has an occupied slot, a power that needs a target is skipped automatically. | PowerTest#r_power_08_*, PlayerLeftTest#r_room_08_b0001_* (target leaves) |
@@ -91,9 +91,9 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | R-STACK-04 | [C] | **Correct stack:** the card goes onto the discard pile and its slot becomes empty permanently. The hand is smaller, so the total is lower. | StackTest#r_stack_04_* |
 | R-STACK-05 | [C] | **Wrong stack:** the card is not thrown; it goes back to the exact same slot. It is shown to everyone (R-PEN-03) and the player gets a penalty card (R-PEN-01). | StackTest#r_stack_05_* |
 | R-STACK-06 | [D] | Several players may stack in the same window. A player holding several matching cards may stack each of them, one action per card. The window does not extend. | StackTest#r_stack_06_* |
-| R-STACK-07 | [D] | The window lasts 5 seconds (host setting 3 to 10), owned by the server. Each window has an ID. Attempts for a closed or older window are ignored with no penalty. | StackTest#r_stack_07_*, GameSettingsTest#r_stack_07_* (clock: 2.3) |
+| R-STACK-07 | [D] | The window lasts 5 seconds (host setting 3 to 10), owned by the server. Each window has an ID. Attempts for a closed or older window are ignored with no penalty. | StackTest#r_stack_07_*, GameSettingsTest#r_stack_07_* (clock: 2.3), GameServiceTest#r_stack_07_* (timer, late timers) |
 | R-STACK-08 | [D] | Order of events when a power card is thrown: the power resolves first, then the stack window opens, so what a player just learned or received can be stacked. For a non-power card the window opens at once. The next turn starts after the window closes. | StackTest#r_stack_01_*, r_power_09_* |
-| R-STACK-09 | [D] | A stack attempt is judged against the player's hand at the moment the server processes it, in the order the server receives attempts. | StackTest#r_stack_09_* (parallel: 2.3) |
+| R-STACK-09 | [D] | A stack attempt is judged against the player's hand at the moment the server processes it, in the order the server receives attempts. | StackTest#r_stack_09_*, GameOverTheWireTest#r_stack_09_stackRace |
 | R-STACK-10 | [C] | A stack attempt does not need the player to "know" the card. A wrong guess is simply a wrong stack. | StackTest#r_stack_10_* |
 | R-STACK-11 | [D] | If a correct stack empties a player's hand, the round ends (R-CAMBIO-06) after the window closes. | StackTest#r_stack_11_* |
 
@@ -104,7 +104,7 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | R-PEN-01 | [C] | A penalty is one extra unknown card from the top of the draw pile, added face down as a new slot at the end of the player's hand. The owner is not shown it. | StackTest#r_stack_05_*, r_pen_01_* |
 | R-PEN-02 | [D] / [O] | If no card can be dealt (draw pile and reshuffle are both empty), the player instead receives **+50 round points per undealt penalty card** (host setting). | StackTest#r_pen_02_* |
 | R-PEN-03 | [C] | After a wrong stack, the wrongly stacked card is revealed to all players. | StackTest#r_stack_05_*, ViewLeakTest#r_sec_02_noPayloadHoldsAForbiddenCard (wrong-stack step) |
-| R-PEN-04 | [D] | The reveal in R-PEN-03 is a 3-second flash. It is not a permanent marker; after it, the card is face down like the others and players must remember it. | ViewLeakTest#r_sec_02_noPayloadHoldsAForbiddenCard (the 3-second flash ends in the view); the real timer: 2.3 |
+| R-PEN-04 | [D] | The reveal in R-PEN-03 is a 3-second flash. It is not a permanent marker; after it, the card is face down like the others and players must remember it. | ViewLeakTest#r_sec_02_noPayloadHoldsAForbiddenCard (the 3-second end is sent with the card; the browser deletes it: 2.6) |
 
 ## 9. Cambio and ending a round
 
@@ -136,12 +136,12 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | R-ROOM-01 | [C] | A host creates a party, sets the rules (rounds and the host settings above) and shares a room code. | RoomApiTest#r_room_01_*, r_setup_05_* (REST); UI: 2.4 |
 | R-ROOM-02 | [D] | Room codes are 5 characters from an unambiguous alphabet (no 0/O, 1/I/L). | RoomServiceTest#r_room_02_*, RoomApiTest#r_room_02_* |
 | R-ROOM-03 | [D] | A player joins with a name (1 to 20 characters) and a code. The server issues a random secret token that identifies them from then on. | RoomApiTest#r_room_03_*, RoomServiceTest#r_room_03_*, LobbySocketTest#r_room_03_* |
-| R-ROOM-04 | [D] | No new players after the game starts. A disconnected player can rejoin with their token and keeps their seat for 10 minutes. | RoomApiTest#r_room_04_*, LobbySocketTest#r_room_04_* (seat kept, same token reconnects); giving up the seat after 10 minutes: 4.2; the engine side of leaving: PlayerLeftTest#r_room_08_* |
+| R-ROOM-04 | [D] | No new players after the game starts. A disconnected player can rejoin with their token and keeps their seat for 10 minutes. | RoomApiTest#r_room_04_*, LobbySocketTest#r_room_04_* (seat kept, same token reconnects); giving up the seat after 10 minutes: 4.2; the engine side of leaving: PlayerLeftTest#r_room_08_*, GameOverTheWireTest#r_room_04_* (the running game after a reconnect) |
 | R-ROOM-05 | [D] | If the host leaves, the player who joined earliest becomes host. | RoomApiTest#r_room_05_*, LobbySocketTest#r_room_05_*; lobby UI: 2.5 |
 | R-ROOM-06 | [D] | A room with nobody connected for 10 minutes is deleted. | RoomServiceTest#r_room_06_* |
 | R-ROOM-07 | [C] | The game is for laptops and tablets. Phone-size screens see a block screen asking them to use a laptop or tablet. | later phase: 2.4 |
-| R-ROOM-08 | [C] cards under the draw pile, [D] rest | When a player leaves the game for good (or their 10 minutes in R-ROOM-04 run out), their cards go face down, mixed, under the draw pile, not on the discard pile. Turns pass over their seat and the others play on. A drawn card they were holding goes under the draw pile too; a taken discard goes back on the discard pile. If only one player is left the game ends. A player who left stays on the scoreboard marked "left", with the score they had, and cannot win; during scoring they are ignored (their returned cards do not count as a low total). | PlayerLeftTest#r_room_08_*, CambioScoringTest#r_room_08_*, PlayerLeftTest#r_room_08_b0001_*, FuzzTest |
-| R-ROOM-09 | [C] | The host has power over the private lobby: they can change the rules (settings) and give a timeout to players who are not present. Settings change only before the game and between rounds. Mid-round the host's only power is a timeout for an absent player (put them away at once, or remove them as if they left); the host can never pause the game indefinitely (OQ-19). | RoomApiTest#r_room_09_* (settings: only the host, locked during a round); the host's timeout of an absent player: 2.3 |
+| R-ROOM-08 | [C] cards under the draw pile, [D] rest | When a player leaves the game for good (or their 10 minutes in R-ROOM-04 run out), their cards go face down, mixed, under the draw pile, not on the discard pile. Turns pass over their seat and the others play on. A drawn card they were holding goes under the draw pile too; a taken discard goes back on the discard pile. If only one player is left the game ends. A player who left stays on the scoreboard marked "left", with the score they had, and cannot win; during scoring they are ignored (their returned cards do not count as a low total). | PlayerLeftTest#r_room_08_*, CambioScoringTest#r_room_08_*, PlayerLeftTest#r_room_08_b0001_*, FuzzTest, PlayerLeftTest#r_room_08_b0003_*, GameServiceTest#r_room_08_* |
+| R-ROOM-09 | [C] | The host has power over the private lobby: they can change the rules (settings) and give a timeout to players who are not present. Settings change only before the game and between rounds. Mid-round the host's only power is a timeout for an absent player (put them away at once, or remove them as if they left); the host can never pause the game indefinitely (OQ-19). | RoomApiTest#r_room_09_*, GameServiceTest#r_room_09_*, TurnFlowTest#r_room_09_* |
 
 ## 12. Chat
 
@@ -157,12 +157,12 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
 | R-SEC-01 | [C] | The server holds all game state and validates every command. | ViewLeakTest#r_sec_02_* (server-built views; command checks: TurnFlowTest#r_sec_03_*) |
-| R-SEC-02 | [C] | Hidden card values are sent only to the player allowed to see them, only for the reveal window, and nowhere else. Face-down cards are blank slots on the wire. | TurnFlowTest#r_sec_02_* (engine events only; wire views in 1.8), PowerTest#r_power_03_*, r_power_04_* (private view events), ViewLeakTest#r_sec_02_* (full engine-level leak test; wire/STOMP check: 2.3 and 4.4), FuzzTest (JSON leak audit after every action of 2000 games) |
-| R-SEC-03 | [C] | A player can act only on their own turn (for turn actions) and only on their own cards (for stacking). Identity comes from the token on every command, never from a field the client fills in. | TurnFlowTest#r_sec_03_* (engine only; token check in 2.2), RoomApiTest#r_sec_03_* (REST); over the socket: 2.2, LobbySocketTest#r_sec_03_* (socket) |
+| R-SEC-02 | [C] | Hidden card values are sent only to the player allowed to see them, only for the reveal window, and nowhere else. Face-down cards are blank slots on the wire. | TurnFlowTest#r_sec_02_* (engine events only; wire views in 1.8), PowerTest#r_power_03_*, r_power_04_* (private view events), ViewLeakTest#r_sec_02_* (full engine-level leak test; wire/STOMP check: 2.3 and 4.4), FuzzTest (JSON leak audit after every action of 2000 games), GameOverTheWireTest#r_sec_02_* (every frame on the wire) |
+| R-SEC-03 | [C] | A player can act only on their own turn (for turn actions) and only on their own cards (for stacking). Identity comes from the token on every command, never from a field the client fills in. | TurnFlowTest#r_sec_03_* (engine only; token check in 2.2), RoomApiTest#r_sec_03_* (REST); over the socket: 2.2, LobbySocketTest#r_sec_03_* (socket), GameServiceTest#r_sec_03_*, GameOverTheWireTest#r_sec_03_* |
 | R-SEC-04 | [D] | Card instance IDs are random per game and reveal nothing about the card or deck order. | DeckFactoryTest#r_sec_04_* (ids only; wire check in 1.8), ViewLeakTest#r_sec_04_viewsCarryNoCardIds |
-| R-SEC-05 | [D] | Dev and test endpoints (event log, ground truth, fixed seeds) do not exist in production. | DevConsoleTest#r_sec_05_* (dev console); the rest: 4.4, 4.5 |
+| R-SEC-05 | [D] | Dev and test endpoints (event log, ground truth, fixed seeds) do not exist in production. | DevConsoleTest#r_sec_05_*, GameFactoryTest#r_sec_05_*; full check: 4.5 |
 | R-SEC-06 | [D] | We cannot prevent photos, screen recording or most screenshots. We hide reveals when the player leaves the screen, try to detect the PrintScreen key, keep reveals short, and tell the table. This is documented as a known limit. | later phase: 4.3 (a known limit, documented there) |
-| R-SEC-07 | [D] | Commands are rate limited per player and size limited. | RateLimitTest#r_sec_07_*, RoomApiTest#r_sec_07_*, ApiExceptionHandlerTest#r_sec_07_* (REST); per-player command limits and message size: 2.3, 4.1, 4.5 |
+| R-SEC-07 | [D] | Commands are rate limited per player and size limited. | RateLimitTest#r_sec_07_*, RoomApiTest#r_sec_07_*, ApiExceptionHandlerTest#r_sec_07_* (REST); per-player command limits and message size: 2.3, 4.1, 4.5, GameServiceTest#r_sec_07_* (commands per player) |
 | R-SEC-08 | [C] | No money of any kind (CLAUDE.md H1). | NoMoneyTest#r_sec_08_* (guard on the code); reviewed again at every phase exit |
 
 ---

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
 
 import com.cambio.game.engine.GameSettings;
+import com.cambio.game.model.GameSession;
 
 /**
  * One party. Everything that changes a room runs while holding {@link #lock()}, so joins, leaves and
@@ -27,6 +28,7 @@ public final class Room {
 	private RoomState state = RoomState.LOBBY;
 	private Instant unattendedSince;
 	private long version;
+	private GameSession game;
 	private boolean closed;
 
 	public Room(String code, Instant createdAt, GameSettings settings) {
@@ -135,6 +137,15 @@ public final class Room {
 
 	public void setState(RoomState state) {
 		this.state = state;
+	}
+
+	/** The running or last finished game, or null before the first one. */
+	public GameSession game() {
+		return game;
+	}
+
+	public void setGame(GameSession game) {
+		this.game = game;
 	}
 
 	public void close() {

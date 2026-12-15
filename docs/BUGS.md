@@ -19,6 +19,7 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 | ID | Title | Severity | Status | Found in step | Found by | Opened | Closed |
 |---|---|---|---|---|---|---|---|
 | B-0001 | A power can be left waiting on a player who just left | S2 | FIXED | 1.9 | CLAUDE (fuzz) | 2026-12-15 | |
+| B-0003 | With one player left between rounds, the game would deal a round for a single player | S2 | FIXED | 2.3 | CLAUDE (review) | 2026-12-15 | |
 | B-0002 | Two player tokens were committed in an evidence file | S3 | FIXED | 2.1 | OWNER (GitGuardian alert) | 2026-12-15 | |
 
 ## Template (copy for each new bug)
@@ -47,6 +48,17 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 ```
 
 ## Bugs
+
+### B-0003 — With one player left between rounds, the game would deal a round for a single player
+- Severity: S2
+- Status: FIXED
+- Found: 2026-12-15 in step 2.3 by CLAUDE while planning how leaving works over the wire
+- Rule(s) affected: R-ROOM-08
+- Steps to reproduce: two players finish a round; one leaves before the next round starts.
+- Expected: the game ends and the remaining player wins. Actual: the game stayed in ROUND_OVER.
+- Root cause: `GameEngine.continueWithout` returned early in ROUND_OVER, and the fuzz bot never left in that phase.
+- Fix summary: only GAME_OVER returns early. The fuzz bot now leaves, is timed out by the host, and returns in every phase.
+- Regression test: PlayerLeftTest#r_room_08_b0003_lastButOneLeavesBetweenRounds (failed before the fix)
 
 ### B-0002 — Two player tokens were committed in an evidence file
 - Severity: S3 (breaks H9, but the tokens were already useless)

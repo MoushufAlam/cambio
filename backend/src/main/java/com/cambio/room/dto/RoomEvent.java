@@ -9,6 +9,8 @@ package com.cambio.room.dto;
 public record RoomEvent(Type type, String playerId, RoomInfoResponse room) {
 
 	public enum Type {
-		PLAYER_JOINED, PLAYER_LEFT, HOST_CHANGED, SETTINGS_CHANGED, PLAYER_CONNECTED, PLAYER_DISCONNECTED
+		PLAYER_JOINED, PLAYER_LEFT, HOST_CHANGED, SETTINGS_CHANGED, PLAYER_CONNECTED, PLAYER_DISCONNECTED,
+		/** The room moved between lobby, playing and between rounds. */
+		STATE_CHANGED
 	}
 }

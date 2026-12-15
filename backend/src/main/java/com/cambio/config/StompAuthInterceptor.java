@@ -63,6 +63,7 @@ public class StompAuthInterceptor implements ChannelInterceptor {
 
 	private static boolean maySubscribe(PlayerPrincipal player, String destination) {
 		return ("/topic/room/" + player.roomCode() + "/events").equals(destination)
+				|| ("/app/room/" + player.roomCode() + "/view").equals(destination)
 				|| "/user/queue/view".equals(destination)
 				|| "/user/queue/errors".equals(destination);
 	}

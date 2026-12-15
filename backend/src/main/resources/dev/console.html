@@ -2,21 +2,74 @@
 <html lang="en">
 <meta charset="utf-8">
 <title>Cambio dev console</title>
-<style>body{font:14px system-ui;max-width:60rem;margin:1rem auto}input{margin:.2rem}pre{background:#f3f3f3;padding:.5rem;white-space:pre-wrap}</style>
+<style>
+body{font:14px system-ui;max-width:70rem;margin:1rem auto}input,select,button{margin:.15rem}
+pre{background:#f3f3f3;padding:.5rem;white-space:pre-wrap}td,th{border:1px solid #ccc;padding:.2rem .5rem}table{border-collapse:collapse}.turn{background:#e2f4e2}
+</style>
 <h1>Cambio dev console</h1>
-<p>
-  <input id="room" placeholder="room code"> <input id="token" type="password" placeholder="player token">
+<p><input id="room" placeholder="room code"> <input id="token" type="password" placeholder="player token">
   <button id="connect">Connect</button> <button id="disconnect">Disconnect</button>
-</p>
-<p>Other room to try: <input id="other" value="ZZZZZ"> <button id="subscribe">Subscribe</button> (expect a refusal)</p>
+  <input id="other" value="ZZZZZ" size="6"> <button id="subscribe">Listen to that room</button> (expect a refusal)</p>
+<p id="status">No game yet.</p>
+<table id="seats"></table>
+<p id="private"></p>
+<p>My slot <input id="slot" type="number" min="1" value="1" style="width:4rem">
+  other player <select id="target"></select> their slot <input id="targetSlot" type="number" min="1" value="1" style="width:4rem"></p>
+<p id="actions"></p>
 <pre id="log" aria-live="polite"></pre>
 <script>
-// Speaks STOMP by hand so the page needs no library.
+// Speaks STOMP by hand so the page needs no library. Everything is shown as text, never as HTML.
 const $ = id => document.getElementById(id);
-let ws, beat, subs = 0;
-const log = text => { $('log').textContent = new Date().toLocaleTimeString() + '  ' + text + '\n' + $('log').textContent; };
-const send = (command, headers) => ws.send(command + '\n' + Object.entries(headers).map(([k, v]) => k + ':' + v).join('\n') + '\n\n\0');
-const subscribe = destination => { log('subscribing to ' + destination); send('SUBSCRIBE', {id: 's' + (++subs), destination}); };
+let ws, beat, tick, subs = 0, last = null, skew = 0;
+const log = text => { $('log').textContent = (new Date().toLocaleTimeString() + '  ' + text + '\n' + $('log').textContent).slice(0, 60000); };
+const send = (command, headers, body = '') => ws.send(command + '\n' + Object.entries(headers).map(([k, v]) => k + ':' + v).join('\n') + '\n\n' + body + '\0');
+const subscribe = destination => send('SUBSCRIBE', {id: 's' + (++subs), destination});
+const card = c => c ? c.rank + ' of ' + c.suit : '-';
+const name = id => last && last.names[id] || id;
+function command(type, payload = null) {
+  send('SEND', {destination: '/app/room/' + $('room').value.trim().toUpperCase() + '/command', 'content-type': 'application/json'},
+    JSON.stringify({commandId: Date.now().toString(36) + Math.random().toString(36).slice(2), type, payload}));
+}
+const mine = () => ({slot: +$('slot').value}), target = () => ({targetPlayerId: $('target').value});
+const actions = {
+  START_GAME: null, NEXT_ROUND: null, DRAW_DECK: null, TAKE_DISCARD: null, DISCARD: null, SWAP: mine, CALL_CAMBIO: null,
+  USE_POWER: () => ({...mine(), ...target(), targetSlot: +$('targetSlot').value}), SKIP_POWER: null,
+  STACK: () => ({...mine(), windowId: last && last.view.stackWindow ? last.view.stackWindow.id : 0}),
+  SCREEN_LEFT: null, I_AM_BACK: null, HOST_TIMEOUT: target, HOST_REMOVE: target
+};
+for (const [type, payload] of Object.entries(actions)) {
+  const b = document.createElement('button');
+  b.textContent = type; b.id = type; b.onclick = () => command(type, payload && payload());
+  $('actions').append(b);
+}
+function show() {
+  if (!last) return;
+  const v = last.view, left = last.waitEndsAtEpochMs ? Math.max(0, Math.ceil((last.waitEndsAtEpochMs - Date.now() - skew) / 1000)) + ' s' : 'no timer';
+  $('status').textContent = 'Round ' + v.round + ', ' + v.phase + ', turn: ' + name(v.currentPlayerId) + ', ' + left + '. Discard: ' + card(v.discardTop)
+    + ', draw pile: ' + v.drawPileSize + (v.stackWindow ? '. STACK a ' + v.stackWindow.rank : '') + (v.pendingPower ? '. POWER: ' + v.pendingPower.rank : '');
+  const reveals = v.reveals.filter(r => r.expiresAtEpochMs > Date.now() + skew);
+  $('private').textContent = 'I hold: ' + card(v.heldCard && v.heldCard.card) + '. I can see: '
+    + (reveals.map(r => name(r.ownerId) + ' slot ' + r.slot + ' = ' + card(r.card)).join('; ') || 'nothing');
+  $('seats').replaceChildren(...v.seats.map(s => {
+    const row = document.createElement('tr');
+    row.className = s.playerId === v.currentPlayerId ? 'turn' : '';
+    const score = v.scores.find(x => x.playerId === s.playerId).cumulativeScore, round = v.lastRound && v.lastRound.players.find(p => p.playerId === s.playerId);
+    [name(s.playerId) + (s.playerId === v.viewerId ? ' (me)' : '') + (s.left ? ' LEFT' : s.away ? ' AWAY' : ''), 'score ' + score,
+      ...s.slots.map(x => x.slot + ': ' + (round && round.slots.find(r => r.slot === x.slot) ? card(round.slots.find(r => r.slot === x.slot).card) : x.state === 'EMPTY' ? 'empty' : '##'))]
+      .forEach(t => { const cell = document.createElement('td'); cell.textContent = t; row.append(cell); });
+    return row;
+  }));
+  const others = v.seats.filter(s => s.playerId !== v.viewerId && !s.left), chosen = $('target').value;
+  $('target').replaceChildren(...others.map(s => new Option(name(s.playerId), s.playerId, false, s.playerId === chosen)));
+}
+function receive(body) {
+  if (!body) return;
+  let m; try { m = JSON.parse(body); } catch { return log(body); }
+  if (m && m.view) { if (!last || m.view.version >= last.view.version) { last = m; skew = m.serverTimeEpochMs - Date.now(); show(); } }
+  else if (m && m.type === 'GAME_EVENTS') m.events.forEach(e => log(e.type + ' ' + Object.entries(e.data).map(([k, x]) => k + '=' + name(x)).join(' ')));
+  else if (m && m.code && 'commandId' in m) log('REFUSED: ' + m.code);
+  else if (m && m.type) log(m.type + ' ' + m.playerId + ' (players: ' + m.room.players.map(p => p.name + (p.connected ? '' : ' offline')).join(', ') + ')');
+}
 $('connect').onclick = () => {
   if (ws) ws.close();
   const room = $('room').value.trim().toUpperCase();
@@ -24,16 +77,18 @@ $('connect').onclick = () => {
   ws.onopen = () => send('CONNECT', {'accept-version': '1.2', 'heart-beat': '10000,10000', room, token: $('token').value.trim()});
   ws.onmessage = ({data}) => {
     if (data.trim() === '') return;
-    const command = data.split('\n')[0], body = data.slice(data.indexOf('\n\n') + 2).replace(/\0$/, '');
-    log(command + ' ' + body);
-    if (command === 'CONNECTED') {
-      beat = setInterval(() => ws.send('\n'), 9000);
-      ['/topic/room/' + room + '/events', '/user/queue/view', '/user/queue/errors'].forEach(subscribe);
+    const type = data.split('\n')[0], body = data.slice(data.indexOf('\n\n') + 2).replace(/\0\s*$/, '');
+    if (type === 'MESSAGE') return receive(body);
+    log(type + ' ' + body);
+    if (type === 'CONNECTED') {
+      beat = setInterval(() => ws.send('\n'), 9000); tick = setInterval(show, 500);
+      ['/topic/room/' + room + '/events', '/user/queue/errors', '/user/queue/view', '/app/room/' + room + '/view'].forEach(subscribe);
     }
   };
-  ws.onclose = e => { clearInterval(beat); log('socket closed (' + e.code + ')'); };
+  ws.onclose = e => { clearInterval(beat); clearInterval(tick); log('socket closed (' + e.code + ')'); };
 };
 $('disconnect').onclick = () => ws && ws.close();
 $('subscribe').onclick = () => subscribe('/topic/room/' + $('other').value.trim() + '/events');
+document.addEventListener('visibilitychange', () => { if (document.hidden && ws && ws.readyState === 1 && last) command('SCREEN_LEFT'); });
 </script>
 </html>

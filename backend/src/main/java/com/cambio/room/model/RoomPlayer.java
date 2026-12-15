@@ -1,6 +1,7 @@
 package com.cambio.room.model;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
@@ -9,8 +10,13 @@ import java.util.Set;
  */
 public final class RoomPlayer {
 
+	private static final int REMEMBERED_COMMANDS = 200;
+
 	/** Open sockets of this player; two browser tabs are two entries. */
 	private final Set<String> sessionIds = new HashSet<>();
+
+	/** The last command ids, so a command sent twice is carried out once. */
+	private final Set<String> recentCommandIds = new LinkedHashSet<>();
 
 	private final String playerId;
 	private final String name;
@@ -40,6 +46,17 @@ public final class RoomPlayer {
 
 	public boolean isConnected() {
 		return !sessionIds.isEmpty();
+	}
+
+	/** Remembers the id; false if it was already used recently. */
+	public boolean isNewCommand(String commandId) {
+		if (!recentCommandIds.add(commandId)) {
+			return false;
+		}
+		if (recentCommandIds.size() > REMEMBERED_COMMANDS) {
+			recentCommandIds.remove(recentCommandIds.iterator().next());
+		}
+		return true;
 	}
 
 	void addSession(String sessionId) {

@@ -1,0 +1,13 @@
+[{"ts":"2026-12-15T17:34:15.730206800Z","room":"XZF4W","round":1,"turn":1,"seq":1,"actor":"p_a678896b","action":"START_GAME","slot":null,"result":"OK","note":"ROUND_STARTED"},
+{"ts":"2026-12-15T17:34:18.723962200Z","room":"XZF4W","round":1,"turn":1,"seq":2,"actor":"timer","action":"PEEK_TIME_UP","slot":null,"result":"OK","note":"PEEK_ENDED,TURN_STARTED"},
+{"ts":"2026-12-15T17:34:19.202961500Z","room":"XZF4W","round":1,"turn":1,"seq":3,"actor":"p_26e676b4","action":"DRAW_DECK","slot":null,"result":"OK","note":"DREW_FROM_DECK"},
+{"ts":"2026-12-15T17:34:20.198555300Z","room":"XZF4W","round":1,"turn":1,"seq":4,"actor":"p_26e676b4","action":"DISCARD","slot":null,"result":"OK","note":"THREW_DRAWN_CARD,POWER_STARTED"},
+{"ts":"2026-12-15T17:34:21.192283600Z","room":"XZF4W","round":1,"turn":1,"seq":5,"actor":"p_26e676b4","action":"SKIP_POWER","slot":null,"result":"OK","note":"POWER_SKIPPED,STACK_WINDOW_OPENED"},
+{"ts":"2026-12-15T17:34:22.204042100Z","room":"XZF4W","round":1,"turn":1,"seq":6,"actor":"p_a678896b","action":"STACK","slot":3,"result":"WRONG","note":"WRONG_STACK_REVEALED,PENALTY_CARD_DEALT"},
+{"ts":"2026-12-15T17:34:24.196527300Z","room":"XZF4W","round":1,"turn":2,"seq":7,"actor":"timer","action":"STACK_WINDOW_TIME_UP","slot":null,"result":"OK","note":"STACK_WINDOW_CLOSED,TURN_STARTED"},
+{"ts":"2026-12-15T17:34:30.199198800Z","room":"XZF4W","round":1,"turn":3,"seq":8,"actor":"timer","action":"TURN_START_TIME_UP","slot":null,"result":"OK","note":"TURN_SKIPPED,PENALTY_CARD_DEALT,TURN_STARTED"},
+{"ts":"2026-12-15T17:34:31.191566700Z","room":"XZF4W","round":1,"turn":3,"seq":9,"actor":"p_a678896b","action":"CALL_CAMBIO","slot":null,"result":"CAMBIO_TOO_EARLY","note":""},
+{"ts":"2026-12-15T17:34:32.200442300Z","room":"XZF4W","round":1,"turn":3,"seq":10,"actor":"p_a678896b","action":"DRAW_DECK","slot":null,"result":"OK","note":"DREW_FROM_DECK"},
+{"ts":"2026-12-15T17:34:33.196917Z","room":"XZF4W","round":1,"turn":3,"seq":11,"actor":"p_a678896b","action":"DISCARD","slot":null,"result":"OK","note":"THREW_DRAWN_CARD,STACK_WINDOW_OPENED"},
+{"ts":"2026-12-15T17:34:36.203080700Z","room":"XZF4W","round":1,"turn":4,"seq":12,"actor":"timer","action":"STACK_WINDOW_TIME_UP","slot":null,"result":"OK","note":"STACK_WINDOW_CLOSED,TURN_STARTED"},
+{"ts":"2026-12-15T17:34:37.199378Z","room":"XZF4W","round":1,"turn":4,"seq":13,"actor":"p_26e676b4","action":"CALL_CAMBIO","slot":null,"result":"OK","note":"CAMBIO_CALLED,ROUND_SCORED,GAME_ENDED"}]

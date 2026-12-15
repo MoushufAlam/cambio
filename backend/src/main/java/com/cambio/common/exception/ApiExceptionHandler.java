@@ -70,7 +70,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 			case INVALID_TOKEN -> HttpStatus.UNAUTHORIZED;
 			case NOT_HOST, NOT_ALLOWED -> HttpStatus.FORBIDDEN;
 			case ROOM_NOT_FOUND -> HttpStatus.NOT_FOUND;
-			case ROOM_FULL, NAME_TAKEN, GAME_ALREADY_STARTED, SETTINGS_LOCKED -> HttpStatus.CONFLICT;
+			case ROOM_FULL, NAME_TAKEN, GAME_ALREADY_STARTED, SETTINGS_LOCKED, NO_GAME, NOT_ENOUGH_PLAYERS -> HttpStatus.CONFLICT;
 			case RATE_LIMITED -> HttpStatus.TOO_MANY_REQUESTS;
 			case INTERNAL_ERROR -> HttpStatus.INTERNAL_SERVER_ERROR;
 		};

@@ -90,7 +90,7 @@ public class RoomService {
 	/** R-ROOM-03, R-ROOM-04, R-SETUP-02: join with a name; refused when full or once the game has started. */
 	public RoomAccessResponse joinRoom(String code, JoinRoomRequest request) {
 		String name = cleanName(request.name());
-		return inRoom(code, room -> {
+		return withRoom(code, room -> {
 			if (room.state() != RoomState.LOBBY) {
 				throw new GameAlreadyStartedException();
 			}
@@ -111,34 +111,56 @@ public class RoomService {
 
 	/** Public lobby information. Contains no token. */
 	public RoomInfoResponse getRoom(String code) {
-		return inRoom(code, RoomMapper::info);
+		return withRoom(code, RoomMapper::info);
 	}
 
-	/**
-	 * A player leaves. R-ROOM-05: if the host leaves, the player who joined earliest becomes host. While a
-	 * game is running the game itself has to be told too; that is wired in step 2.3.
-	 */
+	/** A player leaves the room for good. */
 	public void leaveRoom(String code, String token) {
-		inRoom(code, room -> {
-			RoomPlayer player = authenticate(room, token);
-			String hostBefore = room.hostId();
-			room.removePlayer(player.playerId(), clock.instant());
-			announce(room, RoomEvent.Type.PLAYER_LEFT, player.playerId(), player.sessionIds());
-			if (room.hostId() != null && !room.hostId().equals(hostBefore)) {
-				announce(room, RoomEvent.Type.HOST_CHANGED, room.hostId());
-			}
-			log.info("PLAYER_LEFT room={} player={} players={} host={}", room.code(), player.playerId(), room.players().size(), room.hostId());
+		withRoom(code, room -> {
+			removePlayer(room, authenticate(room, token).playerId());
 			return null;
 		});
 	}
 
+	/**
+	 * Takes a player out of the room; the caller holds the room's lock. R-ROOM-05: if the host left, the
+	 * player who joined earliest becomes host. A running game hears about it through the announcement.
+	 */
+	public void removePlayer(Room room, String playerId) {
+		RoomPlayer player = requirePlayer(room, playerId);
+		String hostBefore = room.hostId();
+		room.removePlayer(playerId, clock.instant());
+		announce(room, RoomEvent.Type.PLAYER_LEFT, playerId, player.sessionIds());
+		if (room.hostId() != null && !room.hostId().equals(hostBefore)) {
+			announce(room, RoomEvent.Type.HOST_CHANGED, room.hostId());
+		}
+		log.info("PLAYER_LEFT room={} player={} players={} host={}", room.code(), playerId, room.players().size(), room.hostId());
+	}
+
+	/** Moves the room to a new state and tells everyone, if it is a change; the caller holds the room's lock. */
+	public void changeState(Room room, RoomState state, String playerId) {
+		if (room.state() != state) {
+			room.setState(state);
+			announce(room, RoomEvent.Type.STATE_CHANGED, playerId);
+		}
+	}
+
+	public RoomPlayer requirePlayer(Room room, String playerId) {
+		return room.players().stream().filter(p -> p.playerId().equals(playerId)).findFirst().orElseThrow(InvalidTokenException::new);
+	}
+
+	/** R-ROOM-09. */
+	public void requireHost(Room room, String playerId) {
+		if (!playerId.equals(room.hostId())) {
+			throw new NotHostException();
+		}
+	}
+
 	/** R-ROOM-09: only the host, and only before the game or between rounds. */
 	public RoomInfoResponse updateSettings(String code, String token, SettingsRequest request) {
-		return inRoom(code, room -> {
+		return withRoom(code, room -> {
 			RoomPlayer player = authenticate(room, token);
-			if (!player.playerId().equals(room.hostId())) {
-				throw new NotHostException();
-			}
+			requireHost(room, player.playerId());
 			if (room.state() == RoomState.PLAYING) {
 				throw new SettingsLockedException();
 			}
@@ -154,7 +176,7 @@ public class RoomService {
 	 * leaving cannot slip in. The same token works again after a disconnect (R-ROOM-04). Returns the player id.
 	 */
 	public String connect(String code, String token, String sessionId) {
-		return inRoom(code, room -> {
+		return withRoom(code, room -> {
 			RoomPlayer player = authenticate(room, token);
 			if (room.connect(player, sessionId)) {
 				announce(room, RoomEvent.Type.PLAYER_CONNECTED, player.playerId());
@@ -221,7 +243,7 @@ public class RoomService {
 	}
 
 	/** Finds the room and runs the action while holding its lock. A room that was just removed counts as not found. */
-	private <T> T inRoom(String code, Function<Room, T> action) {
+	public <T> T withRoom(String code, Function<Room, T> action) {
 		Room room = rooms.findByCode(normalizeCode(code)).orElseThrow(RoomNotFoundException::new);
 		room.lock().lock();
 		try {

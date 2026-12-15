@@ -29,6 +29,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0013 | 2026-12-15 | 1.10 | AUDIT | CLAUDE | PASS | none | step/1.10 branch |
 | T-0014 | 2026-12-15 | 2.1 | INTEGRATION | CLAUDE | PASS | B-0002 (found later by the owner) | step/2.1 branch |
 | T-0015 | 2026-12-15 | 2.2 | INTEGRATION | CLAUDE | PASS | none | step/2.2 branch |
+| T-0016 | 2026-12-15 | 2.3 | INTEGRATION | CLAUDE | PASS | B-0003 | step/2.3 branch |
 
 ## Templates
 
@@ -354,6 +355,24 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: PASS
 - Bugs raised: none
 - Limits: a disconnected player keeps the seat for as long as the room lives (the 10-minute limit is step 4.2); socket connection attempts are not rate limited yet (2.3, 4.5).
+
+### T-0016 — Playing over the socket: commands, timers, views (step 2.3)
+- Date/time: 2026-12-15
+- Step / phase: 2.3 / Phase 2
+- Type: INTEGRATION (service tests, real STOMP clients, and a real browser run)
+- Tester: CLAUDE (owner delegated, D-030 and D-040)
+- Commit: see `git log`, step 2.3
+- Environment: Java 21.0.12.1, Spring Boot 4.2.0, Windows 11, Chromium through Playwright
+- Command(s) run: `cd backend && ./mvnw test`
+- Counts: passed 248, failed 0, skipped 0
+- Wire leak test: 3 clients play a scripted round to Cambio; every frame each client ever received is searched for cards and must hold exactly the cards that player may know, no fewer and no more.
+- Stack race: 4 clients send 12 stacks at the same moment, 100 games: exactly the matching cards leave, the repeated tries fail with SLOT_EMPTY, 52 cards every time.
+- Timers, fired by hand with a fake clock: peek, turn, power, stack window, timer off, and late timers that must do nothing.
+- Browser run, dev profile, fixed seed 7, 3 tabs, real timers: own peek only and gone afterwards; a draw is seen by all but the card only by the drawer; the discard shows everywhere; a wrong stack is shown to all and costs a slot; the stack window and a turn run out by themselves; Cambio ends the game with the same scores in all tabs (54, 22, 44; caller correct). No page errors, no server errors. Event log: docs/evidence/T-0016_step-2.3_event-log.json. A CORRECT stack was not tried in the browser; the wire test covers it.
+- Failures along the way: the money guard (NoMoneyTest) failed on crypto.randomUUID() in the dev console; the page now makes its ids another way and the guard is unchanged (the browser run was done before this one-line change). Spring's "preserve receive order" option swallowed refusal messages (4 existing socket tests caught it), so it is not used. The race test first used three threads on one client socket, which the client library cannot do; changed to one thread per player. The fuzz leak auditor raised a false alarm when a player left after the hands were shown; it now checks against the hands the round result revealed.
+- Mutation checks (each restored, each caught): no room lock; late timers obeyed; private events sent to the room; duplicate commands carried out; views sent to the whole room; drawing restarts the turn timer.
+- Result: PASS
+- Bugs raised: B-0003 (FIXED)
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10

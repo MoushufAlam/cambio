@@ -1,6 +1,7 @@
 package com.cambio.room;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.DisplayName;
@@ -37,6 +38,7 @@ class DevConsoleTest {
 		void r_sec_05_noConsoleInProd(@Autowired MockMvc mvc) throws Exception {
 			mvc.perform(get("/dev/console")).andExpect(status().isNotFound());
 			mvc.perform(get("/dev/console.html")).andExpect(status().isNotFound());
+			mvc.perform(get("/dev/rooms/AAAAA/events")).andExpect(status().isNotFound()).andExpect(jsonPath("$.code").doesNotExist());
 		}
 	}
 }
