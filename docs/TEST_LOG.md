@@ -17,6 +17,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0001 | 2026-12-15 | 0.4 | AUDIT | CLAUDE | PARTIAL | none | 26d8ccd |
 | T-0002 | 2026-12-15 | 0.4 | AUDIT | CLAUDE | PASS | none | 36155ba |
 | T-0003 | 2026-12-15 | 1.1 | SERVICE | CLAUDE | PASS | none | step/1.1 branch |
+| T-0004 | 2026-12-15 | 1.2 | UNIT | CLAUDE | PASS | none | step/1.2 branch |
 
 ## Templates
 
@@ -135,6 +136,22 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: PASS
 - Bugs raised: none
 - Notes: owner manual check for 1.1 (light) still to do.
+
+### T-0004 — Cards, deck, shuffler, values
+- Date/time: 2026-12-15
+- Step / phase: 1.2 / Phase 1
+- Type: UNIT
+- Tester: CLAUDE
+- Commit: see `git log` on branch step/1.2-cards-deck
+- Environment: Java 21.0.12.1, Maven wrapper, Spring Boot 4.2.0, Windows 11
+- Command(s) run: `cd backend && ./mvnw test`
+- Rules covered: R-SETUP-01, R-SCORE-01, R-DECK-04, R-SEC-04
+- Counts: passed 34, failed 0, skipped 0 (CardValueTest 15, DeckFactoryTest 7, DeckShufflerTest 6, DeckBuilderTest 3, EngineIsolationTest 2, context smoke 1)
+- Failures: none
+- Mutation check: temporarily set King to 11 and made the shuffler pick index 0; 4 tests failed (`CardValueTest.r_score_01_valueTable[13]`, `CardValueTest.r_score_01_everyRankHasAValue`, `DeckFactoryTest.r_score_01_fullDeckTotal`, `DeckShufflerTest.r_deck_04_differentSeedsDifferentOrders`). Code restored; 34 pass again.
+- Result: PASS
+- Bugs raised: none
+- Notes: OQ-07 (jokers) default "none" applied; provisional until step 0.7 sign-off. Step 1.2 is Manual verify: NO, but the owner is asked to skim test names and confirm the 13-rank value table.
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10

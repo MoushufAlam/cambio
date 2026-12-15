@@ -1,0 +1,34 @@
+package com.cambio.game.engine;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * A face-down pile of cards. Only the top card can be taken. There is deliberately no way to look at
+ * the next card without drawing it, so no code path can leak what is coming.
+ */
+public final class Deck {
+
+	private final List<CardInstance> cards;
+
+	/** @param topFirst cards in order, index 0 is the top of the pile */
+	public Deck(List<CardInstance> topFirst) {
+		this.cards = new ArrayList<>(topFirst);
+	}
+
+	public int size() {
+		return cards.size();
+	}
+
+	public boolean isEmpty() {
+		return cards.isEmpty();
+	}
+
+	/** Removes and returns the top card. */
+	public CardInstance draw() {
+		if (cards.isEmpty()) {
+			throw new IllegalStateException("The deck is empty");
+		}
+		return cards.remove(0);
+	}
+}
