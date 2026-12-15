@@ -4,7 +4,8 @@ package com.cambio.game.engine;
 public final class PlayerState {
 
 	private final String playerId;
-	private final Hand hand = new Hand();
+	private Hand hand = new Hand();
+	private int cumulativeScore;
 	private int consecutiveSkips;
 	private boolean away;
 	private boolean left;
@@ -48,6 +49,22 @@ public final class PlayerState {
 	void markLeft() {
 		left = true;
 		away = false;
+	}
+
+	/** R-SCORE-05: total of all finished rounds. */
+	public int cumulativeScore() {
+		return cumulativeScore;
+	}
+
+	void addToCumulative(int roundScore) {
+		cumulativeScore += roundScore;
+	}
+
+	/** A new round: fresh empty hand (slots start again at 1), no penalty points, no skips. Away and left stay. */
+	void resetForNewRound() {
+		hand = new Hand();
+		penaltyPoints = 0;
+		consecutiveSkips = 0;
 	}
 
 	void recordSkip() {

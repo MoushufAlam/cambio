@@ -17,7 +17,7 @@ public final class GameSetup {
 
 	/** Normal start: a freshly shuffled 52-card deck. */
 	public static Game create(List<String> playerIds, GameSettings settings, RandomGenerator random) {
-		Deck deck = new Deck(new DeckShuffler(random).shuffle(DeckFactory.newGameDeck(random)));
+		Deck deck = new Deck(shuffledDeck(random));
 		return create(playerIds, settings, deck, random);
 	}
 
@@ -45,8 +45,13 @@ public final class GameSetup {
 		}
 	}
 
+	/** A full 52-card deck with fresh random ids, shuffled. */
+	static List<CardInstance> shuffledDeck(RandomGenerator random) {
+		return new DeckShuffler(random).shuffle(DeckFactory.newGameDeck(random));
+	}
+
 	// R-SETUP-03: 5 cards each, dealt one at a time in seat order, into slots 1 to 5.
-	private static void deal(List<PlayerState> players, Deck deck) {
+	static void deal(List<PlayerState> players, Deck deck) {
 		for (int round = 0; round < CARDS_PER_PLAYER; round++) {
 			for (PlayerState player : players) {
 				player.hand().append(deck.draw());

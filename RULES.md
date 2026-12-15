@@ -24,12 +24,12 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-SETUP-01 | [C] one deck, [D] no jokers | One standard 52-card deck, no jokers. | DeckFactoryTest#r_setup_01_*, GameSetupTest#r_setup_01_*, RandomPlayInvariantTest#r_setup_01_* |
+| R-SETUP-01 | [C] one deck, [D] no jokers | One standard 52-card deck, no jokers. | DeckFactoryTest#r_setup_01_*, GameSetupTest#r_setup_01_*, RandomPlayInvariantTest#r_setup_01_*, CambioScoringTest#r_setup_06_newRoundResetsEverything |
 | R-SETUP-02 | [C] max 8, [D] min 2 | 2 to 8 players per room. | GameSetupTest#r_setup_02_* |
 | R-SETUP-03 | [C] | Each player is dealt 5 cards face down into slots 1 to 5. Slot numbers are fixed for the whole round. | GameSetupTest#r_setup_03_* |
 | R-SETUP-04 | [D] | After dealing, the top card of the draw pile is flipped face up to start the discard pile. It triggers no power and opens no stack window. | GameSetupTest#r_setup_04_* (power/window part in 1.5, 1.6) |
-| R-SETUP-05 | [C] | The host chooses the number of rounds when creating the party. The game ends after that many rounds. | GameSetupTest#r_setup_05_roundsAreKept (round counting: 1.7) |
-| R-SETUP-06 | [D] | Round 1 starts with a random player. Each later round starts with the next player clockwise from the previous round's starter. Turn order is clockwise by seat. | GameSetupTest#r_setup_06_* (round 1 only; later rounds in 1.7), TurnFlowTest#r_setup_06_* (turn order) |
+| R-SETUP-05 | [C] | The host chooses the number of rounds when creating the party. The game ends after that many rounds. | GameSetupTest#r_setup_05_roundsAreKept (round counting: 1.7), CambioScoringTest#r_score_05_threeRoundsAccumulate |
+| R-SETUP-06 | [D] | Round 1 starts with a random player. Each later round starts with the next player clockwise from the previous round's starter. Turn order is clockwise by seat. | GameSetupTest#r_setup_06_* (round 1 only; later rounds in 1.7), TurnFlowTest#r_setup_06_* (turn order), CambioScoringTest#r_setup_06_* (later rounds) |
 
 ## 3. Peek (start of round)
 
@@ -54,7 +54,7 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-TURN-01 | [D] | On their turn a player must either call Cambio (if allowed, R-CAMBIO-01) or take a card (R-TURN-02). | TurnFlowTest#r_turn_01_* |
+| R-TURN-01 | [D] | On their turn a player must either call Cambio (if allowed, R-CAMBIO-01) or take a card (R-TURN-02). | TurnFlowTest#r_turn_01_*, CambioScoringTest#r_cambio_01_* |
 | R-TURN-02 | [C] | A player takes either the top card of the draw pile (only they see it) or the top card of the discard pile (everyone already sees it). | TurnFlowTest#r_turn_02_* |
 | R-TURN-03 | [C] | A card drawn from the draw pile can be swapped into any one of the player's occupied slots (the old card goes face up onto the discard pile) or thrown straight onto the discard pile. | TurnFlowTest#r_turn_03_* |
 | R-TURN-04 | [C] swap, [D] no put-back | A card taken from the discard pile must be swapped into one of the player's occupied slots, known or unknown. It cannot be put back. | TurnFlowTest#r_turn_04_* |
@@ -109,24 +109,24 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-CAMBIO-01 | [C] | Only the player whose turn it is may call Cambio, at the start of their turn instead of taking a card. | — |
-| R-CAMBIO-02 | [C] min required, [D] value | Cambio can be called only after the minimum number of full circles. Default 1 circle (every player has had one turn). Host setting 1 or 2. | — |
-| R-CAMBIO-03 | [C] | When Cambio is called the round ends at once. Nobody gets a last turn. | — |
-| R-CAMBIO-04 | [C] | All hands are revealed and each player's total is computed. | — |
-| R-CAMBIO-05 | [C] | The caller is **correct** only if their total is strictly the lowest. If another player has an equal or lower total, the caller is **wrong** (a tie is a penalty). | — |
-| R-CAMBIO-06 | [C] | A player with no cards left ends the round automatically, as an automatic Cambio. | StackTest#r_stack_11_* (scoring: 1.7) |
-| R-CAMBIO-07 | [D] | An automatic Cambio is judged by R-CAMBIO-05 like a normal call (total 0 is lowest unless someone else also has 0). | — |
+| R-CAMBIO-01 | [C] | Only the player whose turn it is may call Cambio, at the start of their turn instead of taking a card. | CambioScoringTest#r_cambio_01_* |
+| R-CAMBIO-02 | [C] min required, [D] value | Cambio can be called only after the minimum number of full circles. Default 1 circle (every player has had one turn). Host setting 1 or 2. | CambioScoringTest#r_cambio_02_* |
+| R-CAMBIO-03 | [C] | When Cambio is called the round ends at once. Nobody gets a last turn. | CambioScoringTest#r_cambio_04_* |
+| R-CAMBIO-04 | [C] | All hands are revealed and each player's total is computed. | CambioScoringTest#r_cambio_04_* |
+| R-CAMBIO-05 | [C] | The caller is **correct** only if their total is strictly the lowest. If another player has an equal or lower total, the caller is **wrong** (a tie is a penalty). | CambioScoringTest#r_cambio_05_* |
+| R-CAMBIO-06 | [C] | A player with no cards left ends the round automatically, as an automatic Cambio. | StackTest#r_stack_11_* (scoring: 1.7), CambioScoringTest#r_cambio_06_* |
+| R-CAMBIO-07 | [D] | An automatic Cambio is judged by R-CAMBIO-05 like a normal call (total 0 is lowest unless someone else also has 0). | CambioScoringTest#r_cambio_07_* |
 
 ## 10. Scoring
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
 | R-SCORE-01 | [C] | Values: Ace 1, 2 to 10 face value, Jack/Queen/King 10. | CardValueTest#r_score_01_*, DeckFactoryTest#r_score_01_fullDeckTotal |
-| R-SCORE-02 | [C] | A round total is the sum of the values of all cards still in a hand, including penalty cards. | — |
-| R-SCORE-03 | [D] | Wrong Cambio: the caller gets **+20** added to their round score (host setting). | — |
-| R-SCORE-04 | [D] | Correct Cambio: every **other** player gets **+10** added to their round score (host setting). | — |
-| R-SCORE-05 | [D] | Round score = total + adjustments. Each round score is added to the player's cumulative score. After the last round the **lowest cumulative score wins**. Equal lowest scores share the win. | — |
-| R-SCORE-06 | [C] | The leaderboard shows each round's score and the cumulative score. | — |
+| R-SCORE-02 | [C] | A round total is the sum of the values of all cards still in a hand, including penalty cards. | CambioScoringTest#r_score_02_* |
+| R-SCORE-03 | [D] | Wrong Cambio: the caller gets **+20** added to their round score (host setting). | CambioScoringTest#r_cambio_05_* |
+| R-SCORE-04 | [D] | Correct Cambio: every **other** player gets **+10** added to their round score (host setting). | CambioScoringTest#r_cambio_05_correctCall |
+| R-SCORE-05 | [D] | Round score = total + adjustments. Each round score is added to the player's cumulative score. After the last round the **lowest cumulative score wins**. Equal lowest scores share the win. | CambioScoringTest#r_score_05_* |
+| R-SCORE-06 | [C] | The leaderboard shows each round's score and the cumulative score. | CambioScoringTest#r_score_06_* (leaderboard screen: 2.6) |
 
 ## 11. Rooms and players
 
@@ -139,7 +139,7 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 | R-ROOM-05 | [D] | If the host leaves, the player who joined earliest becomes host. | — |
 | R-ROOM-06 | [D] | A room with nobody connected for 10 minutes is deleted. | — |
 | R-ROOM-07 | [C] | The game is for laptops and tablets. Phone-size screens see a block screen asking them to use a laptop or tablet. | — |
-| R-ROOM-08 | [C] cards under the draw pile, [D] rest | When a player leaves the game for good (or their 10 minutes in R-ROOM-04 run out), their cards go face down, mixed, under the draw pile, not on the discard pile. Turns pass over their seat and the others play on. A drawn card they were holding goes under the draw pile too; a taken discard goes back on the discard pile. If only one player is left the game ends. A player who left stays on the scoreboard marked "left", with the score they had, and cannot win; during scoring they are ignored (their returned cards do not count as a low total). | PlayerLeftTest#r_room_08_* |
+| R-ROOM-08 | [C] cards under the draw pile, [D] rest | When a player leaves the game for good (or their 10 minutes in R-ROOM-04 run out), their cards go face down, mixed, under the draw pile, not on the discard pile. Turns pass over their seat and the others play on. A drawn card they were holding goes under the draw pile too; a taken discard goes back on the discard pile. If only one player is left the game ends. A player who left stays on the scoreboard marked "left", with the score they had, and cannot win; during scoring they are ignored (their returned cards do not count as a low total). | PlayerLeftTest#r_room_08_*, CambioScoringTest#r_room_08_* |
 | R-ROOM-09 | [C] host powers, [O] details | The host has power over the private lobby: they can change the rules (settings) and give a timeout to players who are not present. Exactly what a timeout does and when settings may change is open: see OQ-19. | — |
 
 ## 12. Chat
@@ -190,6 +190,7 @@ Answer in step 0.7. "Accept" means the default stays. Anything unanswered keeps 
 | OQ-16 | The turn timer runs out while a player holds a card they took. What happens to it? | A drawn card goes face up on the discard pile with no power; a taken discard goes back on the discard pile; the turn is skipped | 2.3 | The player gets a penalty card for the timeout (owner, 2026-12-15); what happens to the held card stays as the default |
 | OQ-18 | When someone looks at a card with a power (Queen, Jack, Ace), does the table see who looked at which slot (never the card)? | Yes, like at a real table; swaps are always announced (R-POWER-07) | 1.5 | Yes: everyone sees which slot is touched, only the power user sees the card (owner, 2026-12-15) |
 | OQ-19 | What exactly can the host do? Claude's proposal: change settings while the game has not started and between rounds (never in the middle of a round); put an absent player "away" at once (their turns are skipped automatically, like after 3 timeouts); remove an absent player (same as that player leaving, R-ROOM-08). | As proposed | 2.1 | |
+| OQ-20 | Cambio is judged on card totals only (R-CAMBIO-05); penalty points for undealt penalty cards (R-PEN-02) and the +20/+10 adjustments are not part of that comparison, only of the round score. Right? | As built | 1.7 | |
 | OQ-17 | How does an away player (3 skipped turns, R-TURN-09) come back? | Any action by them clears away (in the app: a "I'm back" button or any move), the engine has `playerReturned` | 2.3 | Fine as proposed (owner, 2026-12-15) |
 
 ---

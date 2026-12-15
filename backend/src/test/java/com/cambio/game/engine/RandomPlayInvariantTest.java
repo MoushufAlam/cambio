@@ -6,6 +6,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.cambio.game.engine.Command.AceSwap;
+import com.cambio.game.engine.Command.CallCambio;
 import com.cambio.game.engine.Command.DiscardDrawn;
 import com.cambio.game.engine.Command.DrawFromDeck;
 import com.cambio.game.engine.Command.SkipPower;
@@ -23,22 +24,36 @@ class RandomPlayInvariantTest {
 	@Test
 	@DisplayName("R-SETUP-01 all 52 cards are accounted for after every action of random play (reshuffles included)")
 	void r_setup_01_fiftyTwoCardsAfterEveryAction() {
+		int roundsScored = 0;
+		int gamesFinished = 0;
 		for (int players = 2; players <= 8; players++) {
 			for (long seed = 1; seed <= 20; seed++) {
-				playRandomly(players, seed);
+				Game game = playRandomly(players, seed);
+				roundsScored += game.roundHistory().size();
+				gamesFinished += game.phase() == Phase.GAME_OVER ? 1 : 0;
 			}
 		}
+		// The checks above only mean something if random play really reaches scoring and the end of games.
+		org.assertj.core.api.Assertions.assertThat(roundsScored).as("rounds scored in random play").isGreaterThan(100);
+		org.assertj.core.api.Assertions.assertThat(gamesFinished).as("games that reached GAME_OVER").isGreaterThan(20);
 	}
 
-	private static void playRandomly(int playerCount, long seed) {
+	private static Game playRandomly(int playerCount, long seed) {
 		SplittableRandom choice = new SplittableRandom(seed * 31 + playerCount);
 		GameEngine engine = GameFixture.engine(seed);
-		Game game = GameFixture.withPlayers(playerCount, seed);
+		Game game = GameSetup.create(GameFixture.ids(playerCount), GameSettings.defaults(3), new SplittableRandom(seed));
 		engine.endPeek(game);
 
-		for (int step = 0; step < 600; step++) {
-			if (game.phase() == Phase.ROUND_OVER || game.phase() == Phase.GAME_OVER) {
-				return;
+		for (int step = 0; step < 1500; step++) {
+			if (game.phase() == Phase.GAME_OVER) {
+				assertScoresAddUp(game);
+				return game;
+			}
+			if (game.phase() == Phase.ROUND_OVER) {
+				engine.startNextRound(game);
+				GameInvariants.assertAllFiftyTwoCardsAccounted(game);
+				engine.endPeek(game);
+				continue;
 			}
 			if (choice.nextInt(200) == 0) {
 				PlayerState leaver = game.players().get(choice.nextInt(playerCount));
@@ -51,7 +66,9 @@ class RandomPlayInvariantTest {
 			String who = game.currentPlayer().playerId();
 			if (game.phase() == Phase.TURN_START) {
 				int pick = choice.nextInt(10);
-				if (pick == 0) {
+				if (choice.nextInt(30) == 0) {
+					tryCambio(engine, game, who);
+				} else if (pick == 0) {
 					engine.expireTurn(game);
 				} else if (pick < 6 && canDraw(game)) {
 					engine.apply(game, new DrawFromDeck(who));
@@ -74,6 +91,27 @@ class RandomPlayInvariantTest {
 			}
 			GameInvariants.assertAllFiftyTwoCardsAccounted(game);
 		}
+		return game;
+	}
+
+	/** A call is either accepted or refused; a refusal must leave the game exactly as it was. */
+	private static void tryCambio(GameEngine engine, Game game, String who) {
+		String before = GameInvariants.snapshot(game);
+		try {
+			engine.apply(game, new CallCambio(who));
+		} catch (IllegalCommandException refused) {
+			org.assertj.core.api.Assertions.assertThat(GameInvariants.snapshot(game)).isEqualTo(before);
+		}
+	}
+
+	/** R-SCORE-05: each player's total is the sum of their round scores. */
+	private static void assertScoresAddUp(Game game) {
+		for (PlayerState player : game.players()) {
+			int sum = game.roundHistory().stream()
+					.flatMap(r -> r.players().stream()).filter(p -> p.playerId().equals(player.playerId()))
+					.mapToInt(RoundSummary.PlayerRoundResult::roundScore).sum();
+			org.assertj.core.api.Assertions.assertThat(player.cumulativeScore()).isEqualTo(sum);
+		}
 	}
 
 	private static int occupiedSlot(PlayerState player, SplittableRandom choice) {
@@ -88,7 +126,7 @@ class RandomPlayInvariantTest {
 			return;
 		}
 		PlayerState player = game.players().get(choice.nextInt(game.players().size()));
-		int slot = 1 + choice.nextInt(player.hand().slots().size());
+		int slot = 1 + choice.nextInt(Math.max(1, player.hand().slots().size()));   // a leaver has no slots: the engine must refuse
 		String before = GameInvariants.snapshot(game);
 		try {
 			engine.apply(game, new Stack(player.playerId(), slot, game.stackWindow().id()));

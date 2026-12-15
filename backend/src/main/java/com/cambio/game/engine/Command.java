@@ -48,6 +48,10 @@ public sealed interface Command {
 	record SkipPower(String playerId) implements Command {
 	}
 
+	/** R-CAMBIO-01: end the round now, at the start of your turn instead of taking a card. */
+	record CallCambio(String playerId) implements Command {
+	}
+
 	/**
 	 * R-STACK-02: try to throw your own card from this slot into the given stack window. There is no
 	 * way to name another player's card (R-STACK-03).

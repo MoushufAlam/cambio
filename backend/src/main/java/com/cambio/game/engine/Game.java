@@ -26,12 +26,64 @@ public final class Game {
 	private StackWindow stackWindow;
 	private long lastWindowId;
 	private String emptiedHandPlayerId;
+	private int turnsPlayed;
+	private int starterIndex;
+	private final List<RoundSummary> roundHistory = new ArrayList<>();
+	private List<Standing> finalStandings;
 
 	Game(GameSettings settings, List<PlayerState> players, Deck drawPile, int starterIndex) {
 		this.settings = settings;
 		this.players = List.copyOf(players);
 		this.drawPile = drawPile;
 		this.currentPlayerIndex = starterIndex;
+		this.starterIndex = starterIndex;
+	}
+
+	/** R-SCORE-06: every finished round, oldest first, with each round score and the cumulative score. */
+	public List<RoundSummary> roundHistory() {
+		return Collections.unmodifiableList(roundHistory);
+	}
+
+	/** R-SCORE-05: the final ranking once the game is over, else null. */
+	public List<Standing> finalStandings() {
+		return finalStandings;
+	}
+
+	void recordRound(RoundSummary summary) {
+		roundHistory.add(summary);
+	}
+
+	void setFinalStandings(List<Standing> standings) {
+		this.finalStandings = standings;
+	}
+
+	/** R-CAMBIO-02: how many turns have ended this round, counting skipped ones. */
+	int turnsPlayed() {
+		return turnsPlayed;
+	}
+
+	void countTurn() {
+		turnsPlayed++;
+	}
+
+	int starterIndex() {
+		return starterIndex;
+	}
+
+	/** Clears everything that belongs to one round and starts the next one at the given seat. */
+	void resetForNextRound(int newStarterIndex) {
+		roundNumber++;
+		discardPile.clear();
+		heldCard = null;
+		heldFromDiscard = false;
+		pendingPower = null;
+		stackWindow = null;
+		emptiedHandPlayerId = null;
+		turnsPlayed = 0;
+		starterIndex = newStarterIndex;
+		currentPlayerIndex = newStarterIndex;
+		phase = Phase.PEEK;
+		players.forEach(PlayerState::resetForNewRound);
 	}
 
 	public GameSettings settings() {

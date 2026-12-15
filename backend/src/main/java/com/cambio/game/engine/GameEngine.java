@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.random.RandomGenerator;
 
 import com.cambio.game.engine.Command.AceSwap;
+import com.cambio.game.engine.Command.CallCambio;
 import com.cambio.game.engine.Command.DiscardDrawn;
 import com.cambio.game.engine.Command.DrawFromDeck;
 import com.cambio.game.engine.Command.SkipPower;
@@ -15,10 +16,12 @@ import com.cambio.game.engine.Command.UseAce;
 import com.cambio.game.engine.Command.UseJack;
 import com.cambio.game.engine.Command.UseKing;
 import com.cambio.game.engine.Command.UseQueen;
+import com.cambio.game.engine.GameEvent.CambioCalled;
 import com.cambio.game.engine.GameEvent.CardStacked;
 import com.cambio.game.engine.GameEvent.DrawPileReshuffled;
 import com.cambio.game.engine.GameEvent.DrawnCardRevealed;
 import com.cambio.game.engine.GameEvent.DrewFromDeck;
+import com.cambio.game.engine.GameEvent.GameEnded;
 import com.cambio.game.engine.GameEvent.GameEndedTooFewPlayers;
 import com.cambio.game.engine.GameEvent.HeldCardReleased;
 import com.cambio.game.engine.GameEvent.PeekEnded;
@@ -29,6 +32,8 @@ import com.cambio.game.engine.GameEvent.PlayerMarkedAway;
 import com.cambio.game.engine.GameEvent.PlayerReturned;
 import com.cambio.game.engine.GameEvent.PowerSkipReason;
 import com.cambio.game.engine.GameEvent.RoundEndedByEmptyHand;
+import com.cambio.game.engine.GameEvent.RoundScored;
+import com.cambio.game.engine.GameEvent.RoundStarted;
 import com.cambio.game.engine.GameEvent.SkipReason;
 import com.cambio.game.engine.GameEvent.StackWindowClosed;
 import com.cambio.game.engine.GameEvent.StackWindowOpened;
@@ -39,6 +44,7 @@ import com.cambio.game.engine.GameEvent.TurnSkipped;
 import com.cambio.game.engine.GameEvent.TurnStarted;
 import com.cambio.game.engine.GameEvent.WrongStackRevealed;
 import com.cambio.game.engine.IllegalCommandException.Reason;
+import com.cambio.game.engine.RoundSummary.Cause;
 
 /**
  * Applies commands to a game and says what happened. Every command is checked first and a refused
@@ -54,8 +60,11 @@ public final class GameEngine {
 	private final DeckShuffler shuffler;
 	private final PowerResolver powers = new PowerResolver();
 	private final StackValidator stacks = new StackValidator();
+	private final RoundScorer scorer = new RoundScorer();
+	private final RandomGenerator random;
 
 	public GameEngine(RandomGenerator random) {
+		this.random = random;
 		this.shuffler = new DeckShuffler(random);
 	}
 
@@ -86,6 +95,7 @@ public final class GameEngine {
 			case UseKing c -> usePower(game, c, events -> powers.useKing(game, c, events), true);
 			case SkipPower c -> usePower(game, c, events -> powers.skip(game, PowerSkipReason.SKIPPED, events), true);
 			case Stack c -> stack(game, c);
+			case CallCambio c -> callCambio(game, c);
 		};
 	}
 
@@ -130,6 +140,52 @@ public final class GameEngine {
 		events.add(new ThrewDrawnCard(command.playerId(), card));
 		afterNormalDiscard(game, card, events);
 		return events;
+	}
+
+	/** R-CAMBIO-01 to R-CAMBIO-03: only the current player, only before taking a card, only after enough full circles. */
+	private List<GameEvent> callCambio(Game game, CallCambio command) {
+		requireTurnAction(game, command, Phase.TURN_START);
+		if (game.turnsPlayed() < game.settings().minCircles() * game.remainingPlayers()) {
+			throw new IllegalCommandException(Reason.CAMBIO_TOO_EARLY);
+		}
+		List<GameEvent> events = new ArrayList<>();
+		events.add(new CambioCalled(command.playerId()));
+		endRound(game, command.playerId(), Cause.CALLED, events);
+		return events;
+	}
+
+	/** R-CAMBIO-03, R-CAMBIO-04: the round ends at once; hands are revealed, scored, and the game ends after the last round. */
+	private void endRound(Game game, String callerId, Cause cause, List<GameEvent> events) {
+		game.clearPower();
+		game.clearStackWindow();
+		RoundSummary summary = scorer.scoreRound(game, callerId, cause);
+		game.recordRound(summary);
+		game.setPhase(Phase.ROUND_OVER);
+		events.add(new RoundScored(summary));
+		if (game.roundNumber() >= game.settings().rounds()) {
+			endGame(game, events);
+		}
+	}
+
+	private void endGame(Game game, List<GameEvent> events) {
+		game.setPhase(Phase.GAME_OVER);
+		game.setFinalStandings(scorer.standings(game));
+		events.add(new GameEnded(game.finalStandings()));
+	}
+
+	/** R-SETUP-05, R-SETUP-06: deal the next round: fresh deck, starter one seat clockwise from the last starter. */
+	public List<GameEvent> startNextRound(Game game) {
+		requirePhase(game, Phase.ROUND_OVER);
+		int starter = game.starterIndex();
+		do {
+			starter = (starter + 1) % game.players().size();
+		} while (game.players().get(starter).hasLeft());
+		game.resetForNextRound(starter);
+		Deck deck = game.drawPile();
+		deck.replaceAll(GameSetup.shuffledDeck(random));
+		GameSetup.deal(game.players().stream().filter(p -> !p.hasLeft()).toList(), deck);
+		game.putOnDiscard(deck.draw());
+		return new ArrayList<>(List.of(new RoundStarted(game.roundNumber(), game.currentPlayer().playerId())));
 	}
 
 	/** R-STACK-02 to R-STACK-06: any player may stack, as often as they like, while the window is open. */
@@ -190,8 +246,9 @@ public final class GameEngine {
 		List<GameEvent> events = new ArrayList<>();
 		events.add(new StackWindowClosed(windowId));
 		if (game.emptiedHandPlayerId() != null) {
-			game.setPhase(Phase.ROUND_OVER);
-			events.add(new RoundEndedByEmptyHand(game.emptiedHandPlayerId()));
+			String emptier = game.emptiedHandPlayerId();
+			events.add(new RoundEndedByEmptyHand(emptier));
+			endRound(game, emptier, Cause.EMPTY_HAND, events);
 		} else {
 			startNextTurn(game, events);
 		}
@@ -277,8 +334,8 @@ public final class GameEngine {
 		if (game.remainingPlayers() < GameSetup.MIN_PLAYERS) {
 			game.clearPower();
 			game.clearStackWindow();
-			game.setPhase(Phase.GAME_OVER);
 			events.add(new GameEndedTooFewPlayers());
+			endGame(game, events);
 			return;
 		}
 		if (!wasCurrent) {
@@ -384,11 +441,13 @@ public final class GameEngine {
 	/** Passes the turn clockwise (R-SETUP-06). Away players are skipped automatically (R-TURN-09). */
 	private void startNextTurn(Game game, List<GameEvent> events) {
 		game.setPhase(Phase.TURN_START);
+		game.countTurn();
 		for (int tried = 0; tried < game.remainingPlayers(); tried++) {
 			advanceToNextRemaining(game);
 			if (!game.currentPlayer().isAway()) {
 				break;
 			}
+			game.countTurn();
 			events.add(new TurnSkipped(game.currentPlayer().playerId(), SkipReason.AWAY));
 		}
 		events.add(new TurnStarted(game.currentPlayer().playerId()));

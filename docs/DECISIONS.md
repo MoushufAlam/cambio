@@ -39,6 +39,7 @@ Status: ACCEPTED, PROPOSED (needs owner confirmation), SUPERSEDED by D-xxx.
 | D-032 | 2026-12-15 | R-ROOM-08: a player who leaves for good has their cards put under the draw pile, mixed so nobody can follow a card they once saw. The rest play on; with one player left the game ends. | Cards under the draw pile: owner. Mixing, held cards and the one-player ending: Claude. | ACCEPTED |
 | D-033 | 2026-12-15 | OQ-18: everyone sees which slot a power touches; only the player using the Queen, Jack or Ace sees the card. | Owner. | ACCEPTED |
 | D-034 | 2026-12-15 | Owner confirmed: the away rule stays as it is (OQ-17); players who leave stay on the scoreboard marked "left" and cannot win; the host has power over the private lobby (change rules, give timeouts to absent players, R-ROOM-09). The exact host actions are proposed in OQ-19 and are built in Phase 2 with the rooms. | Private lobby among friends, so the host decides. | ACCEPTED (OQ-19 details PROPOSED) |
+| D-035 | 2026-12-15 | Judging a Cambio call compares card totals only (R-SCORE-02); the +20, +10 and undealt-penalty points are added afterwards to the round score. Players who left are not compared. Scoring happens when the round ends, and the next round is dealt by `startNextRound`. | Claude's reading of R-CAMBIO-05 and R-SCORE-02, not stated by the owner. | PROPOSED (OQ-20) |
 
 ## Template for new decisions
 

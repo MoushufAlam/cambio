@@ -1,5 +1,6 @@
 package com.cambio.game.engine;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -98,6 +99,22 @@ public sealed interface GameEvent {
 
 	/** Public: who looked at which slot. It never carries the card (OQ-18). */
 	record SlotLookedAt(String viewerId, String ownerId, int slot) implements GameEvent {
+	}
+
+	/** R-CAMBIO-01: the current player called Cambio. */
+	record CambioCalled(String playerId) implements GameEvent {
+	}
+
+	/** R-CAMBIO-04: the round is scored and every hand is shown. Public by rule. */
+	record RoundScored(RoundSummary summary) implements GameEvent {
+	}
+
+	/** A new round was dealt (R-SETUP-06: the starter moves one seat clockwise). */
+	record RoundStarted(int roundNumber, String starterId) implements GameEvent {
+	}
+
+	/** R-SCORE-05: the game is over; lowest cumulative score wins. */
+	record GameEnded(List<Standing> standings) implements GameEvent {
 	}
 
 	/** R-STACK-01: everyone may now stack a card of this rank. */

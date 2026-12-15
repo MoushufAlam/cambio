@@ -333,7 +333,9 @@ class StackTest {
 
 		List<GameEvent> events = engine.closeStackWindow(game, id);
 
-		assertThat(events).containsExactly(new StackWindowClosed(id), new RoundEndedByEmptyHand("p2"));
+		assertThat(events).hasSize(3);
+		assertThat(events.subList(0, 2)).containsExactly(new StackWindowClosed(id), new RoundEndedByEmptyHand("p2"));
+		assertThat(events.get(2)).isInstanceOf(GameEvent.RoundScored.class);   // step 1.7: the round is scored too
 		assertThat(game.phase()).isEqualTo(Phase.ROUND_OVER);
 	}
 

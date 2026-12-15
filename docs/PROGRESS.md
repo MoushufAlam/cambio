@@ -5,26 +5,27 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 1 (Rules engine), started before Phase 0 finished at the owner's request. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 1.6 built and tested, waiting for the owner; next is 1.7
+- **Step:** 1.7 built and tested, waiting for the owner; next is 1.8
 - **Phase file to read:** `docs/plan/PHASE_1_RULES_ENGINE.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
-- **Branches (not merged, not pushed):** stacked `step/1.1-backend-scaffold` -> `1.2-cards-deck` -> `1.3-setup-dealing` -> `1.4-turn-flow` -> `1.5-powers` -> `1.6-stack-penalties` (current). `main` is at `830a780` and is pushed to https://github.com/MoushufAlam/cambio (private).
-- **Latest commit:** see `git log -1` on `step/1.6-stack-penalties`. 147 backend tests pass.
+- **Branches (not merged, not pushed):** stacked `step/1.1-backend-scaffold` -> `1.2-cards-deck` -> `1.3-setup-dealing` -> `1.4-turn-flow` -> `1.5-powers` -> `1.6-stack-penalties` -> `1.7-cambio-scoring` (current). `main` is at `830a780` and is pushed to https://github.com/MoushufAlam/cambio (private).
+- **Latest commit:** see `git log -1` on `step/1.7-cambio-scoring`. 165 backend tests pass.
 - **Latest tag:** none
 
 ## Next action (exact)
 
-**Recommended model:** opusplan for step 1.7 (the scoring rules are already settled)
+**Recommended model:** opusplan for 1.8 (player views and the leak test); use `/model opus` if the plan for the view type feels shaky.
 
-Owner questions waiting:
-1. OQ-17, "away": a player who lets 3 turns in a row time out is skipped automatically, so the table does not wait for them. Any move brings them back. Is that fine?
-2. Does a player who leaves still appear on the final scoreboard, or are they removed? (needed in 1.7)
+Owner (when back, none urgent):
+1. Step 1.7: check at least two of the 3 hand-computed scoring examples in `docs/TEST_LOG.md` entry T-0010.
+2. OQ-20: Cambio is judged on card totals only; penalty points and the +20 / +10 are added after. OK?
+3. OQ-19: the host's powers (settings changes only between rounds, put an absent player away, remove an absent player). OK?
 
 Then paste:
 
 ```
-Continue with step 1.7 (Cambio, scoring, multi-round game) on a new branch step/1.7-cambio-scoring, building on step/1.6-stack-penalties.
+Continue with step 1.8 (player views and leak tests) from docs/plan/PHASE_1_RULES_ENGINE.md on a new branch step/1.8-views-leak-tests, building on step/1.7-cambio-scoring.
 ```
 
 Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase exit).
@@ -54,15 +55,15 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 0.4 | Add MCPs (Playwright, Context7) | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0001, T-0002. |
 | 0.5 | Permissions | TODO | | | |
 | 0.6 | Orientation check | TODO | | | |
-| 0.7 | Rules sign-off | DONE | Claude (owner delegated, D-030) | 2026-12-15 | Defaults kept for OQ-01 to OQ-15; OQ-16 and OQ-18 answered by the owner; OQ-17 still open. |
+| 0.7 | Rules sign-off | DONE | Claude (owner delegated, D-030) | 2026-12-15 | Defaults kept for OQ-01 to OQ-15; owner answered OQ-16 to OQ-18; OQ-19 (host powers) and OQ-20 (judging by card totals) proposed. |
 | 0.8 | Phase 0 exit | TODO | | | |
 | 1.1 | Backend scaffold | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0003, T-0008. |
 | 1.2 | Cards, deck, shuffler, values | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0004. |
 | 1.3 | Game setup and dealing | DONE | Claude | 2026-12-15 | T-0005. Manual verify: NO. |
 | 1.4 | Peek and turn flow | DONE | Claude | 2026-12-15 | T-0006. Manual verify: NO. |
 | 1.5 | Powers | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0007. Owner confirmed who sees what when a power is used (D-033). |
-| 1.6 | Stack window and penalties | TESTING | Claude | 2026-12-15 | 147 tests pass (T-0009). Manual verify: YES. |
-| 1.7 | Cambio, scoring, multi-round game | TODO | | | |
+| 1.6 | Stack window and penalties | DONE | Claude (owner delegated, D-030) | 2026-12-15 | T-0009. Owner answers built in (D-031 to D-034). |
+| 1.7 | Cambio, scoring, multi-round game | TESTING | Claude | 2026-12-15 | 165 tests pass (T-0010). Manual verify: YES: check 2 of the 3 hand-computed examples in T-0010. |
 | 1.8 | Player views and leak tests | TODO | | | |
 | 1.9 | Simulator and fuzz tests | TODO | | | |
 | 1.10 | Phase 1 exit review | TODO | | | |
@@ -128,3 +129,4 @@ Still without limits, so the code only refuses nonsense: turn timer (R-TURN-09) 
 | 2 | 2026-12-15 | 1 / 1.1 to 1.3 | Backend scaffold, cards/deck/shuffler/values, setup and dealing. 78 automated tests pass. Built before the 0.7 sign-off at the owner's request | T-0003 to T-0005 | none | Step 1.4 |
 | 3 | 2026-12-15 | 1 / 1.4 to 1.5 | Power time range and no round maximum (D-029); peek end, turn flow, reshuffle, timeouts, away players; the four powers. 123 tests pass | T-0006, T-0007 | none | Step 1.6 (use Opus) |
 | 4 | 2026-12-15 | 1 / 1.6 | Owner answers (D-030 to D-033); stack window, penalties, timeout penalty, leaving players. 147 tests pass | T-0008, T-0009 | none | Step 1.7 |
+| 5 | 2026-12-15 | 1 / 1.7 | Away rule and left players confirmed, host powers recorded (D-034); Cambio, scoring, rounds, standings. 165 tests pass | T-0010 | none | Step 1.8 |

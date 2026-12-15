@@ -37,6 +37,12 @@ public final class Deck {
 		return List.copyOf(cards);
 	}
 
+	/** A new round: the pile becomes exactly these cards. */
+	void replaceAll(List<CardInstance> topFirst) {
+		cards.clear();
+		cards.addAll(topFirst);
+	}
+
 	/** R-ROOM-08: a leaving player's cards go under the draw pile. */
 	void addToBottom(List<CardInstance> returned) {
 		cards.addAll(returned);

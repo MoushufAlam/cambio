@@ -17,7 +17,9 @@ public class IllegalCommandException extends RuntimeException {
 		/** The target player does not exist or is yourself. */
 		INVALID_TARGET,
 		/** R-STACK-07: the stack window is closed or an older one was meant; no penalty. */
-		STALE_WINDOW
+		STALE_WINDOW,
+		/** R-CAMBIO-02: not enough full circles have been played yet. */
+		CAMBIO_TOO_EARLY
 	}
 
 	private final Reason reason;

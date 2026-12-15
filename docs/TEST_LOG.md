@@ -23,6 +23,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0007 | 2026-12-15 | 1.5 | UNIT | CLAUDE | PASS | none | step/1.5 branch |
 | T-0008 | 2026-12-15 | 0.2, 1.1 | AUDIT | CLAUDE (delegated) | PASS | none | 199c9a4 |
 | T-0009 | 2026-12-15 | 1.6 | UNIT | CLAUDE | PASS | none | step/1.6 branch |
+| T-0010 | 2026-12-15 | 1.7 | UNIT | CLAUDE | PASS | none | step/1.7 branch |
 
 ## Templates
 
@@ -235,6 +236,27 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Mutation checks (each restored): any rank may be stacked -> 6 or more failures; old window ids accepted -> 1; empty hand does not end the round -> 1; timeout costs nothing -> 2; leaver's cards on top of the draw pile -> 1; penalty points not counted -> 1.
 - Result: PASS (automated). Step 1.6 is Manual verify: YES.
 - Bugs raised: none
+
+### T-0010 — Cambio, scoring, multi-round game
+- Date/time: 2026-12-15
+- Step / phase: 1.7 / Phase 1
+- Type: UNIT
+- Tester: CLAUDE
+- Commit: see `git log` on branch step/1.7-cambio-scoring
+- Environment: Java 21.0.12.1, Maven wrapper, Spring Boot 4.2.0, Windows 11
+- Command(s) run: `cd backend && ./mvnw test`
+- Rules covered: R-CAMBIO-01 to R-CAMBIO-07, R-SCORE-02 to R-SCORE-06, R-SETUP-05, R-SETUP-06 (later rounds), R-ROOM-08 (scoring of leavers)
+- Counts: passed 165, failed 0, skipped 0 (CambioScoringTest 18, StackTest 17, PlayerLeftTest 7, TurnFlowTest 21, PowerTest 17, RandomPlayInvariantTest 1, others 84)
+- Failures: first run, 1 expected failure: `StackTest.r_stack_11_emptyHandEndsRoundAfterWindow` listed exactly 2 events, and the round is now also scored (a third event, RoundScored); the test now checks all 3 in order. Two further failures and one error were in my new test file (scratch lines left from drafting, one wrong expected number, a helper that did not handle a power card from a random deck) and in the random-play helper (a player who left has no slots). No engine bug found; no assertion about a rule was loosened.
+- Random play: now also calls Cambio, plays on through new rounds to GAME_OVER (3 rounds), checks all 52 cards after every action, checks each cumulative score equals the sum of its round scores, and asserts that more than 100 rounds were scored and more than 20 games finished, so the checks cannot be vacuous.
+- Mutation checks (each restored): tie counted as correct -> 2 failures; wrong call not punished -> 3; caller also gets the bonus -> 2; tied scores not sharing rank -> 1; leaver compared -> 1; minimum circles ignored -> 2; starter does not move -> 3. The first attempt at the last one hung (the mutant loops forever if the previous starter left); I stopped it, restored the files from a backup copy (byte-identical, checked) and reran it on the scoring tests only.
+- Hand-computed examples for the owner (3 players, hands in slot order):
+  1. Correct call: p1 = A,2,3,2,3 = 11; p2 = 5,6,7,5,6 = 29; p3 = 8,9,10,8,9 = 44. p1 calls: p1 11, p2 29+10 = 39, p3 44+10 = 54.
+  2. Tie: p1 = 11, p2 = 4,3,2,A,A = 11, p3 = 44. p1 calls: tie, so wrong: p1 11+20 = 31, p2 11, p3 44.
+  3. Penalty: p3 stacked away the 8 in slot 1 (44-8 = 36), got a King as penalty card (+10 = 46) and one undealt penalty (+50): round score 46+50 = 96, plus 10 because p1's call was correct = 106.
+- Result: PASS (automated). Step 1.7 is Manual verify: YES: the owner checks at least two of the three examples by hand.
+- Bugs raised: none
+- Notes: judging rule recorded as D-035 / OQ-20 (card totals only).
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
