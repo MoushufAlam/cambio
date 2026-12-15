@@ -4,22 +4,22 @@ Claude Code: update this file at the end of every session. It is how the project
 
 ## Current position
 
-- **Phase:** 2 (Multiplayer) in progress, step 2.1 done on branch `step/2.1-rooms-rest`. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
+- **Phase:** 2 (Multiplayer) in progress, step 2.1 done and merged. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
 - **Step:** 2.1 done; next is 2.2 (WebSocket foundation and lobby events)
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
-- **Branches:** `main` (v0.1-engine, pushed). `step/2.1-rooms-rest` is committed locally, not merged and not pushed.
-- **Latest commit:** see `git log -1` on `step/2.1-rooms-rest`. 209 backend tests pass.
+- **Branches:** `main` holds steps 2.1 and everything before it and is pushed to https://github.com/MoushufAlam/cambio (private). Old step branches exist only locally.
+- **Latest commit:** see `git log -1` on `main`. 209 backend tests pass.
 - **Latest tag:** `v0.1-engine`
 
 ## Next action (exact)
 
 **Recommended model:** opus for 2.2 (the socket protocol and who may subscribe is design work); opusplan is also acceptable.
 
-Owner: say whether to **merge step 2.1 into main** and whether to push. Nothing else is waiting. Rule defaults and the REST choices (D-041) stay until you have played.
+Nothing is waiting on the owner. Step 2.1 is merged into main and pushed. Rule defaults and the REST choices (D-041) stay until you have played.
 
-After that, paste:
+Paste this to continue:
 
 ```
 Continue with Phase 2 step 2.2 (WebSocket foundation and lobby events) from docs/plan/PHASE_2_MULTIPLAYER.md on a new branch step/2.2-websocket-lobby.
@@ -64,7 +64,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 1.8 | Player views and leak tests | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0011. Claude read the sample payloads itself. Power view lasts 10 s and is hidden when the turn ends (R-POWER-10). |
 | 1.9 | Simulator and fuzz tests | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0012. Fuzz found B-0001 (fixed). Claude read the simulator output itself. |
 | 1.10 | Phase 1 exit review | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0013. Merged to main and tagged v0.1-engine on the owner's word. |
-| 2.1 | Rooms and guest identity (REST) | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0014. Claude ran the curl checks on the real server itself. Not merged to main yet. |
+| 2.1 | Rooms and guest identity (REST) | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0014. Claude ran the curl checks on the real server itself. Merged to main and pushed on the owner's word. |
 | 2.2 | WebSocket foundation and lobby events | TODO | | | |
 | 2.3 | Game commands, timers and views over the wire | TODO | | | |
 | 2.4 | Frontend scaffold and device gate | TODO | | | |
