@@ -37,10 +37,33 @@ describe("R-ROOM-01 create form", () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith("/room/ABCDE"));
     expect(create).toHaveBeenCalledWith(
       "Asha",
-      expect.objectContaining({ rounds: 5, minCircles: 1, turnSeconds: 60 }),
+      expect.objectContaining({
+        rounds: 5,
+        minCircles: 1,
+        turnSeconds: 60,
+        seating: "RANDOM_START",
+      }),
     );
     expect(store.getState().room.session).toEqual({ code: "ABCDE", playerId: "p_1", token: "tok" });
     expect(loadSession("ABCDE")?.token).toBe("tok");
+  });
+
+  it("R-SETUP-07 the host can pick how seats are drawn, and random at the start is the default", async () => {
+    const create = vi
+      .spyOn(api, "createRoom")
+      .mockResolvedValue({ code: "ABCDE", playerId: "p_1", token: "t" });
+    renderWithStore(<CreateRoomForm />);
+    expect(screen.getByLabelText("Seating")).toHaveValue("RANDOM_START");
+
+    await userEvent.type(screen.getByLabelText("Your name"), "Asha");
+    await userEvent.selectOptions(screen.getByLabelText("Seating"), "Drawn again every round");
+    await userEvent.click(screen.getByRole("button", { name: "Create room" }));
+
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    expect(create).toHaveBeenCalledWith(
+      "Asha",
+      expect.objectContaining({ seating: "RANDOM_EACH_ROUND" }),
+    );
   });
 
   it("R-ROOM-01 shows the server's refusal and stays on the page", async () => {

@@ -154,6 +154,42 @@ class RoomApiTest {
 		assertThat(body).doesNotContain("Exception").doesNotContain("at com.");
 	}
 
+	@Test
+	@DisplayName("R-SETUP-07 a new room draws the seats at the start unless the host says otherwise")
+	void r_setup_07_roomDefaultsToRandomStart() throws Exception {
+		Access host = create("Asha", 3);
+
+		info(host.code()).andExpect(jsonPath("$.settings.seating").value("RANDOM_START"));
+	}
+
+	@Test
+	@DisplayName("R-SETUP-07 the host picks the seating when creating and changes it before the game or between rounds")
+	void r_setup_07_hostPicksTheSeating() throws Exception {
+		String body = post("/api/rooms", "{\"name\":\"Asha\",\"settings\":{\"rounds\":3,\"seating\":\"JOIN_ORDER\"}}")
+				.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+		Access host = new Access(JsonPath.read(body, "$.code"), JsonPath.read(body, "$.playerId"), JsonPath.read(body, "$.token"));
+		info(host.code()).andExpect(jsonPath("$.settings.seating").value("JOIN_ORDER"));
+
+		updateSettings(host, "{\"seating\":\"RANDOM_EACH_ROUND\"}").andExpect(status().isOk())
+				.andExpect(jsonPath("$.settings.seating").value("RANDOM_EACH_ROUND")).andExpect(jsonPath("$.settings.rounds").value(3));
+		updateSettings(host, "{\"rounds\":4}").andExpect(jsonPath("$.settings.seating").value("RANDOM_EACH_ROUND"));
+	}
+
+	@Test
+	@DisplayName("R-SETUP-07 an unknown seating name is refused with INVALID_SETTINGS; only the host may change it; not during a round")
+	void r_setup_07_seatingIsChecked() throws Exception {
+		Access host = create("Asha", 3);
+		Access ravi = join(host.code(), "Ravi");
+
+		post("/api/rooms", "{\"name\":\"Asha\",\"settings\":{\"rounds\":3,\"seating\":\"BY_HEIGHT\"}}")
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_SETTINGS"));
+		updateSettings(host, "{\"seating\":\"nope\"}").andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_SETTINGS"));
+		updateSettings(ravi, "{\"seating\":\"JOIN_ORDER\"}").andExpect(status().isForbidden());
+		repository.findByCode(host.code()).orElseThrow().setState(RoomState.PLAYING);
+		updateSettings(host, "{\"seating\":\"JOIN_ORDER\"}").andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("SETTINGS_LOCKED"));
+		info(host.code()).andExpect(jsonPath("$.settings.seating").value("RANDOM_START"));
+	}
+
 	// ---------- join ----------
 
 	@Test

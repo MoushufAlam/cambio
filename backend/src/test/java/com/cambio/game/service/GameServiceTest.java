@@ -61,7 +61,7 @@ class GameServiceTest {
 		games = new GameService(rooms, factory, timer, new ActionLog(clock, JsonMapper.builder().build()), event -> sent.add((GameChanged) event),
 				clock, 1000);
 		factory.useDeck(DECK);
-		asha = rooms.createRoom(new CreateRoomRequest("Asha", new SettingsRequest(2, null, null, null, null, null, null, null, null)));
+		asha = rooms.createRoom(new CreateRoomRequest("Asha", new SettingsRequest(2, null, null, null, null, null, null, null, null, "JOIN_ORDER")));
 		ravi = rooms.joinRoom(asha.code(), new JoinRoomRequest("Ravi"));
 		meena = rooms.joinRoom(asha.code(), new JoinRoomRequest("Meena"));
 	}
@@ -361,6 +361,47 @@ class GameServiceTest {
 
 		assertThat(game().phase()).isEqualTo(Phase.PEEK);
 		assertThat(view(asha).view().version()).as("versions never go back").isGreaterThan(versionBefore);
+	}
+
+	// ---------- seating ----------
+
+	@Test
+	@DisplayName("R-SETUP-07 with random seating the table is drawn at the start; everybody hears the order and the views follow it")
+	void r_setup_07_randomSeatingReachesEveryone() {
+		var shuffledSomewhere = false;
+		for (int attempt = 0; attempt < 12 && !shuffledSomewhere; attempt++) {
+			RoomAccessResponse host = rooms.createRoom(new CreateRoomRequest("Host" + attempt, new SettingsRequest(2, null, null, null, null, null, null, null, null, "RANDOM_START")));
+			RoomAccessResponse second = rooms.joinRoom(host.code(), new JoinRoomRequest("B"));
+			RoomAccessResponse third = rooms.joinRoom(host.code(), new JoinRoomRequest("C"));
+			factory.useDeck(DECK);
+			sent.clear();
+
+			games.handle(host.code(), host.playerId(), new CommandRequest("start", Type.START_GAME, null));
+
+			List<String> order = games.currentView(host.code(), host.playerId()).orElseThrow().view().seats().stream().map(s -> s.playerId()).toList();
+			assertThat(order).containsExactlyInAnyOrder(host.playerId(), second.playerId(), third.playerId());
+			assertThat(sent.get(0).events().events()).anyMatch(e -> e.type().equals("SEATS_SHUFFLED") && e.data().get("order").equals(String.join(",", order)));
+			for (RoomAccessResponse who : List.of(host, second, third)) {
+				assertThat(games.currentView(who.code(), who.playerId()).orElseThrow().view().seats().stream().map(s -> s.playerId()).toList()).isEqualTo(order);
+			}
+			shuffledSomewhere = !order.equals(List.of(host.playerId(), second.playerId(), third.playerId()));
+		}
+		assertThat(shuffledSomewhere).as("at least one of 12 starts seated players differently from the join order").isTrue();
+	}
+
+	@Test
+	@DisplayName("R-SETUP-07 join order starts no shuffle event, and the host can switch to random every round between rounds")
+	void r_setup_07_hostSwitchesSeatingBetweenRounds() {
+		startAndEndPeek();
+		assertThat(sent.stream().flatMap(c -> c.events().events().stream())).noneMatch(e -> e.type().equals("SEATS_SHUFFLED"));
+		playToCambio();
+		assertThat(roomState()).isEqualTo(RoomState.BETWEEN_ROUNDS);
+
+		rooms.updateSettings(asha.code(), asha.token(), new SettingsRequest(null, null, null, null, null, null, null, null, null, "RANDOM_EACH_ROUND"));
+		send(asha, Type.NEXT_ROUND);
+
+		assertThat(sent.get(sent.size() - 1).events().events().stream().map(EventView::type)).containsExactly("SEATS_SHUFFLED", "ROUND_STARTED");
+		assertThat(view(ravi).view().seats()).hasSize(3);
 	}
 
 	// ---------- log ----------

@@ -10,7 +10,7 @@ Claude Code: update this file at the end of every session. It is how the project
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
 - **Branches:** `main` holds everything up to 2.4 and is pushed to https://github.com/MoushufAlam/cambio (public, owner's choice, D-043).
-- **Latest commit:** see `git log -1` on `main`. Backend 250 tests, frontend 30 unit and 9 browser tests pass.
+- **Latest commit:** see `git log -1` on `main`. Backend 265 tests, frontend 31 unit and 9 browser tests pass.
 - **Latest tag:** `v0.1-engine`
 
 ## Next action (exact)
@@ -135,3 +135,4 @@ Still without limits, so the code only refuses nonsense: turn timer (R-TURN-09) 
 | 11 | 2026-12-15 | 2 / 2.3 | Repo stays public; merge and push without asking (D-043). Step 2.3: the whole game over the socket with timers, private views, host timeout, action log, playable dev console. 248 tests pass | T-0016 | B-0003 | Step 2.4 |
 | 12 | 2026-12-15 | 2 / 2.4 | Frontend scaffold: home page with create and join forms, device gate, API service, store; backend CORS allow-list. Backend 250 tests, frontend 24 unit + 9 browser tests pass | T-0017 | none | Step 2.5 |
 | 13 | 2026-12-16 | 2 / 2.4b | Owner approved the working site and asked for a better look: researched three game sites, new felt-table theme, card fan, avatars, invite code tiles, self-refreshing room page (D-047). Frontend 30 unit + 9 browser tests pass | T-0018 | none | Step 2.5 |
+| 14 | 2026-12-16 | 2 / 2.4d | Owner asked for random seating: new rule R-SETUP-07 (join order, drawn at the start, drawn every round), host setting in the create form, engine, REST, events. Backend 265 tests, frontend 31 unit + 9 browser tests pass | T-0019 | none | Step 2.5 |

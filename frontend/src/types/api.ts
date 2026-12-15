@@ -1,5 +1,8 @@
 // Wire types: they mirror the backend's records in com.cambio.room.dto. Change both together.
 
+/** R-SETUP-07: how players are placed around the table. */
+export type Seating = "JOIN_ORDER" | "RANDOM_START" | "RANDOM_EACH_ROUND";
+
 export interface SettingsInfo {
   rounds: number;
   minCircles: number;
@@ -10,6 +13,7 @@ export interface SettingsInfo {
   wrongCambioPenalty: number;
   correctCambioOthersBonus: number;
   undealtPenaltyPoints: number;
+  seating: Seating;
 }
 
 /** Every field is optional except rounds when creating; a missing one keeps its default. */

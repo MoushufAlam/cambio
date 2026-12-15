@@ -12,6 +12,12 @@ import type { PlayerInfo, RoomInfo } from "@/types/api";
 
 const REFRESH_MS = 3000;
 
+const SEATING_TEXT = {
+  JOIN_ORDER: "seats in joining order",
+  RANDOM_START: "seats drawn at the start",
+  RANDOM_EACH_ROUND: "seats drawn every round",
+} as const;
+
 /**
  * The room before the game: the invite code and who is sitting at the table. It asks the server every
  * few seconds; step 2.5 replaces that with the live connection.
@@ -95,7 +101,8 @@ export function RoomPage({ code }: { code: string }) {
             {room.settings.rounds} {room.settings.rounds === 1 ? "round" : "rounds"} ·{" "}
             {room.settings.turnSeconds === 0
               ? "no turn timer"
-              : `${room.settings.turnSeconds} s per turn`}
+              : `${room.settings.turnSeconds} s per turn`}{" "}
+            · {SEATING_TEXT[room.settings.seating]}
           </p>
         </section>
       )}

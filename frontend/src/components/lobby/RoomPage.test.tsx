@@ -15,6 +15,7 @@ const settings = {
   wrongCambioPenalty: 20,
   correctCambioOthersBonus: 10,
   undealtPenaltyPoints: 50,
+  seating: "RANDOM_START" as const,
 };
 
 const room = (names: string[]): RoomInfo => ({
@@ -58,6 +59,7 @@ describe("R-ROOM-01 room page", () => {
     expect(seats).toHaveTextContent("Ravi Kumar");
     expect(seats).toHaveTextContent("You");
     expect(screen.getByText("2 of 8 at the table")).toBeInTheDocument();
+    expect(screen.getByText(/seats drawn at the start/)).toBeInTheDocument();
     // Only the host has the Host badge, and only I have the You badge.
     const seatOf = (name: string) => screen.getByText(name).closest("li");
     expect(seatOf("Asha")).toHaveTextContent("Host");

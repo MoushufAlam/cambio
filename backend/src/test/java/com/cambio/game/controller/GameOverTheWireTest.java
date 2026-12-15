@@ -88,7 +88,7 @@ class GameOverTheWireTest {
 
 	/** Seats the named players and connects them all. */
 	private List<PlayingClient> table(String... names) throws Exception {
-		RoomAccessResponse host = rooms.createRoom(new CreateRoomRequest(names[0], new SettingsRequest(2, null, null, null, null, null, null, null, null)));
+		RoomAccessResponse host = rooms.createRoom(new CreateRoomRequest(names[0], new SettingsRequest(2, null, null, null, null, null, null, null, null, "JOIN_ORDER")));
 		List<PlayingClient> table = new ArrayList<>();
 		table.add(new PlayingClient(port, host, server));
 		for (int i = 1; i < names.length; i++) {

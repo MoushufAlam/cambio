@@ -34,6 +34,8 @@ import com.cambio.game.engine.Game;
 import com.cambio.game.engine.GameEngine;
 import com.cambio.game.engine.GameEvent;
 import com.cambio.game.engine.GameEvent.RoundStarted;
+import com.cambio.game.engine.GameEvent.SeatsShuffled;
+import com.cambio.game.engine.Seating;
 import com.cambio.game.engine.GameEvent.WrongStackRevealed;
 import com.cambio.game.engine.IllegalCommandException;
 import com.cambio.game.engine.Phase;
@@ -147,7 +149,12 @@ public class GameService {
 		}
 		GameSession session = games.create(room.code(), room.players(), room.settings());
 		room.setGame(session);
-		return List.of(new RoundStarted(session.game().roundNumber(), session.game().currentPlayer().playerId()));
+		List<GameEvent> events = new ArrayList<>();
+		if (room.settings().seating() != Seating.JOIN_ORDER) {
+			events.add(new SeatsShuffled(session.game().players().stream().map(PlayerState::playerId).toList()));
+		}
+		events.add(new RoundStarted(session.game().roundNumber(), session.game().currentPlayer().playerId()));
+		return events;
 	}
 
 	private static GameSession requireGame(Room room) {

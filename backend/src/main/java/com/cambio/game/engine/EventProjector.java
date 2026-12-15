@@ -46,6 +46,7 @@ public final class EventProjector {
 			case PenaltyCardDealt e -> of("PENALTY_CARD_DEALT", "playerId", e.playerId(), "slot", num(e.slot()));
 			case PenaltyPointsGiven e -> of("PENALTY_POINTS_GIVEN", "playerId", e.playerId(), "points", num(e.points()));
 			case RoundEndedByEmptyHand e -> of("ROUND_ENDED_BY_EMPTY_HAND", "playerId", e.playerId());
+			case SeatsShuffled e -> of("SEATS_SHUFFLED", "order", String.join(",", e.playerIds()));
 			case CambioCalled e -> of("CAMBIO_CALLED", "playerId", e.playerId());
 			case RoundScored e -> of("ROUND_SCORED", "round", num(e.summary().roundNumber()), "callerId", e.summary().callerId(),
 					"callerCorrect", String.valueOf(e.summary().callerCorrect()));

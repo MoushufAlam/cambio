@@ -33,6 +33,7 @@ import com.cambio.game.engine.GameEvent.PlayerReturned;
 import com.cambio.game.engine.GameEvent.PowerSkipReason;
 import com.cambio.game.engine.GameEvent.RoundEndedByEmptyHand;
 import com.cambio.game.engine.GameEvent.RoundScored;
+import com.cambio.game.engine.GameEvent.SeatsShuffled;
 import com.cambio.game.engine.GameEvent.RoundStarted;
 import com.cambio.game.engine.GameEvent.SkipReason;
 import com.cambio.game.engine.GameEvent.StackWindowClosed;
@@ -192,12 +193,21 @@ public final class GameEngine {
 		do {
 			starter = (starter + 1) % game.players().size();
 		} while (game.players().get(starter).hasLeft());
+		List<GameEvent> events = new ArrayList<>();
+		if (game.settings().seating() == Seating.RANDOM_EACH_ROUND) {
+			// R-SETUP-07: the player who is next in line still starts; the seats around them are drawn again.
+			PlayerState starting = game.players().get(starter);
+			game.reseat(shuffler.shuffle(game.players()), starting);
+			starter = game.starterIndex();
+			events.add(new SeatsShuffled(game.players().stream().map(PlayerState::playerId).toList()));
+		}
 		game.resetForNextRound(starter);
 		Deck deck = game.drawPile();
 		deck.replaceAll(GameSetup.shuffledDeck(random));
 		GameSetup.deal(game.players().stream().filter(p -> !p.hasLeft()).toList(), deck);
 		game.putOnDiscard(deck.draw());
-		return new ArrayList<>(List.of(new RoundStarted(game.roundNumber(), game.currentPlayer().playerId())));
+		events.add(new RoundStarted(game.roundNumber(), game.currentPlayer().playerId()));
+		return events;
 	}
 
 	/** R-STACK-02 to R-STACK-06: any player may stack, as often as they like, while the window is open. */

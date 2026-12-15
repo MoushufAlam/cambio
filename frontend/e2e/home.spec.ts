@@ -72,6 +72,7 @@ test.describe("R-ROOM-01 and R-ROOM-03 rooms through the real backend", () => {
     await expect(players).toContainText("You");
     const room = await (await request.get(`${API}/api/rooms/${code}`)).json();
     expect(room.settings.rounds).toBe(3);
+    expect(room.settings.seating).toBe("RANDOM_START");
     expect(room.players).toHaveLength(1);
     expect(await page.evaluate((c) => localStorage.getItem(`cambio.session.${c}`), code)).toContain(
       "token",
@@ -86,12 +87,19 @@ test.describe("R-ROOM-01 and R-ROOM-03 rooms through the real backend", () => {
     await form.getByText("More settings").click();
     await form.getByLabel("Turn timer, seconds (0 = off)").fill("0");
     await form.getByLabel("Full circles before Cambio may be called").selectOption("2");
+    await form.getByLabel("Seating").selectOption("RANDOM_EACH_ROUND");
     await form.getByRole("button", { name: "Create room" }).click();
     await expect(page).toHaveURL(/\/room\//);
 
     const code = (await page.getByTestId("room-code").textContent())!;
     const room = await (await request.get(`${API}/api/rooms/${code}`)).json();
-    expect(room.settings).toMatchObject({ rounds: 7, turnSeconds: 0, minCircles: 2 });
+    expect(room.settings).toMatchObject({
+      rounds: 7,
+      turnSeconds: 0,
+      minCircles: 2,
+      seating: "RANDOM_EACH_ROUND",
+    });
+    await expect(page.getByText("seats drawn every round")).toBeVisible();
   });
 
   test("R-ROOM-01 an out-of-range setting is flagged by the browser and nothing is sent", async ({

@@ -24,6 +24,7 @@ import com.cambio.common.exception.SettingsLockedException;
 import com.cambio.common.exception.ValidationFailedException;
 import com.cambio.game.engine.GameSettings;
 import com.cambio.game.engine.InvalidGameSetupException;
+import com.cambio.game.engine.Seating;
 import com.cambio.room.dto.CreateRoomRequest;
 import com.cambio.room.dto.JoinRoomRequest;
 import com.cambio.room.dto.RoomAccessResponse;
@@ -71,7 +72,7 @@ public class RoomService {
 		if (requested.rounds() == null) {
 			throw new ValidationFailedException("settings.rounds is required");
 		}
-		GameSettings settings = mergeSettings(GameSettings.defaults(requested.rounds()), requested);
+		GameSettings settings = mergeSettings(GameSettings.defaults(requested.rounds()).withSeating(Seating.RANDOM_START), requested);
 		String name = cleanName(request.name());
 		String token = tokens.newToken();
 		RoomPlayer host = new RoomPlayer(newPlayerId(null), name, tokens.hash(token));

@@ -101,6 +101,10 @@ public sealed interface GameEvent {
 	record SlotLookedAt(String viewerId, String ownerId, int slot) implements GameEvent {
 	}
 
+	/** R-SETUP-07: the seats were drawn by lot; this is the new order, clockwise, starting from seat 1. */
+	record SeatsShuffled(List<String> playerIds) implements GameEvent {
+	}
+
 	/** R-CAMBIO-01: the current player called Cambio. */
 	record CambioCalled(String playerId) implements GameEvent {
 	}

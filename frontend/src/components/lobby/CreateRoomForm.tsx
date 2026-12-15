@@ -6,7 +6,7 @@ import { Field, inputClass } from "@/components/common/Field";
 import { Panel } from "@/components/common/Panel";
 import { errorText } from "@/lib/errorText";
 import { api } from "@/services/api";
-import type { SettingsRequest } from "@/types/api";
+import type { Seating, SettingsRequest } from "@/types/api";
 import { useEnterRoom } from "./useJoinedRoom";
 
 // The server checks every value; the min and max here only help the person typing.
@@ -17,11 +17,18 @@ const FIELDS = [
   { key: "powerSeconds", label: "Power time, seconds (5 to 30)", value: 12, min: 5, max: 30 },
 ] as const;
 
+const SEATING: { value: Seating; label: string }[] = [
+  { value: "RANDOM_START", label: "Drawn by lot when the game starts" },
+  { value: "RANDOM_EACH_ROUND", label: "Drawn again every round" },
+  { value: "JOIN_ORDER", label: "In the order people joined" },
+];
+
 export function CreateRoomForm() {
   const enterRoom = useEnterRoom();
   const [name, setName] = useState("");
   const [rounds, setRounds] = useState(3);
   const [minCircles, setMinCircles] = useState(1);
+  const [seating, setSeating] = useState<Seating>("RANDOM_START");
   const [extra, setExtra] = useState<Record<string, number>>(
     Object.fromEntries(FIELDS.map((f) => [f.key, f.value])),
   );
@@ -33,7 +40,7 @@ export function CreateRoomForm() {
     setBusy(true);
     setError("");
     try {
-      const settings: SettingsRequest = { rounds, minCircles, ...extra };
+      const settings: SettingsRequest = { rounds, minCircles, seating, ...extra };
       enterRoom(await api.createRoom(name, settings));
     } catch (failure) {
       setError(errorText(failure));
@@ -67,6 +74,19 @@ export function CreateRoomForm() {
           <details className="rounded-xl bg-black/20 px-3 py-2">
             <summary className="cursor-pointer font-bold text-cream-200">More settings</summary>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <Field label="Seating">
+                <select
+                  className={inputClass}
+                  value={seating}
+                  onChange={(e) => setSeating(e.target.value as Seating)}
+                >
+                  {SEATING.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </Field>
               <Field label="Full circles before Cambio may be called">
                 <select
                   className={inputClass}

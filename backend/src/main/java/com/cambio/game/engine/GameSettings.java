@@ -13,6 +13,7 @@ package com.cambio.game.engine;
  * @param wrongCambioPenalty        R-SCORE-03: points added to a wrong caller
  * @param correctCambioOthersBonus  R-SCORE-04: points added to every other player after a correct call
  * @param undealtPenaltyPoints      R-PEN-02: points per penalty card that could not be dealt
+ * @param seating                   R-SETUP-07: how players are placed around the table
  */
 public record GameSettings(
 		int rounds,
@@ -23,7 +24,8 @@ public record GameSettings(
 		int turnSeconds,
 		int wrongCambioPenalty,
 		int correctCambioOthersBonus,
-		int undealtPenaltyPoints) {
+		int undealtPenaltyPoints,
+		Seating seating) {
 
 	public GameSettings {
 		require(rounds >= 1, "rounds must be at least 1");
@@ -35,11 +37,24 @@ public record GameSettings(
 		require(wrongCambioPenalty >= 0, "wrongCambioPenalty must not be negative");
 		require(correctCambioOthersBonus >= 0, "correctCambioOthersBonus must not be negative");
 		require(undealtPenaltyPoints >= 0, "undealtPenaltyPoints must not be negative");
+		require(seating != null, "seating is required");
 	}
 
-	/** The defaults from RULES.md for a game of the given number of rounds. */
+	/** The same settings with the seats in the join order, as most rule tests need an exact table. */
+	public GameSettings(int rounds, int minCircles, int peekSeconds, int stackSeconds, int powerSeconds, int turnSeconds,
+			int wrongCambioPenalty, int correctCambioOthersBonus, int undealtPenaltyPoints) {
+		this(rounds, minCircles, peekSeconds, stackSeconds, powerSeconds, turnSeconds, wrongCambioPenalty,
+				correctCambioOthersBonus, undealtPenaltyPoints, Seating.JOIN_ORDER);
+	}
+
+	/** The defaults from RULES.md for a game of the given number of rounds. A room asks for random seating itself. */
 	public static GameSettings defaults(int rounds) {
-		return new GameSettings(rounds, 1, 8, 5, 12, 60, 20, 10, 50);
+		return new GameSettings(rounds, 1, 8, 5, 12, 60, 20, 10, 50, Seating.JOIN_ORDER);
+	}
+
+	public GameSettings withSeating(Seating newSeating) {
+		return new GameSettings(rounds, minCircles, peekSeconds, stackSeconds, powerSeconds, turnSeconds, wrongCambioPenalty,
+				correctCambioOthersBonus, undealtPenaltyPoints, newSeating);
 	}
 
 	private static void require(boolean ok, String message) {

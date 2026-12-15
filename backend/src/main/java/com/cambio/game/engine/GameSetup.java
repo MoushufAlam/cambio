@@ -24,7 +24,9 @@ public final class GameSetup {
 	/** Start with a given deck (for tests that need exact cards). The random source only picks the starter. */
 	public static Game create(List<String> playerIds, GameSettings settings, Deck deck, RandomGenerator random) {
 		checkPlayers(playerIds);
-		List<PlayerState> players = playerIds.stream().map(PlayerState::new).toList();
+		// R-SETUP-07: unless the host chose the join order, the seats are drawn by lot.
+		List<String> seated = settings.seating() == Seating.JOIN_ORDER ? playerIds : new DeckShuffler(random).shuffle(playerIds);
+		List<PlayerState> players = seated.stream().map(PlayerState::new).toList();
 		deal(players, deck);
 		// R-SETUP-04: the top card flips to start the discard pile; no power, no stack window.
 		Game game = new Game(settings, players, deck, random.nextInt(players.size()));

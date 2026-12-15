@@ -32,6 +32,7 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | T-0016 | 2026-12-15 | 2.3 | INTEGRATION | CLAUDE | PASS | B-0003 | step/2.3 branch |
 | T-0017 | 2026-12-15 | 2.4 | E2E | CLAUDE | PASS | none | step/2.4 branch |
 | T-0018 | 2026-12-16 | 2.4b | E2E | CLAUDE | PASS | none | step/2.4b branch |
+| T-0019 | 2026-12-16 | 2.4d | INTEGRATION | CLAUDE | PASS | none | step/2.4d branch |
 
 ## Templates
 
@@ -409,6 +410,20 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: PASS
 - Bugs raised: none
 - Limits: the real playing screen (cards on a table) is still to come (2.6, Phase 3); the look was checked on a laptop and a tablet screen size in Chromium only.
+
+### T-0019 — Random seating (owner request, R-SETUP-07)
+- Date/time: 2026-12-16
+- Step / phase: 2.4d / Phase 2
+- Type: UNIT, INTEGRATION, FUZZ, E2E
+- Tester: CLAUDE (owner delegated, D-030 and D-040)
+- Command(s) run: `cd backend && ./mvnw test`; `cd frontend && npm run lint`, `npm run typecheck`, `npm test`, `npx playwright test`
+- Counts: backend 265 passed, 0 failed (was 250); frontend unit 31 passed (was 30); Playwright 9 passed, now also checking the seating default and the seating the host picked.
+- What was tested: join order keeps the seats exactly; random start is a fair shuffle (300 seeds: more than 60 different orders, every player can end up in seat 1, same seed gives the same table); dealing and the 52 cards are unaffected; random every round reshuffles each round and announces the new order; the player next in line still starts after a shuffle (4 rounds); the other modes never move seats; the host can switch mode between rounds and the next round uses it; a player who left stays out of play; the REST settings accept and check the seating (unknown name refused, only the host, not during a round); everyone receives SEATS_SHUFFLED and every view shows the same order; the fuzz test plays all three modes (2000 games, 3,887 rounds scored) with the card-count, scoring and leak checks after every action.
+- Existing tests changed: the tests that rig an exact table (GameServiceTest, GameOverTheWireTest) now create their rooms with seating JOIN_ORDER, because a new room defaults to random seats. Nothing was loosened.
+- Mutation checks (each restored, each caught): join order shuffles anyway; the shuffle forgets who starts; random start also reshuffles every round; a new room defaults to join order; the start does not announce the shuffle; a bad seating name is ignored.
+- Result: PASS
+- Bugs raised: none
+- Limits: the seating is visible in the views and events; the table screen that shows the seats around the table is step 2.6 and Phase 3.
 
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10

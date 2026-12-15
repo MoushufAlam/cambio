@@ -3,6 +3,8 @@ package com.cambio.room.service;
 import java.util.List;
 
 import com.cambio.game.engine.GameSettings;
+import com.cambio.game.engine.InvalidGameSetupException;
+import com.cambio.game.engine.Seating;
 import com.cambio.room.dto.PlayerInfo;
 import com.cambio.room.dto.RoomInfoResponse;
 import com.cambio.room.dto.SettingsInfo;
@@ -23,7 +25,7 @@ final class RoomMapper {
 
 	static SettingsInfo info(GameSettings s) {
 		return new SettingsInfo(s.rounds(), s.minCircles(), s.peekSeconds(), s.stackSeconds(), s.powerSeconds(), s.turnSeconds(),
-				s.wrongCambioPenalty(), s.correctCambioOthersBonus(), s.undealtPenaltyPoints());
+				s.wrongCambioPenalty(), s.correctCambioOthersBonus(), s.undealtPenaltyPoints(), s.seating().name());
 	}
 
 	/** Missing fields keep the value they have in {@code base}; invalid values are refused by GameSettings itself. */
@@ -37,7 +39,19 @@ final class RoomMapper {
 				pick(r.turnSeconds(), base.turnSeconds()),
 				pick(r.wrongCambioPenalty(), base.wrongCambioPenalty()),
 				pick(r.correctCambioOthersBonus(), base.correctCambioOthersBonus()),
-				pick(r.undealtPenaltyPoints(), base.undealtPenaltyPoints()));
+				pick(r.undealtPenaltyPoints(), base.undealtPenaltyPoints()),
+				seating(r.seating(), base.seating()));
+	}
+
+	private static Seating seating(String requested, Seating current) {
+		if (requested == null) {
+			return current;
+		}
+		try {
+			return Seating.valueOf(requested);
+		} catch (IllegalArgumentException unknown) {
+			throw new InvalidGameSetupException("seating must be JOIN_ORDER, RANDOM_START or RANDOM_EACH_ROUND");
+		}
 	}
 
 	private static int pick(Integer requested, int current) {

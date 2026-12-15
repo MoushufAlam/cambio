@@ -14,7 +14,7 @@ public final class Game {
 	public static final List<Integer> PEEK_SLOTS = List.of(1, 2);
 
 	private GameSettings settings;
-	private final List<PlayerState> players;
+	private List<PlayerState> players;
 	private final Deck drawPile;
 	private final List<CardInstance> discardPile = new ArrayList<>();
 	private int roundNumber = 1;
@@ -88,6 +88,13 @@ public final class Game {
 
 	public GameSettings settings() {
 		return settings;
+	}
+
+	/** R-SETUP-07: new seat order for the next round; the given player is the one who starts it. */
+	void reseat(List<PlayerState> newOrder, PlayerState starter) {
+		this.players = List.copyOf(newOrder);
+		this.starterIndex = players.indexOf(starter);
+		this.currentPlayerIndex = starterIndex;
 	}
 
 	void setSettings(GameSettings settings) {

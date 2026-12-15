@@ -53,7 +53,8 @@ public final class GameSimulator {
 	/** Plays one game to the end. With audit on, every player's JSON is also checked for leaks after each action. */
 	static Game play(long seed, int players, int rounds, boolean audit, Consumer<String> out) throws Exception {
 		SplittableRandom setupRandom = new SplittableRandom(seed);
-		GameSettings settings = new GameSettings(rounds, 1 + (int) (seed % 2), 8, 5, 12, 60, 20, 10, 50);
+		GameSettings settings = new GameSettings(rounds, 1 + (int) (seed % 2), 8, 5, 12, 60, 20, 10, 50,
+				Seating.values()[(int) (seed % 3)]);
 		Game game = GameSetup.create(GameFixture.ids(players), settings, setupRandom);
 		GameEngine engine = new GameEngine(new SplittableRandom(seed + 1000));
 		RandomLegalBot bot = new RandomLegalBot(engine, new SplittableRandom(seed * 7919 + 1));
@@ -61,7 +62,7 @@ public final class GameSimulator {
 		LeakAuditor auditor = audit ? new LeakAuditor() : null;
 		List<String> tail = new ArrayList<>();
 		int step = 0;
-		out.accept("Game: seed " + seed + ", " + players + " players, " + rounds + " rounds, Cambio after " + settings.minCircles() + " full circle(s)");
+		out.accept("Game: seed " + seed + ", " + players + " players, " + rounds + " rounds, Cambio after " + settings.minCircles() + " full circle(s), seating " + settings.seating());
 		out.accept("Round 1: " + game.currentPlayer().playerId() + " starts; the discard pile starts with the " + CardText.of(game.discardTop()));
 		if (auditor != null) {
 			auditor.roundDealt(game);

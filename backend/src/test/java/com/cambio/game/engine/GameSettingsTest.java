@@ -89,6 +89,14 @@ class GameSettingsTest {
 	}
 
 	@Test
+	@DisplayName("R-SETUP-07 a game must name its seating; the 9-number form means join order")
+	void r_setup_07_seatingIsRequired() {
+		assertThatThrownBy(() -> new GameSettings(3, 1, 8, 5, 12, 60, 20, 10, 50, null)).isInstanceOf(InvalidGameSetupException.class);
+		assertThat(new GameSettings(3, 1, 8, 5, 12, 60, 20, 10, 50).seating()).isEqualTo(Seating.JOIN_ORDER);
+		assertThat(GameSettings.defaults(3).withSeating(Seating.RANDOM_START).seating()).isEqualTo(Seating.RANDOM_START);
+	}
+
+	@Test
 	@DisplayName("R-SCORE-03/04, R-PEN-02 penalty values cannot be negative")
 	void penaltyValuesCannotBeNegative() {
 		assertThatThrownBy(() -> new GameSettings(3, 1, 8, 5, 12, 60, -1, 10, 50))
