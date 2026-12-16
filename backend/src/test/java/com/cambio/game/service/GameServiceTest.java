@@ -199,6 +199,7 @@ class GameServiceTest {
 		drawAndDiscard(asha);
 		timer.running().fire();
 		drawAndDiscard(ravi);   // the QS
+		timer.running().fire();   // R-STACK-08: the stack time comes first
 		assertThat(timer.running().delay).isEqualTo(Duration.ofSeconds(12));
 
 		timer.running().fire();
@@ -328,10 +329,11 @@ class GameServiceTest {
 	private void playToCambio() {
 		for (RoomAccessResponse who : List.of(asha, ravi, meena)) {
 			drawAndDiscard(who);
+			timer.running().fire();
 			if (game().phase() == Phase.AWAITING_POWER) {
 				send(who, Type.SKIP_POWER);
+				timer.running().fire();
 			}
-			timer.running().fire();
 		}
 		send(asha, Type.CALL_CAMBIO);
 	}

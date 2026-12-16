@@ -87,7 +87,6 @@ public final class ViewProjector {
 					actions.add("USE_POWER");
 					actions.add("SKIP_POWER");
 				}
-				addStackIfPossible(game, me, actions);
 			}
 			case STACK_WINDOW -> addStackIfPossible(game, me, actions);
 			default -> {
@@ -113,7 +112,7 @@ public final class ViewProjector {
 		return new HeldCardView(card(game.heldCard().card()), game.isHeldFromDiscard());
 	}
 
-	// R-STACK-08: anyone holding a card may stack while a window is open, also during somebody's power.
+	// R-STACK-01: anyone holding a card may stack while the window is open.
 	private static void addStackIfPossible(Game game, PlayerState me, List<String> actions) {
 		if (game.stackWindow() != null && !me.hand().isEmpty()) {
 			actions.add("STACK");

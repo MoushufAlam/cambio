@@ -1,3 +1,4 @@
+import { rankText } from "./cards";
 import type { CommandPayload, CommandType, PlayerView } from "@/types/game";
 
 /**
@@ -107,14 +108,11 @@ export function prompt(
           : "Click one of your slots to swap the card into it."
         : `${turnOf} is choosing where to put a card.`;
     case "AWAITING_POWER":
-      if (allowed.includes("USE_POWER")) return powerPrompt(view, kingPick);
-      return allowed.includes("STACK")
-        ? `${turnOf} is using a power. You can stack while they do.`
+      return allowed.includes("USE_POWER")
+        ? powerPrompt(view, kingPick)
         : `${turnOf} is using a power.`;
     case "STACK_WINDOW":
-      return allowed.includes("STACK")
-        ? "Stack window: if one of your cards has the same rank as the top discard, press Stack under it. A wrong guess gives you a penalty card."
-        : "Stack window is open.";
+      return stackPrompt(view, me, names);
     case "ROUND_OVER":
       return "The round is over.";
     case "GAME_OVER":
@@ -122,6 +120,21 @@ export function prompt(
     default:
       return me ? "" : "";
   }
+}
+
+/** R-STACK-08: stack time comes first; if a power is owed, say that it unlocks afterwards. */
+function stackPrompt(view: PlayerView, me: string, names: Record<string, string>): string {
+  const stack = view.allowedActions.includes("STACK")
+    ? "If one of your cards has the same rank as the top discard, press Stack under it. A wrong guess gives you a penalty card."
+    : "";
+  const power = view.pendingPower;
+  if (!power) return `Stack time. ${stack}`.trim();
+  const rank = rankText(power.rank);
+  const who =
+    power.playerId === me
+      ? `You can use your ${rank} when it ends.`
+      : `${names[power.playerId] ?? power.playerId} can use their ${rank} when it ends.`;
+  return `Stack time first. ${who} ${stack}`.trim();
 }
 
 function powerPrompt(view: PlayerView, kingPick: number | null): string {

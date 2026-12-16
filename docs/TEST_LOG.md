@@ -484,6 +484,13 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: PASS
 - Bugs raised: none
 
+### T-0025 — Stack first, then the power (D-055)
+- Date: 2026-12-16   Tester: CLAUDE   Branch: step/2.6c-stack-before-power (on top of b60f48e)
+- Counts: backend 315 passed, 0 failed; frontend unit 108 passed; Playwright 22 passed (two-browser test and sandbox test both play the new order); lint, type-check, Prettier clean.
+- One earlier full backend run had a teardown error in LobbySocketTest, not reproduced (B-0005).
+- NOT RUN: a game by hand with two people (postponed by the owner).
+- Result: PASS (automated)
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

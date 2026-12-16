@@ -101,6 +101,8 @@ class PlayerLeftTest {
 		engine.endPeek(game);
 		engine.apply(game, new DrawFromDeck("p1"));
 		engine.apply(game, new DiscardDrawn("p1"));
+		engine.closeStackWindow(game, game.stackWindow().id());   // R-STACK-08: the power unlocks after the stack time
+		assertThat(game.phase()).isEqualTo(Phase.AWAITING_POWER);
 
 		leave("p1");
 
@@ -116,6 +118,7 @@ class PlayerLeftTest {
 		engine.endPeek(game);
 		engine.apply(game, new DrawFromDeck("p1"));
 		engine.apply(game, new DiscardDrawn("p1"));
+		engine.closeStackWindow(game, game.stackWindow().id());
 		engine.apply(game, new Command.UseAce("p1", "p2", 1));
 
 		List<GameEvent> events = leave("p2");

@@ -60,6 +60,14 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 - Fix summary: only GAME_OVER returns early. The fuzz bot now leaves, is timed out by the host, and returns in every phase.
 - Regression test: PlayerLeftTest#r_room_08_b0003_lastButOneLeavesBetweenRounds (failed before the fix)
 
+### B-0005 — LobbySocketTest sometimes fails while closing its sockets
+- Severity: S3 (test only, so far)
+- Status: OPEN
+- Found: 2026-12-16 by CLAUDE, one full backend run while working on D-055
+- What happened: `r_sec_03_foreignSubscriptionsAreRefused` errored in its teardown (`closeSockets`, MessageDelivery exception). The same class then passed 3 times alone and the full suite passed (315/315) with no change.
+- Suspected area: guess, a race between the server closing a refused socket and the test closing it.
+- Regression test: none yet.
+
 ### B-0004 — A second click on a slot becomes a wrong stack and deals penalty cards
 - Severity: S2
 - Status: FIXED (tests green; owner to confirm by playing)

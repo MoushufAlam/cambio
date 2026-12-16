@@ -169,15 +169,10 @@ public final class Game {
 		this.emptiedHandPlayerId = playerId;
 	}
 
-	/** Opens the window that runs after the player's part of the turn is done. */
+	/** Opens a window for the rank on top of the discard pile. */
 	StackWindow openStackWindow() {
-		this.phase = Phase.STACK_WINDOW;
-		return newStackWindow();
-	}
-
-	/** R-STACK-08: opens a window for the rank on top of the discard pile and leaves the phase alone, so a power can run beside it. */
-	StackWindow newStackWindow() {
 		this.stackWindow = new StackWindow(++lastWindowId, discardTop().card().rank());
+		this.phase = Phase.STACK_WINDOW;
 		return stackWindow;
 	}
 
@@ -190,9 +185,9 @@ public final class Game {
 		return players.stream().filter(p -> !p.hasLeft()).count();
 	}
 
-	void startPower(PendingPower power) {
+	/** R-STACK-08: the power is owed to the current player but stays locked until the stack time is over. */
+	void queuePower(PendingPower power) {
 		this.pendingPower = power;
-		this.phase = Phase.AWAITING_POWER;
 	}
 
 	void updatePower(PendingPower power) {

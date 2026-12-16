@@ -10,14 +10,14 @@ Claude Code: update this file at the end of every session. It is how the project
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
 - **Branches:** `main` holds everything up to 2.4 and is pushed to https://github.com/MoushufAlam/cambio (public, owner's choice, D-043).
-- **Latest commit:** see `git log -1` on `main`. Backend 314 tests, frontend 107 unit and 22 browser tests pass.
+- **Latest commit:** see `git log -1` on `main`. Backend 315 tests, frontend 108 unit and 22 browser tests pass.
 - **Latest tag:** `v0.1-engine`
 
 ## Next action (exact)
 
 **Recommended model:** opusplan for 2.7 (many scripted browser scenarios); opus if a scenario needs a rule decision.
 
-Open: the owner gave a new ordering for stacking and powers ("first stacking is done then power can be used if possible"); confirm the exact meaning before changing R-STACK-08. The manual two-person round for 2.6 is postponed. The sandbox is at http://localhost:3000/sandbox. Paste this to continue:
+The manual two-person round for 2.6 is postponed. The sandbox is at http://localhost:3000/sandbox. Paste this to continue:
 
 ```
 Start step 2.7 (multi-browser E2E tests) from docs/plan/PHASE_2_MULTIPLAYER.md.

@@ -65,10 +65,12 @@ class CambioScoringTest {
 			String who = game.currentPlayer().playerId();
 			engine.apply(game, new DrawFromDeck(who));
 			engine.apply(game, new DiscardDrawn(who));
+			engine.closeStackWindow(game, game.stackWindow().id());
+			// R-STACK-08: a power unlocks after the stack time, and a second stack time follows it.
 			if (game.phase() == Phase.AWAITING_POWER) {
 				engine.apply(game, new Command.SkipPower(who));
+				engine.closeStackWindow(game, game.stackWindow().id());
 			}
-			engine.closeStackWindow(game, game.stackWindow().id());
 		}
 	}
 

@@ -22,19 +22,33 @@ import com.cambio.game.engine.IllegalCommandException.Reason;
  */
 final class PowerResolver {
 
-	/** R-TURN-06: starts the power of a card that was just thrown by a normal action. True if the player now has a power to use. */
-	boolean begin(Game game, CardInstance thrown, List<GameEvent> events) {
+	/** R-TURN-06: if a card just thrown by a normal action has a power, owes that power to the player. It stays locked for now. */
+	void queue(Game game, CardInstance thrown, List<GameEvent> events) {
 		Rank rank = thrown.card().rank();
 		if (rank != Rank.ACE && rank != Rank.JACK && rank != Rank.QUEEN && rank != Rank.KING) {
-			return false;
+			return;
 		}
 		PlayerState actor = game.currentPlayer();
 		if (!hasTarget(game, actor, rank)) {
 			// R-POWER-08: nothing to target, so the power is skipped automatically.
 			events.add(new PowerSkipped(actor.playerId(), rank, PowerSkipReason.NO_TARGET));
+			return;
+		}
+		game.queuePower(PendingPower.of(rank, actor.playerId()));
+	}
+
+	/**
+	 * R-STACK-08: the stack time is over, so the owed power unlocks if it is still possible. False if the
+	 * player went away or left, or nothing is left to target; the power is then gone.
+	 */
+	boolean unlock(Game game, List<GameEvent> events) {
+		PlayerState actor = game.currentPlayer();
+		Rank rank = game.pendingPower().rank();
+		if (actor.hasLeft() || actor.isAway() || !stillUsable(game)) {
+			skip(game, PowerSkipReason.NO_TARGET, events);
 			return false;
 		}
-		game.startPower(PendingPower.of(rank, actor.playerId()));
+		game.setPhase(Phase.AWAITING_POWER);
 		events.add(new PowerStarted(actor.playerId(), rank));
 		return true;
 	}

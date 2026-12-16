@@ -185,17 +185,27 @@ describe("step 2.6 the table in each state", () => {
     expect(onCommand).toHaveBeenCalledTimes(1);
   });
 
-  it("R-STACK-08 during a Queen power my slots offer both: look at the card, or stack it", async () => {
-    const { onCommand } = setup({
-      phase: "AWAITING_POWER",
-      allowedActions: ["USE_POWER", "SKIP_POWER", "STACK"],
+  it("R-STACK-08 stack time after a Queen is thrown: I can stack, and my power is locked until it ends", () => {
+    setup({
+      phase: "STACK_WINDOW",
+      allowedActions: ["STACK"],
       stackWindow: { id: 4, rank: "QUEEN" },
       pendingPower: { rank: "QUEEN", playerId: "p_0", viewedPlayerId: null, viewedSlot: 0 },
     });
-    await userEvent.click(screen.getByRole("button", { name: "Stack slot 2" }));
-    expect(onCommand).toHaveBeenLastCalledWith("STACK", { slot: 2, windowId: 4 });
-    await userEvent.click(screen.getByRole("button", { name: "Look at your slot 2" }));
-    expect(onCommand).toHaveBeenLastCalledWith("USE_POWER", { slot: 2 });
+    expect(screen.getByRole("status")).toHaveTextContent("You can use your Queen when it ends");
+    expect(screen.getByRole("button", { name: "Stack slot 2" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: /Look at your slot/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Skip the power" })).toBeNull();
+  });
+
+  it("R-STACK-08 once the power is unlocked the slots are for the power and nobody is offered Stack", () => {
+    setup({
+      phase: "AWAITING_POWER",
+      allowedActions: ["USE_POWER", "SKIP_POWER"],
+      pendingPower: { rank: "QUEEN", playerId: "p_0", viewedPlayerId: null, viewedSlot: 0 },
+    });
+    expect(screen.getByRole("button", { name: "Look at your slot 2" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Stack slot/ })).toBeNull();
   });
 
   it("R-CAMBIO-04 round over: every hand is listed and only the host can start the next round", async () => {

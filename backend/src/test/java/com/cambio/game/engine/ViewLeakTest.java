@@ -147,6 +147,8 @@ class ViewLeakTest {
 		check("p1 throws the Queen", Set.of());
 
 		// Queen power: only p1 sees their own slot 3 (R-POWER-03).
+		lastEvents = engine.closeStackWindow(game, game.stackWindow().id());   // R-STACK-08: stack time first
+		afterEvents();
 		act(new UseQueen("p1", 3));
 		check("p1 views own slot 3", cards("8S"), Set.of(), Set.of());
 		checkViewOnly("p1 views own slot 3 (view without events)", cards("8S"), Set.of(), Set.of());
@@ -173,6 +175,8 @@ class ViewLeakTest {
 		act(new DrawFromDeck("p2"));
 		check("p2 draws the Ace", Set.of(), cards("AS"), Set.of());
 		act(new DiscardDrawn("p2"));
+		lastEvents = engine.closeStackWindow(game, game.stackWindow().id());   // R-STACK-08: stack time first
+		afterEvents();
 		act(new UseAce("p2", "p3", 2));
 		check("p2 views p3's slot 2", Set.of(), cards("7S"), Set.of());
 		act(new AceSwap("p2", 4));
@@ -184,6 +188,8 @@ class ViewLeakTest {
 		act(new DrawFromDeck("p3"));
 		check("p3 draws the King", Set.of(), Set.of(), cards("KS"));
 		act(new DiscardDrawn("p3"));
+		lastEvents = engine.closeStackWindow(game, game.stackWindow().id());   // R-STACK-08: stack time first
+		afterEvents();
 		act(new SkipPower("p3"));
 		check("King skipped", Set.of());
 		lastEvents = engine.closeStackWindow(game, game.stackWindow().id());
@@ -203,6 +209,8 @@ class ViewLeakTest {
 		afterEvents();
 		act(new DrawFromDeck("p1"));
 		act(new DiscardDrawn("p1"));
+		lastEvents = engine.closeStackWindow(game, game.stackWindow().id());   // R-STACK-08: stack time first
+		afterEvents();
 		act(new UseQueen("p1", 3));
 		checkViewOnly("window open, 0 s used: p1 still sees the card (R-POWER-09 lets them stack it)", cards("8S"), Set.of(), Set.of());
 		clock.advance(Duration.ofSeconds(2));
@@ -266,6 +274,8 @@ class ViewLeakTest {
 		afterEvents();
 		act(new DrawFromDeck("p1"));
 		act(new DiscardDrawn("p1"));
+		lastEvents = engine.closeStackWindow(game, game.stackWindow().id());   // R-STACK-08: stack time first
+		afterEvents();
 		act(new UseQueen("p1", 3));
 		String p1 = payload("p1");
 		String p2 = payload("p2");

@@ -233,11 +233,10 @@ public final class GameEngine {
 			events.add(new WrongStackRevealed(player.playerId(), slot.index(), card));
 			givePenalty(game, player, events);
 		}
-		endPowerIfItLostItsTarget(game, events);
 		return events;
 	}
 
-	/** A stack, or a player leaving, can take away what a running power needs; the power then ends like R-POWER-08. */
+	/** A player leaving can take away what a running power needs; the power then ends like R-POWER-08. */
 	private boolean endPowerIfItLostItsTarget(Game game, List<GameEvent> events) {
 		if (game.phase() != Phase.AWAITING_POWER || powers.stillUsable(game)) {
 			return false;
@@ -275,8 +274,6 @@ public final class GameEngine {
 		if (game.stackWindow() == null || game.stackWindow().id() != windowId) {
 			throw new IllegalCommandException(Reason.STALE_WINDOW);
 		}
-		// R-STACK-08: the window that runs beside a power ends with the power, never by itself.
-		requirePhase(game, Phase.STACK_WINDOW);
 		game.clearStackWindow();
 		List<GameEvent> events = new ArrayList<>();
 		events.add(new StackWindowClosed(windowId));
@@ -284,7 +281,7 @@ public final class GameEngine {
 			String emptier = game.emptiedHandPlayerId();
 			events.add(new RoundEndedByEmptyHand(emptier));
 			endRound(game, emptier, Cause.EMPTY_HAND, events);
-		} else {
+		} else if (game.pendingPower() == null || !powers.unlock(game, events)) {
 			startNextTurn(game, events);
 		}
 		return events;
@@ -484,13 +481,9 @@ public final class GameEngine {
 	}
 
 	// R-TURN-06: a card put on the discard pile by a normal action gives its power, even a swapped-out unknown card.
-	// R-STACK-08: stacking is open at once, also while the power is being used. When the power is finished a fresh
-	// window runs for the normal stack time, and only then does the turn pass.
+	// R-STACK-08: stack time comes first. An owed power unlocks when it closes, and a second stack time follows the power.
 	private void afterNormalDiscard(Game game, CardInstance discarded, List<GameEvent> events) {
-		if (powers.begin(game, discarded, events)) {
-			announce(game.newStackWindow(), events);
-			return;
-		}
+		powers.queue(game, discarded, events);
 		finishAction(game, events);
 	}
 
@@ -501,10 +494,7 @@ public final class GameEngine {
 	}
 
 	private void openStackWindow(Game game, List<GameEvent> events) {
-		announce(game.openStackWindow(), events);
-	}
-
-	private static void announce(StackWindow window, List<GameEvent> events) {
+		StackWindow window = game.openStackWindow();
 		events.add(new StackWindowOpened(window.id(), window.rank()));
 	}
 

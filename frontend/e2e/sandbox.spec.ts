@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.use({ viewport: { width: 1500, height: 1100 } });
 
 test.describe("the dev sandbox page", () => {
-  test("R-STACK-08 one page, chosen cards: player 1 throws a Queen and player 2 stacks a Queen while the power waits", async ({
+  test("R-STACK-08 one page, chosen cards: player 1 throws a Queen, player 2 stacks a Queen first, then the power unlocks", async ({
     page,
   }) => {
     await page.goto("/sandbox");
@@ -25,16 +25,20 @@ test.describe("the dev sandbox page", () => {
     await expect(one.getByText(/You hold: Queen of/)).toBeVisible();
     await one.getByRole("button", { name: "Throw it away" }).click();
 
-    // The power is waiting for player 1, and player 2 can already stack.
-    await expect(one.getByRole("button", { name: "Skip the power" })).toBeVisible();
+    // Stack time first: player 2 can stack, and player 1's power is locked.
+    await expect(one.getByText(/You can use your Queen when it ends/)).toBeVisible();
+    await expect(one.getByRole("button", { name: "Skip the power" })).toHaveCount(0);
     await two.getByRole("button", { name: "Stack slot 1" }).click();
     await expect(two.getByTestId("discard-top")).toHaveText("Queen of Spades");
-    await expect(two.getByRole("button", { name: "Stack slot 1" })).toHaveCount(0);
-    await expect(one.getByRole("button", { name: "Skip the power" })).toBeVisible();
 
-    // Nothing moves on by itself; Time's up ends the power, then the window, and it is player 2's turn.
+    // Time's up ends the stack time, and the power unlocks.
     await page.getByRole("button", { name: "Time's up" }).click();
-    await expect(one.getByRole("button", { name: "Skip the power" })).toHaveCount(0);
+    await expect(one.getByRole("button", { name: "Skip the power" })).toBeVisible();
+    await expect(two.getByRole("button", { name: /^Stack slot/ })).toHaveCount(0);
+
+    // After the power there is a second stack time, and then it is player 2's turn.
+    await one.getByRole("button", { name: "Skip the power" }).click();
+    await expect(two.getByRole("button", { name: "Stack slot 2" })).toBeVisible();
     await page.getByRole("button", { name: "Time's up" }).click();
     await expect(two.getByRole("button", { name: "Draw a card" })).toBeVisible();
 

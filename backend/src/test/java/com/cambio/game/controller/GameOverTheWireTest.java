@@ -168,6 +168,7 @@ class GameOverTheWireTest {
 		// Ravi throws the Jack and looks at Meena's slot 3: only he learns it is the 10 of spades.
 		play(table, ravi, "DRAW_DECK", null);
 		play(table, ravi, "DISCARD", null);
+		timeUp(table);   // R-STACK-08: the stack time comes first, then the power unlocks
 		play(table, ravi, "USE_POWER", Map.of("targetPlayerId", meena.who.playerId(), "targetSlot", 3));
 		Set<String> everyone = cards("8H", "8S", "3S", "JS");
 		assertThat(everyCardEverSent(asha)).isEqualTo(plus(everyone, cards("2S", "5S", "9D")));
