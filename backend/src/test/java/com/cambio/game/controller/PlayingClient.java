@@ -79,8 +79,13 @@ final class PlayingClient extends StompSessionHandlerAdapter {
 	}
 
 	void close() {
-		if (session.isConnected()) {
-			session.disconnect();
+		// B-0005: the server can close the socket between the check and the disconnect.
+		try {
+			if (session.isConnected()) {
+				session.disconnect();
+			}
+		} catch (org.springframework.messaging.MessageDeliveryException alreadyClosedByTheServer) {
+			// nothing left to close
 		}
 	}
 

@@ -491,6 +491,17 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - NOT RUN: a game by hand with two people (postponed by the owner).
 - Result: PASS (automated)
 
+### T-0026 — Multi-browser E2E tests (step 2.7)
+- Date: 2026-12-16   Tester: CLAUDE   Branch: step/2.7-e2e (base 951a7b5)
+- Commands: `cd backend && ./mvnw test` (3 times); `cd frontend && npx playwright test` (3 times in a row, production build, real backend, dev profile, 1 worker, no retries)
+- Counts: backend 316 passed, 0 failed, in each of 3 runs; Playwright 36 passed, 0 failed, 0 flaky, in each of 3 runs (1.1, 1.3, 1.5 min).
+- New: e2e/game.spec.ts, 14 scenarios with one browser per player and chosen cards: 3-player correct Cambio; wrong Cambio on a tie; automatic Cambio by emptied hand; correct stack; wrong stack; 4 players with three stacking at once; Queen, Jack, Ace, King; Queen shows a Queen then stack it; draw pile runs out and reshuffles; 2-round game with final ranking; host leaves mid-lobby.
+- Sandbox got two options for this (dev/test only): choose the draw pile, choose the number of rounds.
+- Flaky test found and fixed at its cause: B-0005.
+- HTML report: frontend/playwright-report (not in git), open with `npx playwright show-report`. Traces of failures go to frontend/test-results (not in git).
+- Result: PASS
+- Bugs raised: none new
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

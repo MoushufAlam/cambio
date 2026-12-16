@@ -9,7 +9,8 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
   workers: 1,
-  reporter: [["list"]],
+  // The HTML report lands in frontend/playwright-report (not in git): npx playwright show-report
+  reporter: [["list"], ["html", { open: "never" }]],
   use: { baseURL: "http://localhost:3000", trace: "retain-on-failure" },
   webServer: [
     {

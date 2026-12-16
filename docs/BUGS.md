@@ -62,8 +62,8 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 
 ### B-0005 — LobbySocketTest sometimes fails while closing its sockets
 - Severity: S3 (test only, so far)
-- Status: OPEN
-- Found: 2026-12-16 by CLAUDE, one full backend run while working on D-055
+- Status: FIXED (2026-12-16, step 2.7). Root cause: the test teardown checked `isConnected()` and then called `disconnect()`; these tests make the server close the socket, and it could close between the two calls. Fix: the teardown (and PlayingClient.close) ignores MessageDeliveryException on disconnect. No assertion changed. Three full backend runs green after the fix.
+- Found: 2026-12-16 by CLAUDE, one full backend run while working on D-055; seen again the same day in step 2.7
 - What happened: `r_sec_03_foreignSubscriptionsAreRefused` errored in its teardown (`closeSockets`, MessageDelivery exception). The same class then passed 3 times alone and the full suite passed (315/315) with no change.
 - Suspected area: guess, a race between the server closing a refused socket and the test closing it.
 - Regression test: none yet.

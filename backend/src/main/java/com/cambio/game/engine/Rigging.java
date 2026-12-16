@@ -17,10 +17,12 @@ public final class Rigging {
 	 * A game where each player holds the given cards and the given card starts the discard pile. A null
 	 * means "any card". The first player starts and the peek is still to come.
 	 *
-	 * @param hands five entries per player, in seat order
+	 * @param hands    five entries per player, in seat order
+	 * @param drawPile the whole draw pile, top first; the cards not used anywhere then lie under the discard top,
+	 *                 where a reshuffle finds them. Null means every remaining card, shuffled.
 	 */
 	public static Game deal(List<String> playerIds, GameSettings settings, List<List<Card>> hands, Card discardTop,
-			RandomGenerator random) {
+			List<Card> drawPile, RandomGenerator random) {
 		if (hands.size() != playerIds.size() || hands.stream().anyMatch(h -> h.size() != GameSetup.CARDS_PER_PLAYER)) {
 			throw new InvalidGameSetupException("Every player needs exactly 5 entries");
 		}
@@ -29,6 +31,7 @@ public final class Rigging {
 		List<List<CardInstance>> named = hands.stream()
 				.map(hand -> hand.stream().map(card -> card == null ? null : take(rest, card)).toList()).toList();
 		CardInstance top = discardTop == null ? null : take(rest, discardTop);
+		List<CardInstance> pile = drawPile == null ? null : drawPile.stream().map(card -> take(rest, card)).toList();
 		List<PlayerState> players = playerIds.stream().map(PlayerState::new).toList();
 		for (int p = 0; p < players.size(); p++) {
 			for (CardInstance card : named.get(p)) {
@@ -36,7 +39,10 @@ public final class Rigging {
 			}
 		}
 		CardInstance first = top != null ? top : rest.remove(0);
-		Game game = new Game(settings, players, new Deck(rest), 0);
+		Game game = new Game(settings, players, new Deck(pile == null ? rest : pile), 0);
+		if (pile != null) {
+			rest.forEach(game::putOnDiscard);
+		}
 		game.putOnDiscard(first);
 		return game;
 	}

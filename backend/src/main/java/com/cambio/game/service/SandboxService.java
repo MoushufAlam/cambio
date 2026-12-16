@@ -33,6 +33,8 @@ import com.cambio.room.service.RoomService;
 @Profile({"dev", "test"})
 public class SandboxService {
 
+	private static final int DEFAULT_ROUNDS = 5;
+
 	private final RoomService rooms;
 	private final GameService games;
 
@@ -46,19 +48,21 @@ public class SandboxService {
 		List<List<Card>> hands = request.hands().stream()
 				.map(hand -> hand.stream().map(SandboxService::parse).toList()).toList();
 		Card discardTop = parse(request.discardTop());
+		List<Card> drawPile = request.drawPile() == null ? null : request.drawPile().stream().map(SandboxService::parse).toList();
+		int rounds = request.rounds() == null ? DEFAULT_ROUNDS : request.rounds();
 		List<String> placeholders = new ArrayList<>();
 		for (int i = 0; i < hands.size(); i++) {
 			placeholders.add("check" + i);
 		}
-		deal(placeholders, hands, discardTop);
+		deal(placeholders, hands, discardTop, drawPile, rounds);
 
-		Room room = seatPlayers(hands.size());
+		Room room = seatPlayers(hands.size(), rounds);
 		List<Seat> seats = room.seats();
 		String code = room.code();
 		List<String> ids = seats.stream().map(Seat::playerId).toList();
 		Map<String, String> names = new LinkedHashMap<>();
 		seats.forEach(s -> names.put(s.playerId(), s.name()));
-		games.installSandbox(code, new GameSession(new GameEngine(new SplittableRandom()), deal(ids, hands, discardTop), names));
+		games.installSandbox(code, new GameSession(new GameEngine(new SplittableRandom()), deal(ids, hands, discardTop, drawPile, rounds), names));
 		return new SandboxResponse(code, seats);
 	}
 
@@ -77,8 +81,8 @@ public class SandboxService {
 	private record Room(String code, List<Seat> seats) {
 	}
 
-	private Room seatPlayers(int count) {
-		SettingsRequest settings = new SettingsRequest(5, null, null, null, null, 0, null, null, null, Seating.JOIN_ORDER.name());
+	private Room seatPlayers(int count, int rounds) {
+		SettingsRequest settings = new SettingsRequest(rounds, null, null, null, null, 0, null, null, null, Seating.JOIN_ORDER.name());
 		RoomAccessResponse host = rooms.createRoom(new CreateRoomRequest("Player 1", settings));
 		List<Seat> seats = new ArrayList<>();
 		seats.add(new Seat("Player 1", host.playerId(), host.token()));
@@ -89,9 +93,10 @@ public class SandboxService {
 		return new Room(host.code(), seats);
 	}
 
-	private static com.cambio.game.engine.Game deal(List<String> ids, List<List<Card>> hands, Card discardTop) {
+	private static com.cambio.game.engine.Game deal(List<String> ids, List<List<Card>> hands, Card discardTop,
+			List<Card> drawPile, int rounds) {
 		try {
-			return Rigging.deal(ids, GameSettings.defaults(5), hands, discardTop, new SplittableRandom());
+			return Rigging.deal(ids, GameSettings.defaults(rounds), hands, discardTop, drawPile, new SplittableRandom());
 		} catch (InvalidGameSetupException bad) {
 			throw new ValidationFailedException(bad.getMessage());
 		}

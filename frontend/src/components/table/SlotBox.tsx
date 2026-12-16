@@ -34,6 +34,7 @@ export function SlotBox({
         type="button"
         onClick={onClick}
         aria-label={action.label}
+        data-slot={slot.slot}
         className={`${classes} cursor-pointer hover:ring-4 hover:ring-gold-300`}
       >
         {number}
@@ -42,7 +43,7 @@ export function SlotBox({
     );
   }
   return (
-    <div className={classes}>
+    <div className={classes} data-slot={slot.slot}>
       {number}
       <span>{content}</span>
     </div>

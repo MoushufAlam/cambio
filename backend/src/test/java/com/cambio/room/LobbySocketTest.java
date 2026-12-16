@@ -12,7 +12,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.messaging.MessageDeliveryException;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.messaging.simp.stomp.StompSession;
 
 import com.cambio.room.dto.CreateRoomRequest;
 import com.cambio.room.dto.JoinRoomRequest;
@@ -38,7 +40,18 @@ class LobbySocketTest {
 	@AfterEach
 	void closeSockets() {
 		opened.stream().filter(p -> p.connected.isDone() && !p.connected.isCompletedExceptionally())
-				.map(p -> p.connected.join()).filter(s -> s.isConnected()).forEach(s -> s.disconnect());
+				.map(p -> p.connected.join()).forEach(LobbySocketTest::disconnectQuietly);
+	}
+
+	// B-0005: several tests make the server close the socket, and it can do so between any check and the disconnect.
+	private static void disconnectQuietly(StompSession session) {
+		try {
+			if (session.isConnected()) {
+				session.disconnect();
+			}
+		} catch (MessageDeliveryException alreadyClosedByTheServer) {
+			// nothing left to close
+		}
 	}
 
 	private static SettingsRequest rounds(int rounds) {

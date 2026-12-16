@@ -5,22 +5,22 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 2.6 (table UI) and the dev sandbox are merged to main on the owner's instruction. 2.6 is not DONE yet: the owner's two-person manual round is postponed until someone can play with them. Next is 2.7.
+- **Step:** 2.7 (multi-browser E2E) DONE. 2.6 is merged, its two-person manual round is still postponed until someone can play with the owner.
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
 - **Branches:** `main` holds everything up to 2.4 and is pushed to https://github.com/MoushufAlam/cambio (public, owner's choice, D-043).
-- **Latest commit:** see `git log -1` on `main`. Backend 315 tests, frontend 108 unit and 22 browser tests pass.
+- **Latest commit:** see `git log -1` on `main`. Backend 316 tests, frontend 108 unit and 36 browser tests pass.
 - **Latest tag:** `v0.1-engine`
 
 ## Next action (exact)
 
-**Recommended model:** opusplan for 2.7 (many scripted browser scenarios); opus if a scenario needs a rule decision.
+**Recommended model:** opusplan.
 
 The manual two-person round for 2.6 is postponed. The sandbox is at http://localhost:3000/sandbox. Paste this to continue:
 
 ```
-Start step 2.7 (multi-browser E2E tests) from docs/plan/PHASE_2_MULTIPLAYER.md.
+Start the next step after 2.7 from docs/plan/PHASE_2_MULTIPLAYER.md.
 ```
 
 Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase 0 exit).
@@ -69,7 +69,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 2.5 | Lobby UI and socket client | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-16 | T-0020. Merged. |
 | 2.5b | Kick, lock, leave button, reconnect countdown (owner request) | DONE | Claude | 2026-12-16 | T-0021, R-ROOM-10, D-050, D-051. Merged. |
 | 2.6 | Table UI (functional, plain) | MERGED, MANUAL TEST POSTPONED | Claude | 2026-12-16 | T-0022, T-0023, T-0024, D-052 to D-054. Owner said merge; their round with a second person is still to do. |
-| 2.7 | Multi-browser E2E tests | TODO | | | |
+| 2.7 | Multi-browser E2E tests | DONE | Claude | 2026-12-16 | T-0026. 14 scenarios, suite green 3 times in a row. |
 | 2.8 | Make it reachable for friends | TODO | | | |
 | 2.9 | Structured playtests | TODO | | | |
 | 2.10 | Phase 2 exit | TODO | | | |

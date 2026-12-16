@@ -66,6 +66,24 @@ class SandboxApiTest {
 		}
 
 		@Test
+		@DisplayName("R-SEC-05 the draw pile and the number of rounds can be chosen; a card cannot be in two places")
+		void r_sec_05_chosenDrawPileAndRounds() throws Exception {
+			String hands = "\"hands\":[" + ANY + "," + ANY + "]";
+			String response = mvc.perform(post("/dev/sandbox").contentType(MediaType.APPLICATION_JSON)
+					.content("{" + hands + ",\"drawPile\":[\"TWO_HEARTS\"],\"rounds\":2}"))
+					.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			String code = JsonPath.read(response, "$.code");
+			mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/rooms/" + code))
+					.andExpect(jsonPath("$.settings.rounds").value(2));
+			mvc.perform(post("/dev/sandbox/" + code + "/next-card").param("rank", "TWO")).andExpect(status().isNoContent());
+			mvc.perform(post("/dev/sandbox/" + code + "/next-card").param("rank", "THREE")).andExpect(status().isBadRequest());
+
+			mvc.perform(post("/dev/sandbox").contentType(MediaType.APPLICATION_JSON)
+					.content("{" + hands + ",\"discardTop\":\"TWO_HEARTS\",\"drawPile\":[\"TWO_HEARTS\"]}"))
+					.andExpect(status().isBadRequest());
+		}
+
+		@Test
 		@DisplayName("R-SEC-05 sandbox controls do nothing to a normal room")
 		void r_sec_05_controlsRefuseANormalRoom() throws Exception {
 			String response = mvc.perform(post("/api/rooms").contentType(MediaType.APPLICATION_JSON)
