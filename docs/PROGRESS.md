@@ -5,22 +5,22 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 2.5 and 2.5b done; 2.6 (table UI) is BUILT and tested by Claude, owner's first manual round found B-0004 and a rule change (D-053), both fixed, waiting for the owner's re-test (branch `step/2.6-table-ui`, not merged yet)
+- **Step:** 2.6 (table UI) and the dev sandbox are merged to main on the owner's instruction. 2.6 is not DONE yet: the owner's two-person manual round is postponed until someone can play with them. Next is 2.7.
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
 - **Branches:** `main` holds everything up to 2.4 and is pushed to https://github.com/MoushufAlam/cambio (public, owner's choice, D-043).
-- **Latest commit:** see `git log -1` on `main`. Backend 295 tests, frontend 83 unit and 19 browser tests pass.
+- **Latest commit:** see `git log -1` on `main`. Backend 314 tests, frontend 107 unit and 22 browser tests pass.
 - **Latest tag:** `v0.1-engine`
 
 ## Next action (exact)
 
 **Recommended model:** opusplan for 2.7 (many scripted browser scenarios); opus if a scenario needs a rule decision.
 
-Waiting on the owner: play one round by hand at http://localhost:3000 (backend 8080) with two browser profiles (rounds = 1, 2 players): peek, draw, swap, throw a power card and use it, stack correctly, stack wrongly, call Cambio, read the scores. Report with the REPORT template; anything that feels like a dead end is a bug. After that, Claude merges step 2.6 and paste this to continue:
+Open: the owner gave a new ordering for stacking and powers ("first stacking is done then power can be used if possible"); confirm the exact meaning before changing R-STACK-08. The manual two-person round for 2.6 is postponed. The sandbox is at http://localhost:3000/sandbox. Paste this to continue:
 
 ```
-Step 2.6 manual test is done (result in docs/TEST_LOG.md). Merge step 2.6 and start step 2.7 (multi-browser E2E tests) from docs/plan/PHASE_2_MULTIPLAYER.md.
+Start step 2.7 (multi-browser E2E tests) from docs/plan/PHASE_2_MULTIPLAYER.md.
 ```
 
 Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase 0 exit).
@@ -68,7 +68,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 2.4 | Frontend scaffold and device gate | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-15 | T-0017. Merged. |
 | 2.5 | Lobby UI and socket client | DONE | Claude (owner delegated, D-030, D-040) | 2026-12-16 | T-0020. Merged. |
 | 2.5b | Kick, lock, leave button, reconnect countdown (owner request) | DONE | Claude | 2026-12-16 | T-0021, R-ROOM-10, D-050, D-051. Merged. |
-| 2.6 | Table UI (functional, plain) | BUILT, WAITING FOR OWNER | Claude | 2026-12-16 | T-0022, D-052. Needs your manual round (Manual verify: YES), then it is merged. |
+| 2.6 | Table UI (functional, plain) | MERGED, MANUAL TEST POSTPONED | Claude | 2026-12-16 | T-0022, T-0023, T-0024, D-052 to D-054. Owner said merge; their round with a second person is still to do. |
 | 2.7 | Multi-browser E2E tests | TODO | | | |
 | 2.8 | Make it reachable for friends | TODO | | | |
 | 2.9 | Structured playtests | TODO | | | |
