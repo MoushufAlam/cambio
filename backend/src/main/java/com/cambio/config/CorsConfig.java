@@ -22,5 +22,10 @@ public class CorsConfig implements WebMvcConfigurer {
 				.allowedMethods("GET", "POST", "PUT")
 				.allowedHeaders("Content-Type", "X-Player-Token")
 				.maxAge(3600);
+		// The sandbox page. Its endpoints exist only under dev and test; in prod this path has no handler.
+		registry.addMapping("/dev/sandbox/**")
+				.allowedOrigins(allowedOrigins)
+				.allowedMethods("POST")
+				.allowedHeaders("Content-Type");
 	}
 }

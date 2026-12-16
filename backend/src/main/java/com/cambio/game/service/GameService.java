@@ -211,6 +211,9 @@ public class GameService {
 			if (session == null || session.game().phase() == Phase.GAME_OVER || !isActiveSeat(session, playerId)) {
 				return null;
 			}
+			if (session.manualTimers() && type != RoomEvent.Type.PLAYER_LEFT) {
+				return null;
+			}
 			switch (type) {
 				case PLAYER_LEFT -> {
 					session.cancelGrace(playerId);
@@ -323,6 +326,39 @@ public class GameService {
 		return List.of();
 	}
 
+	// ---------- dev sandbox (only reachable through DevSandboxController, which exists under dev and test) ----------
+
+	/** Puts a prepared game into the room, past its peek, with every timer off. */
+	void installSandbox(String code, GameSession session) {
+		rooms.withRoom(code, room -> {
+			session.useManualTimers();
+			room.setGame(session);
+			publish(room, TIMER, "SANDBOX_START", null, session.engine().endPeek(session.game()));
+			return null;
+		});
+	}
+
+	/** Does what the timer would do now: ends the power, or closes the stack window. */
+	void sandboxTimeUp(String code) {
+		rooms.withRoom(code, room -> {
+			GameSession session = requireSandbox(room);
+			publish(room, TIMER, "SANDBOX_TIME_UP", null, expire(session));
+			return null;
+		});
+	}
+
+	<T> T withSandboxGame(String code, java.util.function.Function<Game, T> action) {
+		return rooms.withRoom(code, room -> action.apply(requireSandbox(room).game()));
+	}
+
+	private static GameSession requireSandbox(Room room) {
+		GameSession session = requireGame(room);
+		if (!session.manualTimers()) {
+			throw new ValidationFailedException("this room is not a sandbox");
+		}
+		return session;
+	}
+
 	// ---------- reading ----------
 
 	/** The player's current picture, for a browser that just connected. Empty if they are not in a game. */
@@ -353,7 +389,7 @@ public class GameService {
 			session.setTimer(waitId, null, () -> { });
 			return;
 		}
-		int seconds = secondsFor(session.game());
+		int seconds = session.manualTimers() ? 0 : secondsFor(session.game());
 		if (seconds == 0) {
 			session.setTimer(waitId, null, () -> { });
 			return;

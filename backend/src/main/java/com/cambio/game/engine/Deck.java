@@ -32,6 +32,17 @@ public final class Deck {
 		return cards.remove(0);
 	}
 
+	/** Dev sandbox only (see {@link Rigging}): moves the first card of this rank to the top. False if there is none. */
+	boolean moveToTop(Rank rank) {
+		for (int i = 0; i < cards.size(); i++) {
+			if (cards.get(i).card().rank() == rank) {
+				cards.add(0, cards.remove(i));
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Engine bookkeeping only (card-count checks). Never use this to build a view for a player. */
 	List<CardInstance> cardsTopFirst() {
 		return List.copyOf(cards);

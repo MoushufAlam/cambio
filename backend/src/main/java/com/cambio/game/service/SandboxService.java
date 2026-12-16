@@ -1,0 +1,119 @@
+package com.cambio.game.service;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.SplittableRandom;
+
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Service;
+
+import com.cambio.common.exception.ValidationFailedException;
+import com.cambio.game.dto.SandboxRequest;
+import com.cambio.game.dto.SandboxResponse;
+import com.cambio.game.dto.SandboxResponse.Seat;
+import com.cambio.game.engine.Card;
+import com.cambio.game.engine.GameEngine;
+import com.cambio.game.engine.GameSettings;
+import com.cambio.game.engine.InvalidGameSetupException;
+import com.cambio.game.engine.Rank;
+import com.cambio.game.engine.Rigging;
+import com.cambio.game.engine.Seating;
+import com.cambio.game.engine.Suit;
+import com.cambio.game.model.GameSession;
+import com.cambio.room.dto.CreateRoomRequest;
+import com.cambio.room.dto.JoinRoomRequest;
+import com.cambio.room.dto.RoomAccessResponse;
+import com.cambio.room.dto.SettingsRequest;
+import com.cambio.room.service.RoomService;
+
+/** Makes rooms with chosen cards and frozen timers, for testing the rules by hand. Does not exist in prod. */
+@Service
+@Profile({"dev", "test"})
+public class SandboxService {
+
+	private final RoomService rooms;
+	private final GameService games;
+
+	SandboxService(RoomService rooms, GameService games) {
+		this.rooms = rooms;
+		this.games = games;
+	}
+
+	public SandboxResponse create(SandboxRequest request) {
+		// Parse and deal before any room exists, so a bad pick leaves nothing behind.
+		List<List<Card>> hands = request.hands().stream()
+				.map(hand -> hand.stream().map(SandboxService::parse).toList()).toList();
+		Card discardTop = parse(request.discardTop());
+		List<String> placeholders = new ArrayList<>();
+		for (int i = 0; i < hands.size(); i++) {
+			placeholders.add("check" + i);
+		}
+		deal(placeholders, hands, discardTop);
+
+		Room room = seatPlayers(hands.size());
+		List<Seat> seats = room.seats();
+		String code = room.code();
+		List<String> ids = seats.stream().map(Seat::playerId).toList();
+		Map<String, String> names = new LinkedHashMap<>();
+		seats.forEach(s -> names.put(s.playerId(), s.name()));
+		games.installSandbox(code, new GameSession(new GameEngine(new SplittableRandom()), deal(ids, hands, discardTop), names));
+		return new SandboxResponse(code, seats);
+	}
+
+	public void timeUp(String code) {
+		games.sandboxTimeUp(code);
+	}
+
+	public void nextCard(String code, String rank) {
+		Rank wanted = parseRank(rank);
+		boolean found = games.withSandboxGame(code, game -> Rigging.putOnTop(game, wanted));
+		if (!found) {
+			throw new ValidationFailedException("there is no " + wanted + " left in the draw pile");
+		}
+	}
+
+	private record Room(String code, List<Seat> seats) {
+	}
+
+	private Room seatPlayers(int count) {
+		SettingsRequest settings = new SettingsRequest(5, null, null, null, null, 0, null, null, null, Seating.JOIN_ORDER.name());
+		RoomAccessResponse host = rooms.createRoom(new CreateRoomRequest("Player 1", settings));
+		List<Seat> seats = new ArrayList<>();
+		seats.add(new Seat("Player 1", host.playerId(), host.token()));
+		for (int i = 2; i <= count; i++) {
+			RoomAccessResponse joined = rooms.joinRoom(host.code(), new JoinRoomRequest("Player " + i));
+			seats.add(new Seat("Player " + i, joined.playerId(), joined.token()));
+		}
+		return new Room(host.code(), seats);
+	}
+
+	private static com.cambio.game.engine.Game deal(List<String> ids, List<List<Card>> hands, Card discardTop) {
+		try {
+			return Rigging.deal(ids, GameSettings.defaults(5), hands, discardTop, new SplittableRandom());
+		} catch (InvalidGameSetupException bad) {
+			throw new ValidationFailedException(bad.getMessage());
+		}
+	}
+
+	private static Card parse(String text) {
+		if (text == null || text.isBlank()) {
+			return null;
+		}
+		String[] parts = text.split("_");
+		try {
+			return new Card(Rank.valueOf(parts[0]), Suit.valueOf(parts[1]));
+		} catch (IllegalArgumentException | ArrayIndexOutOfBoundsException bad) {
+			throw new ValidationFailedException("not a card: " + text);
+		}
+	}
+
+	private static Rank parseRank(String text) {
+		try {
+			return Rank.valueOf(text);
+		} catch (IllegalArgumentException | NullPointerException bad) {
+			throw new ValidationFailedException("not a rank: " + text);
+		}
+	}
+}

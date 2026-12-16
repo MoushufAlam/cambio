@@ -477,6 +477,13 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Failing first: the 3 new table tests and the new engine tests were run and failed before the fixes.
 - NOT RUN: the owner's re-test by hand.
 
+### T-0024 — Dev sandbox page (owner request)
+- Date: 2026-12-16   Tester: CLAUDE   Branch: step/2.6b-sandbox (on top of 56eeaf6)
+- Counts: backend 314 passed, 0 failed (was 309; +5 SandboxApiTest, including "does not exist in prod"); frontend unit 107 passed; Playwright 22 passed (was 21; new sandbox.spec.ts plays a chosen Queen, a stack during the power, and Time's up on one page); lint, type-check, Prettier clean.
+- Screenshot read by Claude: docs/evidence/T-0024_sandbox.png
+- Result: PASS
+- Bugs raised: none
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

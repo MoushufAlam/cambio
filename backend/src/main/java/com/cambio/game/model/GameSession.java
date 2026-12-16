@@ -26,6 +26,7 @@ public final class GameSession {
 	private Instant waitEndsAt;
 	private Runnable cancelTimer = () -> { };
 	private long lastSeq;
+	private boolean manualTimers;
 	private final Map<String, Instant> graceEnds = new HashMap<>();
 	private final Map<String, Runnable> graceTimers = new HashMap<>();
 	private final Map<String, Runnable> removalTimers = new HashMap<>();
@@ -34,6 +35,15 @@ public final class GameSession {
 		this.engine = engine;
 		this.game = game;
 		this.names = Map.copyOf(names);
+	}
+
+	/** Dev sandbox: nothing expires by itself and nobody is put away for disconnecting. */
+	public boolean manualTimers() {
+		return manualTimers;
+	}
+
+	public void useManualTimers() {
+		this.manualTimers = true;
 	}
 
 	public GameEngine engine() {
