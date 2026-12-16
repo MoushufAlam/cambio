@@ -87,12 +87,9 @@ public final class ViewProjector {
 					actions.add("USE_POWER");
 					actions.add("SKIP_POWER");
 				}
+				addStackIfPossible(game, me, actions);
 			}
-			case STACK_WINDOW -> {
-				if (!me.hand().isEmpty()) {
-					actions.add("STACK");
-				}
-			}
+			case STACK_WINDOW -> addStackIfPossible(game, me, actions);
 			default -> {
 			}
 		}
@@ -114,6 +111,13 @@ public final class ViewProjector {
 			return null;
 		}
 		return new HeldCardView(card(game.heldCard().card()), game.isHeldFromDiscard());
+	}
+
+	// R-STACK-08: anyone holding a card may stack while a window is open, also during somebody's power.
+	private static void addStackIfPossible(Game game, PlayerState me, List<String> actions) {
+		if (game.stackWindow() != null && !me.hand().isEmpty()) {
+			actions.add("STACK");
+		}
 	}
 
 	// R-PEEK-03, R-PEN-04: a reveal reaches only the player it is for (or everyone), and never after it expired.

@@ -5,7 +5,7 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 2.5 and 2.5b done; 2.6 (table UI) is BUILT and tested by Claude, waiting for the owner's manual round (branch `step/2.6-table-ui`, not merged yet)
+- **Step:** 2.5 and 2.5b done; 2.6 (table UI) is BUILT and tested by Claude, owner's first manual round found B-0004 and a rule change (D-053), both fixed, waiting for the owner's re-test (branch `step/2.6-table-ui`, not merged yet)
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code

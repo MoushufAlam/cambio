@@ -1,4 +1,4 @@
-import { slotAction, type SlotAction } from "@/lib/slotActions";
+import { slotAction, stackAction, type SlotAction } from "@/lib/slotActions";
 import type { PlayerView, RevealView, SeatView } from "@/types/game";
 import { SlotBox } from "./SlotBox";
 
@@ -11,6 +11,8 @@ export function SeatRow({
   reveals,
   kingPick,
   onAction,
+  pressed,
+  onStack,
 }: {
   seat: SeatView;
   view: PlayerView;
@@ -19,6 +21,9 @@ export function SeatRow({
   reveals: RevealView[];
   kingPick: number | null;
   onAction: (action: SlotAction) => void;
+  /** Stack buttons already pressed in this window: one press per slot (B-0004). */
+  pressed: ReadonlySet<string>;
+  onStack: (stack: NonNullable<ReturnType<typeof stackAction>>) => void;
 }) {
   const isMe = seat.playerId === me;
   const onTurn =
@@ -42,15 +47,28 @@ export function SeatRow({
         {seat.slots.map((slot) => {
           const reveal = reveals.find((r) => r.ownerId === seat.playerId && r.slot === slot.slot);
           const action = slotAction(view, me, seat.playerId, slot.slot, kingPick);
+          const stack = stackAction(view, me, seat.playerId, slot.slot);
           return (
-            <SlotBox
-              key={slot.slot}
-              slot={slot}
-              revealed={reveal?.card ?? null}
-              action={action}
-              selected={isMe && kingPick === slot.slot}
-              onClick={() => action && onAction(action)}
-            />
+            <div key={slot.slot} className="flex flex-col items-center gap-2">
+              <SlotBox
+                slot={slot}
+                revealed={reveal?.card ?? null}
+                action={action}
+                selected={isMe && kingPick === slot.slot}
+                onClick={() => action && onAction(action)}
+              />
+              {stack && (
+                <button
+                  type="button"
+                  aria-label={stack.label}
+                  disabled={pressed.has(stack.key)}
+                  onClick={() => onStack(stack)}
+                  className="rounded-full bg-gold-400 px-3 py-1 text-xs font-bold text-ink hover:bg-gold-300 disabled:opacity-40"
+                >
+                  Stack
+                </button>
+              )}
+            </div>
           );
         })}
       </div>

@@ -24,18 +24,30 @@ export function slotAction(
   if (mine && allowed.includes("SWAP")) {
     return { kind: "send", label: `Swap into slot ${slot}`, type: "SWAP", payload: { slot } };
   }
-  if (mine && allowed.includes("STACK") && view.stackWindow) {
-    return {
-      kind: "send",
-      label: `Stack slot ${slot}`,
-      type: "STACK",
-      payload: { slot, windowId: view.stackWindow.id },
-    };
-  }
   if (allowed.includes("USE_POWER") && view.pendingPower) {
     return powerAction(view, ownerId, slot, mine, kingPick);
   }
   return null;
+}
+
+/**
+ * Stacking is a button of its own, never a click on the slot box: the box is what a player clicks to swap or
+ * to use a power, and a second click there must not turn into a wrong stack and a penalty card (B-0004).
+ */
+export function stackAction(
+  view: PlayerView,
+  me: string,
+  ownerId: string,
+  slot: number,
+): { label: string; payload: CommandPayload; key: string } | null {
+  if (ownerId !== me || !view.stackWindow || !view.allowedActions.includes("STACK")) return null;
+  const seat = view.seats.find((s) => s.playerId === ownerId);
+  if (seat?.slots.find((s) => s.slot === slot)?.state !== "FACE_DOWN") return null;
+  return {
+    label: `Stack slot ${slot}`,
+    payload: { slot, windowId: view.stackWindow.id },
+    key: `${view.round}:${view.stackWindow.id}:${slot}`,
+  };
 }
 
 function powerAction(
@@ -95,12 +107,13 @@ export function prompt(
           : "Click one of your slots to swap the card into it."
         : `${turnOf} is choosing where to put a card.`;
     case "AWAITING_POWER":
-      return allowed.includes("USE_POWER")
-        ? powerPrompt(view, kingPick)
+      if (allowed.includes("USE_POWER")) return powerPrompt(view, kingPick);
+      return allowed.includes("STACK")
+        ? `${turnOf} is using a power. You can stack while they do.`
         : `${turnOf} is using a power.`;
     case "STACK_WINDOW":
       return allowed.includes("STACK")
-        ? "Stack window: if one of your cards has the same rank as the top discard, click it. A wrong guess gives you a penalty card."
+        ? "Stack window: if one of your cards has the same rank as the top discard, press Stack under it. A wrong guess gives you a penalty card."
         : "Stack window is open.";
     case "ROUND_OVER":
       return "The round is over.";

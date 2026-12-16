@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { gameMessage, seat } from "@/test/fixtures";
@@ -144,6 +144,58 @@ describe("step 2.6 the table in each state", () => {
     expect(screen.queryByRole("button", { name: "Stack slot 2" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Stack slot 3" }));
     expect(onCommand).toHaveBeenCalledWith("STACK", { slot: 3, windowId: 9 });
+  });
+
+  it("R-STACK-10 B-0004 clicking the same box again after a swap does not stack it", async () => {
+    const onCommand = vi.fn();
+    const table = (extra: Partial<PlayerView>) => (
+      <GameTable
+        game={gameMessage(extra)}
+        events={[]}
+        me="p_0"
+        isHost={false}
+        clockOffsetMs={0}
+        onCommand={onCommand}
+      />
+    );
+    const { rerender } = render(table({ phase: "AWAITING_PLACEMENT", allowedActions: ["SWAP"] }));
+    await userEvent.click(screen.getByRole("button", { name: "Swap into slot 3" }));
+    rerender(
+      table({
+        phase: "STACK_WINDOW",
+        allowedActions: ["STACK"],
+        stackWindow: { id: 9, rank: "FOUR" },
+      }),
+    );
+    await userEvent.click(
+      within(screen.getByRole("list", { name: "Hands" })).getAllByText("slot 3")[0],
+    );
+    expect(onCommand).toHaveBeenCalledTimes(1);
+    expect(onCommand).not.toHaveBeenCalledWith("STACK", expect.anything());
+  });
+
+  it("R-STACK-10 B-0004 one press per slot per window: a second press costs no second penalty", async () => {
+    const { onCommand } = setup({
+      phase: "STACK_WINDOW",
+      allowedActions: ["STACK"],
+      stackWindow: { id: 9, rank: "FOUR" },
+    });
+    const button = screen.getByRole("button", { name: "Stack slot 3" });
+    await userEvent.dblClick(button);
+    expect(onCommand).toHaveBeenCalledTimes(1);
+  });
+
+  it("R-STACK-08 during a Queen power my slots offer both: look at the card, or stack it", async () => {
+    const { onCommand } = setup({
+      phase: "AWAITING_POWER",
+      allowedActions: ["USE_POWER", "SKIP_POWER", "STACK"],
+      stackWindow: { id: 4, rank: "QUEEN" },
+      pendingPower: { rank: "QUEEN", playerId: "p_0", viewedPlayerId: null, viewedSlot: 0 },
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Stack slot 2" }));
+    expect(onCommand).toHaveBeenLastCalledWith("STACK", { slot: 2, windowId: 4 });
+    await userEvent.click(screen.getByRole("button", { name: "Look at your slot 2" }));
+    expect(onCommand).toHaveBeenLastCalledWith("USE_POWER", { slot: 2 });
   });
 
   it("R-CAMBIO-04 round over: every hand is listed and only the host can start the next round", async () => {

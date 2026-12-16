@@ -233,7 +233,18 @@ public final class GameEngine {
 			events.add(new WrongStackRevealed(player.playerId(), slot.index(), card));
 			givePenalty(game, player, events);
 		}
+		endPowerIfItLostItsTarget(game, events);
 		return events;
+	}
+
+	/** A stack, or a player leaving, can take away what a running power needs; the power then ends like R-POWER-08. */
+	private boolean endPowerIfItLostItsTarget(Game game, List<GameEvent> events) {
+		if (game.phase() != Phase.AWAITING_POWER || powers.stillUsable(game)) {
+			return false;
+		}
+		powers.skip(game, PowerSkipReason.NO_TARGET, events);
+		finishAction(game, events);
+		return true;
 	}
 
 	/** Runs one power action; the stack window opens when the power is finished (Ace part one leaves it open). */
@@ -264,6 +275,8 @@ public final class GameEngine {
 		if (game.stackWindow() == null || game.stackWindow().id() != windowId) {
 			throw new IllegalCommandException(Reason.STALE_WINDOW);
 		}
+		// R-STACK-08: the window that runs beside a power ends with the power, never by itself.
+		requirePhase(game, Phase.STACK_WINDOW);
 		game.clearStackWindow();
 		List<GameEvent> events = new ArrayList<>();
 		events.add(new StackWindowClosed(windowId));
@@ -393,10 +406,8 @@ public final class GameEngine {
 			endGame(game, events);
 			return;
 		}
-		if (game.phase() == Phase.AWAITING_POWER && !powers.stillUsable(game)) {
-			// B-0001: the power's target left, so the power ends like R-POWER-08 and the stack window opens.
-			powers.skip(game, PowerSkipReason.NO_TARGET, events);
-			finishAction(game, events);
+		// B-0001: the power's target left, so the power ends.
+		if (endPowerIfItLostItsTarget(game, events)) {
 			return;
 		}
 		if (!wasCurrent) {
@@ -473,9 +484,11 @@ public final class GameEngine {
 	}
 
 	// R-TURN-06: a card put on the discard pile by a normal action gives its power, even a swapped-out unknown card.
-	// R-STACK-08: the power resolves first, then the stack window opens, then the turn passes.
+	// R-STACK-08: stacking is open at once, also while the power is being used. When the power is finished a fresh
+	// window runs for the normal stack time, and only then does the turn pass.
 	private void afterNormalDiscard(Game game, CardInstance discarded, List<GameEvent> events) {
 		if (powers.begin(game, discarded, events)) {
+			announce(game.newStackWindow(), events);
 			return;
 		}
 		finishAction(game, events);
@@ -488,7 +501,10 @@ public final class GameEngine {
 	}
 
 	private void openStackWindow(Game game, List<GameEvent> events) {
-		StackWindow window = game.openStackWindow();
+		announce(game.openStackWindow(), events);
+	}
+
+	private static void announce(StackWindow window, List<GameEvent> events) {
 		events.add(new StackWindowOpened(window.id(), window.rank()));
 	}
 

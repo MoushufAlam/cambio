@@ -290,7 +290,7 @@ class StackTest {
 	void r_power_09_queenShowsAQueenThenStackIt() {
 		newGame("QH", "9", "QS");
 		p1DrawsAndThrows();
-		assertThat(game.stackWindow()).as("R-STACK-08: power first, then the window").isNull();
+		assertThat(game.stackWindow()).as("R-STACK-08: stacking is open while the power is used").isNotNull();
 		act(new UseQueen("p1", 4));
 
 		List<GameEvent> events = stack("p1", 4);
@@ -313,6 +313,77 @@ class StackTest {
 		assertThat(slot(0, 4).isOccupied()).isFalse();
 		assertThat(game.discardTop().card()).isEqualTo(card("AC"));
 		assertThat(cardAt(1, 1)).isEqualTo(card("2H"));
+	}
+
+	// ---------- stacking while a power is running (R-STACK-08, D-053) ----------
+
+	@Test
+	@DisplayName("R-STACK-08 another player stacks a Queen while the thrower is still using the Queen power")
+	void r_stack_08_stackWhileAPowerIsRunning() {
+		newGame("QH", "1", "QS");
+		p1DrawsAndThrows();
+		assertThat(game.phase()).isEqualTo(Phase.AWAITING_POWER);
+
+		List<GameEvent> events = stack("p2", 1);
+
+		assertThat(events).singleElement().isInstanceOf(CardStacked.class);
+		assertThat(slot(1, 1).isOccupied()).isFalse();
+		assertThat(game.phase()).as("the power is not interrupted").isEqualTo(Phase.AWAITING_POWER);
+		assertThat(game.pendingPower().rank()).isEqualTo(Rank.QUEEN);
+	}
+
+	@Test
+	@DisplayName("R-STACK-08 a wrong stack during a power costs a penalty card and the power goes on")
+	void r_stack_08_wrongStackDuringAPower() {
+		newGame("KH");
+		p1DrawsAndThrows();
+
+		List<GameEvent> events = stack("p2", 1);
+
+		assertThat(events).anyMatch(WrongStackRevealed.class::isInstance).anyMatch(PenaltyCardDealt.class::isInstance);
+		assertThat(game.phase()).isEqualTo(Phase.AWAITING_POWER);
+	}
+
+	@Test
+	@DisplayName("R-STACK-08 the window cannot close while the power is still running, so the turn cannot pass")
+	void r_stack_08_windowCannotCloseDuringAPower() {
+		newGame("QH");
+		p1DrawsAndThrows();
+
+		assertThatThrownBy(() -> engine.closeStackWindow(game, game.stackWindow().id()))
+				.isInstanceOf(IllegalCommandException.class);
+		assertThat(game.phase()).isEqualTo(Phase.AWAITING_POWER);
+		assertThat(game.currentPlayer().playerId()).isEqualTo("p1");
+	}
+
+	@Test
+	@DisplayName("R-STACK-08 when the power is finished a fresh window runs, and the old window id is stale")
+	void r_stack_08_freshWindowAfterThePower() {
+		newGame("QH");
+		p1DrawsAndThrows();
+		long during = game.stackWindow().id();
+
+		List<GameEvent> events = act(new SkipPower("p1"));
+
+		long after = game.stackWindow().id();
+		assertThat(after).isNotEqualTo(during);
+		assertThat(events).contains(new StackWindowOpened(after, Rank.QUEEN));
+		assertThat(game.phase()).isEqualTo(Phase.STACK_WINDOW);
+		assertRefused(Reason.STALE_WINDOW, new Stack("p2", 1, during));
+	}
+
+	@Test
+	@DisplayName("R-STACK-08 if the card an Ace is looking at is stacked away, the Ace power ends")
+	void r_stack_08_stackingAwayTheAceTargetEndsThePower() {
+		newGame("AH", "1", "AC");
+		p1DrawsAndThrows();
+		act(new UseAce("p1", "p2", 1));
+
+		List<GameEvent> events = stack("p2", 1);
+
+		assertThat(events).anyMatch(CardStacked.class::isInstance).anyMatch(StackWindowOpened.class::isInstance);
+		assertThat(game.pendingPower()).isNull();
+		assertThat(game.phase()).isEqualTo(Phase.STACK_WINDOW);
 	}
 
 	// ---------- empty hand, away ----------

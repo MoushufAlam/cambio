@@ -469,6 +469,14 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Bugs raised: none
 - Limits: NOT RUN: stack race with several browsers at once, power cards in a browser (covered by unit tests only until 2.7), a phone or tablet screen, reconnect in the middle of a peek. The table is plain on purpose.
 
+### T-0023 — Owner's first manual round, and the fixes (step 2.6)
+- Date: 2026-12-16   Tester: OWNER (manual), then CLAUDE (fixes)   Branch: step/2.6-table-ui
+- Manual result: FAIL. Owner reported: powers seemed usable several times, repeated penalty cards ending with more than 7 cards, and no stacking while somebody was using a power.
+- Outcome: first two are one UI bug (B-0004). The third was the old R-STACK-08, changed by the owner (D-053).
+- After the fixes: backend 309 passed, 0 failed (was 304); frontend unit 107 passed (was 104); Playwright 21 passed (was 20), including a new two-browser test where the other player stacks while a power is running; lint, type-check and Prettier clean.
+- Failing first: the 3 new table tests and the new engine tests were run and failed before the fixes.
+- NOT RUN: the owner's re-test by hand.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

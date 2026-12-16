@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Panel } from "@/components/common/Panel";
 import { useNow } from "@/hooks/useNow";
 import { cardText } from "@/lib/cards";
@@ -28,6 +28,9 @@ interface Props {
 export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }: Props) {
   const now = useNow(250) + clockOffsetMs;
   const [pick, setPick] = useState<number | null>(null);
+  const [pressed, setPressed] = useState<ReadonlySet<string>>(new Set());
+  // Also kept in a ref: the second click of a double-click can arrive before React has re-rendered.
+  const sent = useRef(new Set<string>());
   const view = game.view;
   const kingPick = view.phase === "AWAITING_POWER" ? pick : null;
   const name = (id: string) => game.names[id] ?? id;
@@ -43,6 +46,13 @@ export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }
     }
     setPick(null);
     onCommand(action.type, action.payload);
+  }
+
+  function stack({ key, payload }: { key: string; payload: CommandPayload }) {
+    if (sent.current.has(key)) return;
+    sent.current.add(key);
+    setPressed(new Set(sent.current));
+    onCommand("STACK", payload);
   }
 
   return (
@@ -87,6 +97,8 @@ export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }
             reveals={live}
             kingPick={kingPick}
             onAction={act}
+            pressed={pressed}
+            onStack={stack}
           />
         ))}
       </ul>

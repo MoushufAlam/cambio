@@ -169,10 +169,15 @@ public final class Game {
 		this.emptiedHandPlayerId = playerId;
 	}
 
-	/** Opens a window for the rank on top of the discard pile. */
+	/** Opens the window that runs after the player's part of the turn is done. */
 	StackWindow openStackWindow() {
-		this.stackWindow = new StackWindow(++lastWindowId, discardTop().card().rank());
 		this.phase = Phase.STACK_WINDOW;
+		return newStackWindow();
+	}
+
+	/** R-STACK-08: opens a window for the rank on top of the discard pile and leaves the phase alone, so a power can run beside it. */
+	StackWindow newStackWindow() {
+		this.stackWindow = new StackWindow(++lastWindowId, discardTop().card().rank());
 		return stackWindow;
 	}
 

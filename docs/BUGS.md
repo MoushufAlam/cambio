@@ -60,6 +60,18 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 - Fix summary: only GAME_OVER returns early. The fuzz bot now leaves, is timed out by the host, and returns in every phase.
 - Regression test: PlayerLeftTest#r_room_08_b0003_lastButOneLeavesBetweenRounds (failed before the fix)
 
+### B-0004 — A second click on a slot becomes a wrong stack and deals penalty cards
+- Severity: S2
+- Status: FIXED (tests green; owner to confirm by playing)
+- Found: 2026-12-16 in step 2.6 by the OWNER, playing by hand ("i was able to use the powers multiple times and i think i was getting penalty and penalty ... at the end i had like more thant 7 cards")
+- Rule(s) affected: R-STACK-05, R-STACK-10
+- Steps to reproduce: click one of your slots to swap a drawn card in (or to use a Queen), then click the same box again.
+- Expected: the second click does nothing.
+- Actual: the stack window opened on the first click and the same box had become the Stack button, so the second click was a wrong stack: the card flashed face up and a penalty card was dealt. Each further click dealt another.
+- Regression test: GameTable.test.tsx "R-STACK-10 B-0004 clicking the same box again after a swap does not stack it" and "... one press per slot per window" (both failed before the fix)
+- Root cause: `slotActions` mapped the slot box itself to STACK during a window. The server behaved correctly, including refusing a second use of a power.
+- Fix summary: Stack is its own button under the slot; the box never stacks; one press per slot per window.
+
 ### B-0002 — Two player tokens were committed in an evidence file
 - Severity: S3 (breaks H9, but the tokens were already useless)
 - Status: FIXED

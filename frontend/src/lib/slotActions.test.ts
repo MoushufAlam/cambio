@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { playerView } from "@/test/fixtures";
-import { slotAction } from "./slotActions";
+import { slotAction, stackAction } from "./slotActions";
 
 const power = (rank: string, viewed: string | null = null) => ({
   rank,
@@ -37,11 +37,10 @@ describe("R-TURN-03 and R-STACK-02: what a click on a slot sends", () => {
       allowedActions: ["STACK"],
       stackWindow: { id: 7, rank: "FOUR" },
     });
-    expect(slotAction(view, "p_0", "p_0", 3, null)).toMatchObject({
-      type: "STACK",
-      payload: { slot: 3, windowId: 7 },
-    });
-    expect(slotAction(view, "p_0", "p_1", 3, null)).toBeNull();
+    expect(stackAction(view, "p_0", "p_0", 3)).toMatchObject({ payload: { slot: 3, windowId: 7 } });
+    expect(stackAction(view, "p_0", "p_1", 3)).toBeNull();
+    // B-0004: the slot box itself never stacks.
+    expect(slotAction(view, "p_0", "p_0", 3, null)).toBeNull();
   });
 
   it("nothing is clickable when the server allows nothing", () => {

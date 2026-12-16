@@ -20,7 +20,7 @@ async function joinByLink(guest: Page, code: string, name: string) {
 }
 
 /** Plays whatever the table offers to this page: a draw then a throw, skips powers. Returns what it did. */
-async function playOneStep(page: Page): Promise<string | null> {
+async function playOneStep(page: Page, skipPowers = false): Promise<string | null> {
   const click = async (name: string | RegExp) => {
     const button = page.getByRole("button", { name });
     if ((await button.count()) === 0) return false;
@@ -30,7 +30,7 @@ async function playOneStep(page: Page): Promise<string | null> {
       .catch(() => undefined);
     return true;
   };
-  if (await click("Skip the power")) return "skip power";
+  if (skipPowers && (await click("Skip the power"))) return "skip power";
   if (await click("Throw it away")) return "throw";
   if (await click("Draw a card")) return "draw";
   return null;
@@ -89,7 +89,7 @@ test.describe("step 2.6: a whole 2-player round through the real table", () => {
             continue;
           }
         }
-        await playOneStep(page);
+        await playOneStep(page, true);
       }
       await host.waitForTimeout(150);
     }
@@ -113,6 +113,52 @@ test.describe("step 2.6: a whole 2-player round through the real table", () => {
       await expect(page.getByRole("region", { name: "Final ranking" })).toContainText("winner");
     }
     await expect(host.getByRole("button", { name: "Start game" })).toBeVisible({ timeout: 5000 });
+    await hostContext.close();
+    await guestContext.close();
+  });
+
+  test("R-STACK-08 while one player is using a power, the other player can already stack", async ({
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    const hostContext = await browser.newContext({ viewport: VIEWPORT });
+    const guestContext = await browser.newContext({ viewport: VIEWPORT });
+    const host = await hostContext.newPage();
+    const guest = await guestContext.newPage();
+    const code = await createRoom(host, "Asha");
+    await joinByLink(guest, code, "Ravi");
+    await host.getByLabel("Turn timer, seconds (0 = off)").fill("0");
+    await host.getByLabel("Start peek, seconds (3 to 15)").fill("3");
+    await host.getByLabel("Stack window, seconds (3 to 10)").fill("3");
+    await host.getByLabel("Power time, seconds (5 to 30)").fill("30");
+    await host.getByRole("button", { name: "Save settings" }).click();
+    await expect(guest.getByRole("region", { name: "Game settings" })).toContainText("30");
+    await host.getByRole("button", { name: "Start game" }).click();
+    await expect(host.getByRole("region", { name: "Round 1" })).toBeVisible({ timeout: 10_000 });
+
+    // The deck is random: draw and throw until somebody has thrown a power card.
+    let actor: Page | null = null;
+    for (let i = 0; i < 500 && !actor; i++) {
+      for (const page of [host, guest]) {
+        if (await page.getByRole("button", { name: "Skip the power" }).count()) {
+          actor = page;
+          break;
+        }
+        await playOneStep(page);
+      }
+      await host.waitForTimeout(150);
+    }
+    expect(actor).not.toBeNull();
+    const other = actor === host ? guest : host;
+
+    await expect(other.getByText(/You can stack while they do/)).toBeVisible();
+    const stack = other.getByRole("button", { name: "Stack slot 1" });
+    await expect(stack).toBeEnabled();
+    await stack.click();
+    // One press per slot per window, and the power is still running for the other player.
+    await expect(stack).toBeDisabled();
+    await expect(actor!.getByRole("button", { name: "Skip the power" })).toBeVisible();
+
     await hostContext.close();
     await guestContext.close();
   });
