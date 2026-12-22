@@ -47,7 +47,16 @@ test.describe("R-ROOM-10 and R-ROOM-04: removing people, locking the room, and c
     await expect(host.getByRole("list", { name: "Players" })).not.toContainText("Ravi", {
       timeout: 5000,
     });
-    await expect(guest.getByText("Your seat in this room is gone.")).toBeVisible({ timeout: 5000 });
+    // Which of the two intended messages shows depends on whether the removal notice or the refused
+    // reconnect arrives first, so it differs between a fast local network and the internet (D-056).
+    await expect(
+      guest
+        .getByRole("alert")
+        .filter({ hasText: /no longer in this room|seat in this room is gone/ }),
+    ).toBeVisible({
+      timeout: 5000,
+    });
+    await expect(guest.getByRole("list", { name: "Players" })).toHaveCount(0);
     await hostContext.close();
     await guestContext.close();
   });

@@ -10,3 +10,7 @@ target/
 playwright-report/
 .playwright-mcp/
 test-results/
+
+# Shared-link run files (step 2.8)
+scripts/share/run/
+frontend/.next-share/

@@ -1,4 +1,5 @@
 import { Client, ReconnectionTimeMode, type IMessage } from "@stomp/stompjs";
+import { socketUrl } from "./endpoint";
 import type {
   CommandError,
   CommandPayload,
@@ -31,9 +32,6 @@ export type SocketFactory = (
   callbacks: SocketCallbacks,
 ) => RoomSocket;
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
-const SOCKET_URL = `${API_URL.replace(/^http/, "ws")}/ws`;
-
 // A refusal that will not go away by trying again.
 const FINAL_REFUSALS = new Set(["INVALID_TOKEN", "ROOM_NOT_FOUND", "NOT_ALLOWED"]);
 
@@ -57,7 +55,7 @@ export const createRoomSocket: SocketFactory = ({ code, token }, rawCallbacks) =
   };
 
   const client = new Client({
-    brokerURL: SOCKET_URL,
+    brokerURL: socketUrl(),
     connectHeaders: { room: code, token },
     reconnectDelay: 1000,
     maxReconnectDelay: 15000,

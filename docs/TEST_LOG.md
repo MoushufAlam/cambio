@@ -502,6 +502,16 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: PASS
 - Bugs raised: none new
 
+### T-0027 — Shared link (step 2.8), automated part
+- Date: 2026-12-22   Tester: CLAUDE   Branch: step/2.8-share
+- Counts: frontend unit 111 passed (+3 for endpoint.test.ts); proxy tests (node --test) 5 passed; Playwright through the PUBLIC https link: a whole 2-player round passed (19.6 s, against about 11 to 15 s locally) and the 3 host-control and reconnect tests passed (22 s); full local suite re-run before commit.
+- Safety checked on the live link with curl: /, /room/ABCDE, /api/... answered by the game; /dev/sandbox, /dev/console, /dev/rooms/ABCDE/events, /sandbox, /actuator/health, /%64ev/sandbox, /api/../dev/sandbox, /_next/webpack-hmr all 404; a POST to /dev/sandbox is refused. Talking to the prod-profile game server directly, /dev/sandbox and /dev/console are also 404 (two separate layers).
+- Mutation checks on the proxy: 10 of 11 breakages caught (blocked words removed one by one, case rule, decoding loops, path normalisation, open upgrades, caller address, 404 turned into 200). The 11th (dropping a redundant // clean-up) survives because the URL parser and the raw-path check already cover it.
+- Problems found and fixed on the way: the start script read the empty tunnel log too early (bug in my script); the public link needed longer than 60 s to come online (wait is now 240 s); a test hung on loopback sockets of its own fake servers (run with --test-force-exit); the removed-guest browser test hard-coded one of two intended messages (D-056).
+- Clean start from scratch with the script: 75 s to a self-checked link.
+- Result: automated part PASS. Manual part (a friend on mobile data plays a round with the owner) NOT RUN yet, so step 2.8 is not DONE (H6).
+- Limits: latency was measured only from this laptop to Cloudflare and back, not from another country; free tunnels have no uptime guarantee.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

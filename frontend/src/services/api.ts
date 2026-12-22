@@ -1,6 +1,5 @@
+import { apiBase } from "./endpoint";
 import type { ApiProblem, RoomAccess, RoomInfo, SettingsRequest } from "@/types/api";
-
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
 
 /** A refused request. The code is the backend's stable code, or NETWORK / UNKNOWN. */
 export class ApiError extends Error {
@@ -21,7 +20,7 @@ async function request<T>(path: string, init: RequestInit & { token?: string } =
   if (token) headers["X-Player-Token"] = token;
   let response: Response;
   try {
-    response = await fetch(`${BASE_URL}${path}`, { ...rest, headers });
+    response = await fetch(`${apiBase()}${path}`, { ...rest, headers });
   } catch {
     throw new ApiError(0, "NETWORK", "Cannot reach the server");
   }
