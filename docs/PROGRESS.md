@@ -5,7 +5,7 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 2.8 (shared link) was played by the owner with a remote friend; it found B-0006 (host stuck), fixed. Waiting for the owner's feedback on the game itself and a re-test of the fix. 2.6 is merged, its manual round is covered by that game.
+- **Step:** 2.8 DONE (owner played with a remote friend; logic fine). 2.9 (structured playtests) has a first informal playtest logged (T-0030); A (solo) and C (6 to 8 players) are not done.
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
@@ -70,8 +70,8 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 2.5b | Kick, lock, leave button, reconnect countdown (owner request) | DONE | Claude | 2026-12-16 | T-0021, R-ROOM-10, D-050, D-051. Merged. |
 | 2.6 | Table UI (functional, plain) | MERGED, MANUAL TEST POSTPONED | Claude | 2026-12-16 | T-0022, T-0023, T-0024, D-052 to D-054. Owner said merge; their round with a second person is still to do. |
 | 2.7 | Multi-browser E2E tests | DONE | Claude | 2026-12-16 | T-0026. 14 scenarios, suite green 3 times in a row. |
-| 2.8 | Make it reachable for friends | PLAYED, BUG FOUND AND FIXED | Claude | 2026-12-28 | T-0027, T-0028, D-056, D-057, B-0006. Waiting for the owner's notes on how it felt. |
-| 2.9 | Structured playtests | TODO | | | |
+| 2.8 | Make it reachable for friends | DONE | Claude, owner | 2026-12-28 | T-0027 to T-0030, D-056, D-057, B-0006. A remote friend played; the owner accepted the lock fix. |
+| 2.9 | Structured playtests | IN PROGRESS | owner | | T-0030 is an informal Playtest B. Open: A (solo), C (6 to 8), formal logs. |
 | 2.10 | Phase 2 exit | TODO | | | |
 | 3.1 | Reference study (read only) | TODO | | | |
 | 3.2 | Visual foundation | TODO | | | |
@@ -116,6 +116,8 @@ Still without limits, so the code only refuses nonsense: turn timer (R-TURN-09) 
 | 2026-12-15 | Blender 3D table, chips, deck box (decided: not now) | owner | after Phase 4 |
 | 2026-12-15 | Spectator mode | Claude | after Phase 4 |
 | 2026-12-15 | Voice chat (use a call for now) | owner/Claude | after Phase 4 |
+| 2026-12-28 | Redesign the timing windows (peek, stack window, power time) to give a little more time; may also change the allowed ranges | owner | Phase 3 (animations change timing anyway) |
+| 2026-12-28 | A way back into a room after losing the browser data (private window, other computer): needs some proof of identity, so only with accounts or a rejoin code | Claude | Phase 5 |
 | 2026-12-15 | Accounts, XP, avatars, match history | owner | Phase 5 |
 
 ## Session history

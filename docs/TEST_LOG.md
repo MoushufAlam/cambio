@@ -530,6 +530,14 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Problem on the way: the new browser test first failed only because the browser tests run the BUILT game server and the jar had not been rebuilt; after rebuilding it passed. Port 8090 is used for the game server because Grindly uses 8080 (E2E_API_PORT).
 - Result: PASS (automated). The owner's try-out is NOT RUN yet.
 
+### T-0030 — Step 2.8 manual test: a game with a friend far away (owner)
+- Date: 2026-12-27 (evening, India time), logged 2026-12-28   Tester: OWNER   Build: main at f2f9d2f, shared copy (prod profile) through the Cloudflare tunnel, room RAV5B
+- What happened: the owner and friends (the server log shows three players) played from different places through the public link, at least 3 rounds. The server log of that session has no errors and no warnings.
+- Owner's result: "logic was ok, no problem there". The one real problem was B-0006 (host locked the room, closed the tab, could not return, nobody could start): fixed, see T-0028 and T-0029, and the owner accepted the lock fix.
+- Owner's rule feeling: the timing windows (stack window, power time) feel too short. The owner decided they will be redesigned later to give a little more time (D-059). Defaults stay as they are for now.
+- Not reported: lag or latency feel; the owner did not describe any.
+- Result: PASS for step 2.8 ("a remote friend completed a round"). This also counts as a first, informal Playtest B (3 players, 3 or more rounds, no scribe, no event log). It does not replace A (solo) or C (6 to 8 players).
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1
