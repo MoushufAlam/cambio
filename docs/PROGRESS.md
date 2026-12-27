@@ -5,7 +5,7 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 2.8 (shared link) is built and checked by Claude; waiting for the owner's round with a friend. 2.6 is merged, its manual round is also still to do.
+- **Step:** 2.8 (shared link) was played by the owner with a remote friend; it found B-0006 (host stuck), fixed. Waiting for the owner's feedback on the game itself and a re-test of the fix. 2.6 is merged, its manual round is covered by that game.
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
@@ -70,7 +70,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 2.5b | Kick, lock, leave button, reconnect countdown (owner request) | DONE | Claude | 2026-12-16 | T-0021, R-ROOM-10, D-050, D-051. Merged. |
 | 2.6 | Table UI (functional, plain) | MERGED, MANUAL TEST POSTPONED | Claude | 2026-12-16 | T-0022, T-0023, T-0024, D-052 to D-054. Owner said merge; their round with a second person is still to do. |
 | 2.7 | Multi-browser E2E tests | DONE | Claude | 2026-12-16 | T-0026. 14 scenarios, suite green 3 times in a row. |
-| 2.8 | Make it reachable for friends | BUILT, WAITING FOR OWNER | Claude | 2026-12-22 | T-0027, D-056, docs/SHARING.md. Needs your round with a friend (Manual verify: YES). |
+| 2.8 | Make it reachable for friends | PLAYED, BUG FOUND AND FIXED | Claude | 2026-12-28 | T-0027, T-0028, D-056, D-057, B-0006. Waiting for the owner's notes on how it felt. |
 | 2.9 | Structured playtests | TODO | | | |
 | 2.10 | Phase 2 exit | TODO | | | |
 | 3.1 | Reference study (read only) | TODO | | | |

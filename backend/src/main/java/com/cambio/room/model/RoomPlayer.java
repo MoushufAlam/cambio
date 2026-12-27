@@ -1,5 +1,6 @@
 package com.cambio.room.model;
 
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -17,6 +18,9 @@ public final class RoomPlayer {
 
 	/** The last command ids, so a command sent twice is carried out once. */
 	private final Set<String> recentCommandIds = new LinkedHashSet<>();
+
+	/** Since when this player has had no open socket, or null while they have one. R-ROOM-05. */
+	private Instant absentSince;
 
 	private final String playerId;
 	private final String name;
@@ -48,6 +52,14 @@ public final class RoomPlayer {
 		return !sessionIds.isEmpty();
 	}
 
+	public Instant absentSince() {
+		return absentSince;
+	}
+
+	void markAbsent(Instant since) {
+		this.absentSince = since;
+	}
+
 	/** Remembers the id; false if it was already used recently. */
 	public boolean isNewCommand(String commandId) {
 		if (!recentCommandIds.add(commandId)) {
@@ -61,6 +73,7 @@ public final class RoomPlayer {
 
 	void addSession(String sessionId) {
 		sessionIds.add(sessionId);
+		absentSince = null;
 	}
 
 	void removeSession(String sessionId) {

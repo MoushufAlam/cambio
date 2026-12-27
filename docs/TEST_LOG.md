@@ -512,6 +512,16 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: automated part PASS. Manual part (a friend on mobile data plays a round with the owner) NOT RUN yet, so step 2.8 is not DONE (H6).
 - Limits: latency was measured only from this laptop to Cloudflare and back, not from another country; free tunnels have no uptime guarantee.
 
+### T-0028 — B-0006 host cannot return, no new host
+- Date: 2026-12-28   Tester: OWNER (found it by playing), then CLAUDE (fix)   Branch: step/2.8b-host-return
+- Owner result for the manual part of 2.8: a remote game with a friend was played; the bug above was found. Other feelings (lag, rules) not reported yet.
+- Failing first: 6 new RoomServiceTest tests, the join-form unit test and MyRooms.test.tsx all failed before the fix.
+- Counts after: backend 323 passed (was 316); frontend unit 116 passed (was 111); Playwright 39 passed (was 36; new e2e/rejoin.spec.ts replays the owner's story: lock, close the tab, back from the home page and by typing the code; a host who stays away 30 s hands the room to the guest, who starts the game, and the old host returns as a normal player); proxy 5 passed; lint, type-check, Prettier clean.
+- Mutation checks: backend 9 breakages (8 caught; two equivalent survivors: the stale timestamp and a redundant connected check; one real gap, the missing announcement, got a test and was then caught); frontend 5 breakages (4 caught; the fifth, unrelated storage keys, got a test and was then caught).
+- Problem on the way: all three new browser tests first failed because another program (Grindly, the owner's other project) was using port 8080 and the test setup reused it. Not our code. Fixed by E2E_API_PORT (run: `E2E_API_PORT=8090 npx playwright test`). Note for the owner: with Grindly running, Cambio's own server cannot use 8080.
+- The shared link was stopped after the game.
+- Result: PASS (automated). The owner's re-test by hand is NOT RUN yet.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

@@ -6,7 +6,8 @@ export interface Session {
   token: string;
 }
 
-const key = (code: string) => `cambio.session.${code.toUpperCase()}`;
+const PREFIX = "cambio.session.";
+const key = (code: string) => `${PREFIX}${code.toUpperCase()}`;
 
 export function saveSession(session: Session): void {
   window.localStorage.setItem(key(session.code), JSON.stringify(session));
@@ -22,6 +23,19 @@ export function loadSession(code: string): Session | null {
     // fall through: a damaged entry counts as no session
   }
   return null;
+}
+
+/** Every room this browser holds a seat in. */
+export function listSessions(): Session[] {
+  const found: Session[] = [];
+  for (let i = 0; i < window.localStorage.length; i++) {
+    const name = window.localStorage.key(i);
+    if (name?.startsWith(PREFIX)) {
+      const session = loadSession(name.slice(PREFIX.length));
+      if (session) found.push(session);
+    }
+  }
+  return found;
 }
 
 export function clearSession(code: string): void {

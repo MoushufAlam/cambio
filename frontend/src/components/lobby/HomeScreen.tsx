@@ -2,6 +2,7 @@ import { Logo } from "@/components/common/Logo";
 import { CreateRoomForm } from "./CreateRoomForm";
 import { HeroFan } from "./HeroFan";
 import { JoinRoomForm } from "./JoinRoomForm";
+import { MyRooms } from "./MyRooms";
 
 export function HomeScreen() {
   return (
@@ -19,6 +20,7 @@ export function HomeScreen() {
         </p>
       </header>
       <div className="rise flex flex-col gap-5" style={{ animationDelay: "0.12s" }}>
+        <MyRooms />
         <CreateRoomForm />
         <JoinRoomForm />
       </div>

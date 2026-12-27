@@ -1,5 +1,6 @@
 package com.cambio.room.model;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -99,6 +100,7 @@ public final class Room {
 	}
 
 	public void addPlayer(RoomPlayer player, Instant now) {
+		player.markAbsent(now);   // not connected yet: the wait for a first socket counts too
 		players.add(player);
 		if (hostId == null) {
 			hostId = player.playerId();
@@ -120,6 +122,9 @@ public final class Room {
 	public boolean disconnect(RoomPlayer player, String sessionId, Instant now) {
 		boolean was = player.isConnected();
 		player.removeSession(sessionId);
+		if (!player.isConnected() && was) {
+			player.markAbsent(now);
+		}
 		startWaitIfUnattended(now);
 		return was && !player.isConnected();
 	}
@@ -128,6 +133,23 @@ public final class Room {
 		if (unattendedSince == null && players.stream().noneMatch(RoomPlayer::isConnected)) {
 			unattendedSince = now;
 		}
+	}
+
+	/**
+	 * R-ROOM-05: a host who has had no open socket for longer than {@code grace} hands the room to the player
+	 * who joined earliest among those connected. False if nothing changed (host present, in time, or nobody to hand to).
+	 */
+	public boolean handOverAbsentHost(Instant now, Duration grace) {
+		RoomPlayer host = players.stream().filter(p -> p.playerId().equals(hostId)).findFirst().orElse(null);
+		if (host == null || host.isConnected() || host.absentSince() == null || now.isBefore(host.absentSince().plus(grace))) {
+			return false;
+		}
+		RoomPlayer next = players.stream().filter(p -> p != host && p.isConnected()).findFirst().orElse(null);
+		if (next == null) {
+			return false;
+		}
+		hostId = next.playerId();
+		return true;
 	}
 
 	/** Removes a player. R-ROOM-05: if the host left, the player who joined earliest becomes host. */

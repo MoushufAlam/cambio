@@ -1,6 +1,6 @@
 import { expect, type APIRequestContext, type Browser, type Page } from "@playwright/test";
 
-const API = "http://localhost:8080";
+const API = `http://localhost:${process.env.E2E_API_PORT ?? "8080"}`;
 
 export interface Deal {
   /** Five cards per player, written like "QUEEN_HEARTS". Player 1 starts. */

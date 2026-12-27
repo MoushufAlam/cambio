@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, api } from "@/services/api";
-import { loadSession } from "@/services/session";
+import { loadSession, saveSession } from "@/services/session";
 import { makeStore } from "@/store";
 import { CreateRoomForm } from "./CreateRoomForm";
 import { JoinRoomForm } from "./JoinRoomForm";
@@ -82,6 +82,21 @@ describe("R-ROOM-01 create form", () => {
 });
 
 describe("R-ROOM-03 join form", () => {
+  it("R-ROOM-04 B-0006 typing the code of a room I already have a seat in takes me back, even if the room is locked", async () => {
+    saveSession({ code: "ABCDE", playerId: "p_0", token: "mine" });
+    const join = vi
+      .spyOn(api, "joinRoom")
+      .mockRejectedValue(new ApiError(409, "ROOM_LOCKED", "locked"));
+    renderWithStore(<JoinRoomForm />);
+
+    await userEvent.type(screen.getByLabelText("Room code"), "abcde");
+    await userEvent.click(screen.getByRole("button", { name: "Join room" }));
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/room/ABCDE"));
+    expect(join).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("R-ROOM-03 sends the code in capitals and the name, then opens the room page", async () => {
     const join = vi
       .spyOn(api, "joinRoom")

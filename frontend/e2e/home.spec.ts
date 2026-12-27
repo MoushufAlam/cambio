@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const API = "http://localhost:8080";
+const API = `http://localhost:${process.env.E2E_API_PORT ?? "8080"}`;
 
 async function createRoomThroughTheForm(page: Page, name: string) {
   await page.goto("/");

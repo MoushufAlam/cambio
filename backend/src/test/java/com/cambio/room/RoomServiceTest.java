@@ -50,6 +50,152 @@ class RoomServiceTest {
 		return service.createRoom(new CreateRoomRequest("Asha", new SettingsRequest(3, null, null, null, null, null, null, null, null)));
 	}
 
+	// ---------- an absent host (R-ROOM-05, D-057) ----------
+
+	private String hostOf(RoomAccessResponse room) {
+		return service.getRoom(room.code()).hostId();
+	}
+
+	private RoomAccessResponse join(RoomAccessResponse room, String name) {
+		return service.joinRoom(room.code(), new JoinRoomRequest(name));
+	}
+
+	private void connect(RoomAccessResponse who) {
+		service.connect(who.code(), who.token(), "socket-" + who.playerId());
+	}
+
+	private void disconnect(RoomAccessResponse who) {
+		service.disconnect(who.code(), who.playerId(), "socket-" + who.playerId());
+	}
+
+	@Test
+	@DisplayName("R-ROOM-05 a host who stays disconnected longer than the reconnect time hands the room to the earliest connected player")
+	void r_room_05_absentHostHandsTheRoomOver() {
+		RoomAccessResponse asha = createRoom();
+		RoomAccessResponse ravi = join(asha, "Ravi");
+		RoomAccessResponse meena = join(asha, "Meena");
+		connect(asha);
+		connect(ravi);
+		connect(meena);
+		disconnect(asha);
+
+		clock.advance(Duration.ofSeconds(59));
+		assertThat(service.handOverAbsentHosts()).isZero();
+		assertThat(hostOf(asha)).isEqualTo(asha.playerId());
+
+		clock.advance(Duration.ofSeconds(2));
+		assertThat(service.handOverAbsentHosts()).isEqualTo(1);
+		assertThat(hostOf(asha)).isEqualTo(ravi.playerId());
+	}
+
+	@Test
+	@DisplayName("R-ROOM-05 a host who comes back in time stays host")
+	void r_room_05_hostBackInTimeStaysHost() {
+		RoomAccessResponse asha = createRoom();
+		RoomAccessResponse ravi = join(asha, "Ravi");
+		connect(asha);
+		connect(ravi);
+		disconnect(asha);
+		clock.advance(Duration.ofSeconds(30));
+		connect(asha);
+
+		clock.advance(Duration.ofMinutes(5));
+
+		assertThat(service.handOverAbsentHosts()).isZero();
+		assertThat(hostOf(asha)).isEqualTo(asha.playerId());
+	}
+
+	@Test
+	@DisplayName("R-ROOM-05 after a handover the old host is a normal player when they return")
+	void r_room_05_returningOldHostIsNotHostAgain() {
+		RoomAccessResponse asha = createRoom();
+		RoomAccessResponse ravi = join(asha, "Ravi");
+		connect(asha);
+		connect(ravi);
+		disconnect(asha);
+		clock.advance(Duration.ofSeconds(61));
+		service.handOverAbsentHosts();
+
+		connect(asha);
+
+		assertThat(hostOf(asha)).isEqualTo(ravi.playerId());
+		assertThat(service.getRoom(asha.code()).players()).hasSize(2);
+	}
+
+	@Test
+	@DisplayName("R-ROOM-05 the new host is somebody who is connected; nobody connected means no change")
+	void r_room_05_onlyAConnectedPlayerBecomesHost() {
+		RoomAccessResponse asha = createRoom();
+		RoomAccessResponse ravi = join(asha, "Ravi");
+		RoomAccessResponse meena = join(asha, "Meena");
+		connect(asha);
+		connect(ravi);
+		connect(meena);
+		disconnect(asha);
+		disconnect(ravi);
+		clock.advance(Duration.ofSeconds(61));
+
+		assertThat(service.handOverAbsentHosts()).isEqualTo(1);
+		assertThat(hostOf(asha)).isEqualTo(meena.playerId());
+
+		disconnect(meena);
+		clock.advance(Duration.ofSeconds(61));
+		assertThat(service.handOverAbsentHosts()).as("nobody is connected").isZero();
+		assertThat(hostOf(asha)).isEqualTo(meena.playerId());
+	}
+
+	@Test
+	@DisplayName("R-ROOM-05 a host whose page never connected at all also hands over after the time")
+	void r_room_05_hostThatNeverConnectedHandsOver() {
+		RoomAccessResponse asha = createRoom();
+		RoomAccessResponse ravi = join(asha, "Ravi");
+		connect(ravi);
+
+		clock.advance(Duration.ofSeconds(61));
+
+		assertThat(service.handOverAbsentHosts()).isEqualTo(1);
+		assertThat(hostOf(asha)).isEqualTo(ravi.playerId());
+	}
+
+	@Test
+	@DisplayName("R-ROOM-05 everyone in the room is told who the new host is, with the new room state")
+	void r_room_05_handoverIsAnnounced() {
+		List<Object> heard = new ArrayList<>();
+		RoomService announcing = new RoomService(repository, new RoomCodeGenerator(random), tokens, clock, random, heard::add);
+		RoomAccessResponse asha = announcing.createRoom(new CreateRoomRequest("Asha", new SettingsRequest(3, null, null, null, null, null, null, null, null)));
+		RoomAccessResponse ravi = announcing.joinRoom(asha.code(), new JoinRoomRequest("Ravi"));
+		announcing.connect(asha.code(), asha.token(), "a");
+		announcing.connect(ravi.code(), ravi.token(), "r");
+		announcing.disconnect(asha.code(), asha.playerId(), "a");
+		clock.advance(Duration.ofSeconds(61));
+		heard.clear();
+
+		announcing.handOverAbsentHosts();
+
+		assertThat(heard).singleElement().satisfies(event -> {
+			com.cambio.room.service.RoomChanged change = (com.cambio.room.service.RoomChanged) event;
+			assertThat(change.event().type()).isEqualTo(com.cambio.room.dto.RoomEvent.Type.HOST_CHANGED);
+			assertThat(change.event().playerId()).isEqualTo(ravi.playerId());
+			assertThat(change.event().room().hostId()).isEqualTo(ravi.playerId());
+		});
+	}
+
+	@Test
+	@DisplayName("R-ROOM-05 the time is the reconnect setting of the room")
+	void r_room_05_usesTheReconnectSetting() {
+		RoomAccessResponse asha = service.createRoom(new CreateRoomRequest("Asha",
+				new SettingsRequest(3, null, null, null, null, null, null, null, null, null, 120)));
+		RoomAccessResponse ravi = join(asha, "Ravi");
+		connect(asha);
+		connect(ravi);
+		disconnect(asha);
+
+		clock.advance(Duration.ofSeconds(119));
+		assertThat(service.handOverAbsentHosts()).isZero();
+		clock.advance(Duration.ofSeconds(2));
+		assertThat(service.handOverAbsentHosts()).isEqualTo(1);
+	}
+
 	// ---------- capacity under concurrency ----------
 
 	@Test

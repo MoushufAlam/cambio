@@ -224,6 +224,25 @@ public class RoomService {
 		});
 	}
 
+	/** R-ROOM-05: gives the room to another player wherever the host has been away longer than the reconnect time. Returns how many rooms changed host. */
+	public int handOverAbsentHosts() {
+		int changed = 0;
+		for (Room candidate : rooms.findAll()) {
+			candidate.lock().lock();
+			try {
+				Duration grace = Duration.ofSeconds(candidate.settings().reconnectSeconds());
+				if (!candidate.isClosed() && candidate.handOverAbsentHost(clock.instant(), grace)) {
+					announce(candidate, RoomEvent.Type.HOST_CHANGED, candidate.hostId());
+					log.info("HOST_CHANGED room={} host={} reason=absent", candidate.code(), candidate.hostId());
+					changed++;
+				}
+			} finally {
+				candidate.lock().unlock();
+			}
+		}
+		return changed;
+	}
+
 	/** R-ROOM-06: removes rooms where nobody has been connected for 10 minutes. Returns how many were removed. */
 	public int removeAbandonedRooms() {
 		int removed = 0;

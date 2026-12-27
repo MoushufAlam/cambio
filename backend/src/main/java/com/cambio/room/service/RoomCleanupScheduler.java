@@ -3,7 +3,7 @@ package com.cambio.room.service;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Once a minute, asks the service to remove rooms nobody came back to (R-ROOM-06). */
+/** Housekeeping: removes rooms nobody came back to (R-ROOM-06) and hands rooms over from a host who is gone (R-ROOM-05). */
 @Component
 public class RoomCleanupScheduler {
 
@@ -16,5 +16,10 @@ public class RoomCleanupScheduler {
 	@Scheduled(fixedDelay = 60_000)
 	void removeAbandonedRooms() {
 		roomService.removeAbandonedRooms();
+	}
+
+	@Scheduled(fixedDelay = 5_000)
+	void handOverAbsentHosts() {
+		roomService.handOverAbsentHosts();
 	}
 }

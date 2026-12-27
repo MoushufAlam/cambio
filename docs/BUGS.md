@@ -60,6 +60,18 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 - Fix summary: only GAME_OVER returns early. The fuzz bot now leaves, is timed out by the host, and returns in every phase.
 - Regression test: PlayerLeftTest#r_room_08_b0003_lastButOneLeavesBetweenRounds (failed before the fix)
 
+### B-0006 — A host who closes the tab cannot get back in, and nobody else can start
+- Severity: S1 (a room can be stuck for good)
+- Status: FIXED (tests green; owner to confirm by playing)
+- Found: 2026-12-28 by the OWNER during the first remote game with a friend: "i am the host i locked the room, i closed the website, now game cant start, i cant enter back, no new host".
+- Rule(s) affected: R-ROOM-04, R-ROOM-05, R-ROOM-10
+- Two causes:
+  1. The home page "Join a room" form always tried to join as a NEW player. A locked room refuses newcomers (ROOM_LOCKED) and an open one says the name is taken, so a host who typed the code on the home page was shut out of their own room. Only the invite link of the same browser worked.
+  2. A host who only closes the tab never "leaves", so nobody else could become host and the game could not start.
+- Regression tests: GameServiceTest-independent: RoomServiceTest#r_room_05_absentHostHandsTheRoomOver (and 5 more, all failed before the fix); forms.test.tsx "typing the code of a room I already have a seat in takes me back, even if the room is locked" and MyRooms.test.tsx (failed before); e2e/rejoin.spec.ts replays the owner's story in browsers.
+- Fix summary: after the reconnect time (default 60 s) an absent host hands the role to the earliest-joined connected player (checked every 5 seconds); the old host stays in the room as a normal player. The home page lists "Your rooms" with a way back, and the join form enters a room I already have a seat in instead of joining again.
+- Not fixed, by design: a player who loses the browser data (private window, another computer, cleared storage) has no way back, because guests have no accounts and a name must not be enough to take a seat. In a locked room they are shut out; the host can unlock.
+
 ### B-0005 — LobbySocketTest sometimes fails while closing its sockets
 - Severity: S3 (test only, so far)
 - Status: FIXED (2026-12-16, step 2.7). Root cause: the test teardown checked `isConnected()` and then called `disconnect()`; these tests make the server close the socket, and it could close between the two calls. Fix: the teardown (and PlayingClient.close) ignores MessageDeliveryException on disconnect. No assertion changed. Three full backend runs green after the fix.

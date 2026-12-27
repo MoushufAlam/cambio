@@ -5,6 +5,9 @@ import { defineConfig } from "@playwright/test";
  * Before the first run: `cd ../backend && ./mvnw package -DskipTests` and `npx playwright install chromium`.
  * Already running servers are reused.
  */
+// Another program may already use port 8080 (for example another project). E2E_API_PORT moves Cambio's game server.
+const apiPort = process.env.E2E_API_PORT ?? "8080";
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
@@ -17,14 +20,14 @@ export default defineConfig({
     ? []
     : [
         {
-          command:
-            "java -jar ../backend/target/cambio-backend-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev",
-          url: "http://localhost:8080/actuator/health",
+          command: `java -jar ../backend/target/cambio-backend-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev --server.port=${apiPort}`,
+          url: `http://localhost:${apiPort}/actuator/health`,
           reuseExistingServer: true,
           timeout: 60_000,
         },
         {
           command: "npm run build && npm run start",
+          env: { NEXT_PUBLIC_API_URL: `http://localhost:${apiPort}` },
           url: "http://localhost:3000",
           reuseExistingServer: true,
           timeout: 180_000,

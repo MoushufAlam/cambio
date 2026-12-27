@@ -170,9 +170,12 @@ test.describe("R-ROOM-03 to R-ROOM-05: the live lobby with two real browser wind
     const { hostContext, guestContext, host, guest } = await twoPlayers(browser);
     const code = await createRoom(host, "Asha");
     for (let i = 2; i <= 8; i++) {
-      await host.request.post("http://localhost:8080/api/rooms/" + code + "/join", {
-        data: { name: `Player${i}` },
-      });
+      await host.request.post(
+        `http://localhost:${process.env.E2E_API_PORT ?? "8080"}/api/rooms/` + code + "/join",
+        {
+          data: { name: `Player${i}` },
+        },
+      );
     }
     await expect(players(host)).toContainText("Player8", { timeout: 3000 });
 

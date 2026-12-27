@@ -6,6 +6,7 @@ import { Field, inputClass } from "@/components/common/Field";
 import { Panel } from "@/components/common/Panel";
 import { errorText } from "@/lib/errorText";
 import { api } from "@/services/api";
+import { loadSession } from "@/services/session";
 import { useEnterRoom } from "./useJoinedRoom";
 
 export function JoinRoomForm() {
@@ -19,8 +20,16 @@ export function JoinRoomForm() {
     event.preventDefault();
     setBusy(true);
     setError("");
+    const wanted = code.trim().toUpperCase();
+    // B-0006: a room I already have a seat in is entered as me, not joined as a newcomer. A locked room
+    // refuses newcomers, and an open one would say my name is taken.
+    const mine = loadSession(wanted);
+    if (mine) {
+      enterRoom(mine);
+      return;
+    }
     try {
-      enterRoom(await api.joinRoom(code.trim().toUpperCase(), name));
+      enterRoom(await api.joinRoom(wanted, name));
     } catch (failure) {
       setError(errorText(failure));
       setBusy(false);
