@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cambio style board</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1d1630; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#14503b; color:#fdf6e3; font-family:Fredoka,"Segoe UI",sans-serif; padding:20px 24px 60px; }
+  h1 { font-size:28px; } h2 { font-size:20px; color:#ffd166; margin:22px 0 10px; }
+  p { opacity:.85; font-size:14px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .style-line { display:flex; gap:10px; align-items:center; margin-bottom:12px; }
+  .style-line b { width:120px; font-size:16px; }
+  button { font:500 15px Fredoka,"Segoe UI",sans-serif; border:0; border-radius:12px; padding:9px 16px; background:#fdf6e3; color:var(--ink); cursor:pointer; box-shadow:0 3px 0 #0006; }
+  button.on { background:#ffd166; }
+  .card { width:64px; height:90px; border-radius:11px; flex:none; display:block; filter:drop-shadow(0 4px 0 #0005); }
+  .card svg { width:100%; height:100%; display:block; }
+  #table { position:relative; height:430px; max-width:860px; margin-top:12px; border-radius:200px/120px; background:radial-gradient(#1f7a57,#0f3f2e); border:8px solid #6b4423; overflow:hidden; }
+  .fly { position:absolute; left:0; top:0; width:64px; height:90px; perspective:600px; }
+  .turn { position:relative; width:100%; height:100%; transform-style:preserve-3d; }
+  .side { position:absolute; inset:0; backface-visibility:hidden; }
+  .side.front { transform:rotateY(180deg); }
+  .label { position:absolute; font-size:13px; opacity:.7; }
+</style>
+</head>
+<body>
+<h1>Cambio style board</h1>
+<p>Pick a card style (A, B or C) and a movement style (1, 2 or 3). Cards are shown at the size they would be on the table.</p>
+
+<h2>1. Card styles</h2>
+<div id="samples"></div>
+
+<h2>2. Movement: press the buttons</h2>
+<div class="row" id="styles"></div>
+<div class="row" style="margin-top:8px" id="moves"></div>
+<div class="row" style="margin-top:8px" id="faces"></div>
+<div id="table"></div>
+
+<script>
+"use strict";
+const SUITS = {
+  S:{ name:"spades",   path:"M50 8C40 28 12 38 12 60c0 18 20 24 32 12-1 10-5 16-10 20h32c-5-4-9-10-10-20 12 12 32 6 32-12C88 38 60 28 50 8Z" },
+  H:{ name:"hearts",   path:"M50 90C30 74 8 58 8 36 8 12 40 8 50 30 60 8 92 12 92 36c0 22-22 38-42 54Z" },
+  D:{ name:"diamonds", path:"M50 6 86 50 50 94 14 50Z" },
+  C:{ name:"clubs",    path:"M50 8a20 20 0 0 1 17 30 20 20 0 1 1-12 34c1 10 5 16 9 20H36c4-4 8-10 9-20a20 20 0 1 1-12-34A20 20 0 0 1 50 8Z" }
+};
+const suit = (s, x, y, size, fill, extra="") => `<path d="${SUITS[s].path}" fill="${fill}" transform="translate(${x} ${y}) scale(${size/100})" ${extra}/>`;
+const text = (t, x, y, size, fill, extra="") => `<text x="${x}" y="${y}" font-size="${size}" font-family="Fredoka, Segoe UI, sans-serif" font-weight="700" fill="${fill}" text-anchor="middle" ${extra}>${t}</text>`;
+const svg = inner => `<svg viewBox="0 0 100 140">${inner}</svg>`;
+
+// A little character for Jack, Queen and King: our own drawing.
+function buddy(rank, skin, ink, hat) {
+  const hats = {
+    J:`<path d="M30 62Q50 34 70 62Z" fill="${hat}" stroke="${ink}" stroke-width="3"/><circle cx="50" cy="45" r="5" fill="#ffd166" stroke="${ink}" stroke-width="2.5"/>`,
+    Q:`<path d="M30 62 33 44 42 55 50 38 58 55 67 44 70 62Z" fill="${hat}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="38" r="4" fill="#ff5d8f"/>`,
+    K:`<path d="M27 62 27 38 40 50 50 34 60 50 73 38 73 62Z" fill="#ffd166" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`
+  };
+  const mouth = rank==="J" ? `<path d="M42 91q8 8 17-1" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`
+    : rank==="Q" ? `<circle cx="50" cy="93" r="4" fill="#ff5d8f" stroke="${ink}" stroke-width="2"/>`
+    : `<path d="M34 89q8-8 16 0 8-8 16 0-8 10-16 3-8 7-16-3Z" fill="${ink}"/>`;
+  const eyes = rank==="J" ? `<circle cx="42" cy="78" r="4" fill="${ink}"/><path d="M54 78q5-5 10 0" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>`
+    : `<circle cx="42" cy="78" r="4" fill="${ink}"/><circle cx="59" cy="78" r="4" fill="${ink}"/>`;
+  return `<circle cx="50" cy="82" r="24" fill="${skin}" stroke="${ink}" stroke-width="3"/>${eyes}${mouth}${hats[rank]}`;
+}
+const isFace = r => "JQK".includes(r);
+
+const STYLES = {
+  A: { name:"A  Candy",
+    face(r, s) {
+      const c = { H:"#ff5d8f", D:"#ff9f1c", C:"#12b886", S:"#7b5cff" }[s];
+      const mid = isFace(r) ? suit(s,39,112,22,"#fff") + buddy(r,"#fff3d6","#1d1630","#fff") : suit(s,20,56,60,"#fff",'stroke="#1d1630" stroke-width="5"');
+      return svg(`<rect x="2" y="2" width="96" height="136" rx="16" fill="${c}" stroke="#1d1630" stroke-width="4"/>
+        <path d="M8 16Q8 8 18 8H60Q30 20 8 56Z" fill="#fff" opacity=".22"/>
+        ${text(r,26,36,34,"#fff",'stroke="#1d1630" stroke-width="5" paint-order="stroke"')}${suit(s,66,12,22,"#fff")}${mid}`);
+    },
+    back() { return svg(`<rect x="2" y="2" width="96" height="136" rx="16" fill="#3a2a78" stroke="#1d1630" stroke-width="4"/>
+      ${[[24,28,"H"],[76,28,"C"],[24,112,"S"],[76,112,"D"]].map(([x,y,s])=>suit(s,x-11,y-11,22,"#8f7bff")).join("")}
+      <circle cx="50" cy="70" r="27" fill="#ffd166" stroke="#1d1630" stroke-width="4"/>${text("C",50,84,40,"#1d1630")}`); }
+  },
+  B: { name:"B  Neon",
+    face(r, s) {
+      const c = { H:"#ff4fa3", D:"#ffb000", C:"#2df5a8", S:"#4cc9ff" }[s];
+      const mid = isFace(r) ? buddy(r,"#171033",c,"#171033") : suit(s,22,58,56,"none",`stroke="${c}" stroke-width="7" stroke-linejoin="round"`);
+      return svg(`<rect x="2" y="2" width="96" height="136" rx="14" fill="#171033" stroke="${c}" stroke-width="4"/>
+        <rect x="9" y="9" width="82" height="122" rx="9" fill="none" stroke="${c}" stroke-width="1.5" opacity=".45"/>
+        ${text(r,27,38,34,c)}${suit(s,66,14,22,c)}${mid}`);
+    },
+    back() { return svg(`<rect x="2" y="2" width="96" height="136" rx="14" fill="#171033" stroke="#c77dff" stroke-width="4"/>
+      ${[52,40,28,16].map((r,i)=>`<circle cx="50" cy="70" r="${r}" fill="none" stroke="${["#4cc9ff","#2df5a8","#ffb000","#ff4fa3"][i]}" stroke-width="3" opacity=".9"/>`).join("")}`); }
+  },
+  C: { name:"C  Sticker",
+    face(r, s) {
+      const c = { H:"#e8334a", D:"#f77f00", C:"#0b8a6a", S:"#2b2d8f" }[s];
+      const mid = isFace(r) ? `<circle cx="50" cy="84" r="36" fill="${c}"/>` + buddy(r,"#ffe8c2","#141414",c)
+        : suit(s,23,63,56,"#141414") + suit(s,18,56,56,c,'stroke="#141414" stroke-width="5"');
+      return svg(`<rect x="2" y="2" width="96" height="136" rx="10" fill="#fff" stroke="#141414" stroke-width="4"/>
+        <rect x="8" y="8" width="84" height="124" rx="6" fill="#fff4cf"/>
+        ${text(r,28,40,36,c,'stroke="#141414" stroke-width="4" paint-order="stroke" transform="rotate(-8 28 30)"')}${suit(s,66,14,20,c)}${mid}`);
+    },
+    back() { const dots=[]; for(let y=16;y<130;y+=14) for(let x=16;x<92;x+=14) dots.push(`<circle cx="${x}" cy="${y}" r="3" fill="#fff" opacity=".5"/>`);
+      return svg(`<rect x="2" y="2" width="96" height="136" rx="10" fill="#e8334a" stroke="#141414" stroke-width="4"/>${dots.join("")}
+      <path d="M50 34 60 58 86 60 66 77 73 103 50 89 27 103 34 77 14 60 40 58Z" fill="#ffd166" stroke="#141414" stroke-width="4" stroke-linejoin="round"/>`); }
+  }
+};
+
+const SAMPLE = [["A","S"],["4","H"],["7","C"],["10","D"],["J","C"],["Q","H"],["K","S"]];
+const el = (tag, props={}) => Object.assign(document.createElement(tag), props);
+const card = html => el("div",{className:"card",innerHTML:html});
+for (const st of Object.values(STYLES)) {
+  const line = el("div",{className:"style-line"});
+  line.append(el("b",{textContent:st.name}), ...SAMPLE.map(([r,s])=>card(st.face(r,s))), card(st.back()));
+  document.getElementById("samples").append(line);
+}
+
+// ---------- movement ----------
+// Turns a damped spring into a CSS easing, so the preview feels like the spring animation we would build.
+function spring(damping, freq) {
+  const pts=[]; for(let i=0;i<=40;i++){const t=i/40; pts.push(i===40?1:+(1-Math.exp(-damping*t)*Math.cos(freq*t)).toFixed(3));}
+  return `linear(${pts.join(",")})`;
+}
+const MOTIONS = {
+  1:{ name:"1  Bouncy", ease:spring(6,11), ms:620, gap:110, lift:60,  spin:12,  squash:1.12 },
+  2:{ name:"2  Snappy", ease:"cubic-bezier(.2,.9,.25,1.1)", ms:300, gap:55, lift:34, spin:4, squash:1.05 },
+  3:{ name:"3  Wild",   ease:spring(5,14), ms:780, gap:130, lift:120, spin:360, squash:1.22 }
+};
+let motion = MOTIONS[1], style = STYLES.A, busy = 0;
+
+const table = document.getElementById("table");
+const at = { deck:[330,170], discard:[440,170] };
+const hand = (row, i) => [230 + i*78, row ? 300 : 40];
+let cards = [], pile = null;
+
+function make(pos, rank="A", s="S", faceUp=false) {
+  const fly = el("div",{className:"fly"});
+  fly.innerHTML = `<div class="turn"><div class="side card">${style.back()}</div><div class="side front card">${style.face(rank,s)}</div></div>`;
+  Object.assign(fly,{pos:[...pos], rot:0, rank, suit:s});
+  fly.style.transform = `translate(${pos[0]}px,${pos[1]}px)`;
+  if (faceUp) fly.firstChild.style.transform = "rotateY(180deg)";
+  fly.up = faceUp;
+  table.append(fly);
+  return fly;
+}
+const T = (p, rot=0, sx=1, sy=1) => `translate(${p[0]}px,${p[1]}px) rotate(${rot}deg) scale(${sx},${sy})`;
+function move(c, to, { delay=0, rot=0, spin=0 } = {}) {
+  const from = c.pos, mid = [(from[0]+to[0])/2, Math.min(from[1],to[1]) - motion.lift];
+  c.pos = [...to]; c.style.zIndex = ++busy;
+  const fly = c.animate([
+    { transform:T(from,c.rot), easing:"ease-out" },
+    { transform:T(mid,(c.rot+rot+spin)/2,1/motion.squash,motion.squash), offset:.3, easing:motion.ease },
+    { transform:T(to,rot+spin) }
+  ], { duration:motion.ms, delay, fill:"backwards" });
+  c.rot = rot; c.style.transform = T(to,rot);
+  return fly.finished.then(() => c.animate([{transform:T(to,rot,motion.squash,1/motion.squash)},{transform:T(to,rot)}], {duration:180, easing:"ease-out"}).finished);
+}
+function flip(c, up) {
+  const a = c.up ? 180 : 0, b = up ? 180 : 0; c.up = up;
+  c.firstChild.style.transform = `rotateY(${b}deg)`;
+  c.animate([{transform:T(c.pos,c.rot)},{transform:T([c.pos[0],c.pos[1]-motion.lift/2],c.rot,motion.squash,motion.squash)},{transform:T(c.pos,c.rot)}],{duration:motion.ms});
+  c.firstChild.animate([{transform:`rotateY(${a}deg)`},{transform:`rotateY(${b}deg)`}], {duration:motion.ms, easing:motion.ease});
+}
+const RANKS=["A","2","3","4","5","6","7","8","9","10","J","Q","K"], SS=["S","H","D","C"];
+const rnd = a => a[Math.random()*a.length|0];
+function reset() {
+  table.innerHTML = ""; cards = [];
+  for (let i=0;i<4;i++) make([at.deck[0]-i*2, at.deck[1]-i*2]);
+  pile = make(at.discard, rnd(RANKS), rnd(SS), true);
+}
+function deal() {
+  reset();
+  for (let i=0;i<10;i++) {
+    const row = i%2, slot = i>>1;
+    const c = make(at.deck, rnd(RANKS), rnd(SS)); cards.push(c);
+    move(c, hand(row,slot), { delay:i*motion.gap, spin: motion.spin===360 ? 360 : 0 });
+  }
+}
+const need = () => { if (cards.length < 10) { deal(); return false; } return true; };
+const ACTIONS = {
+  "Deal": deal,
+  "Flip my cards": () => { if (!need()) return; [1,3].forEach((i,n) => setTimeout(()=>flip(cards[i], !cards[i].up), n*motion.gap)); },
+  "Draw and swap": () => {
+    if (!need()) return;
+    const drawn = make(at.deck, rnd(RANKS), rnd(SS)); const idx = 1 + 2*(Math.random()*5|0); const old = cards[idx];
+    move(drawn, [385,200]).then(() => { flip(drawn,true); setTimeout(() => {
+      flip(drawn,false); flip(old,true);
+      move(old, at.discard, { rot: Math.random()*20-10, spin: motion.spin===360?360:0 }); move(drawn, old === cards[idx] ? hand(1, idx>>1) : drawn.pos);
+      cards[idx] = drawn; pile = old;
+    }, motion.ms + 400); });
+  },
+  "Throw / stack": () => {
+    if (!need()) return;
+    const open = cards.map((c,i)=>[c,i]).filter(([c])=>c); const [c,i] = rnd(open);
+    flip(c,true); move(c, at.discard, { rot: Math.random()*30-15, spin: motion.spin });
+    cards[i] = make(at.deck); move(cards[i], hand(i%2, i>>1), { delay: motion.ms });
+  },
+  "Shuffle": () => {
+    table.innerHTML = ""; cards = [];
+    for (let i=0;i<14;i++) {
+      const c = make([385-i,170-i]);
+      const side = (i%2 ? 1 : -1) * (70 + Math.random()*90);
+      move(c, [385+side, 170 + Math.random()*40-20], { delay:i*18, rot:Math.random()*40-20 })
+        .then(() => move(c, [385-i*.8, 170-i*.8], { delay:i*14, spin: motion.spin===360?360:0 }));
+    }
+  }
+};
+function chooser(id, items, current, pick) {
+  const box = document.getElementById(id);
+  for (const item of Object.values(items)) {
+    const b = el("button",{textContent:item.name, className:item===current?"on":""});
+    b.onclick = () => { pick(item); box.querySelectorAll("button").forEach(x=>x.classList.toggle("on", x===b)); deal(); };
+    box.append(b);
+  }
+}
+for (const [label, run] of Object.entries(ACTIONS)) document.getElementById("moves").append(el("button",{textContent:label, onclick:run}));
+chooser("styles", MOTIONS, motion, m => { motion = m; });
+chooser("faces", STYLES, style, s => { style = s; });
+reset();
+</script>
+</body>
+</html>
