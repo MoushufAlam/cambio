@@ -55,6 +55,11 @@ export const api = {
       ...json("PUT", { locked }),
       token,
     }),
+  makeHost: (code: string, token: string, playerId: string) =>
+    request<RoomInfo>(`/api/rooms/${encodeURIComponent(code)}/host`, {
+      ...json("PUT", { playerId }),
+      token,
+    }),
   updateSettings: (code: string, token: string, settings: SettingsRequest) =>
     request<RoomInfo>(`/api/rooms/${encodeURIComponent(code)}/settings`, {
       ...json("PUT", settings),

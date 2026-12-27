@@ -4,7 +4,7 @@ import { Button } from "@/components/common/Button";
 import { Panel } from "@/components/common/Panel";
 import { useNow } from "@/hooks/useNow";
 import type { GameViewMessage } from "@/types/game";
-import { RemoveButton } from "./PlayersTable";
+import { MakeHostButton, RemoveButton } from "./PlayersTable";
 
 interface Props {
   game: GameViewMessage | null;
@@ -15,6 +15,7 @@ interface Props {
   onBack: () => void;
   onGiveTime: (playerId: string) => void;
   onRemove: (playerId: string) => void;
+  onMakeHost: (playerId: string) => void;
 }
 
 /**
@@ -30,6 +31,7 @@ export function GamePanel({
   onBack,
   onGiveTime,
   onRemove,
+  onMakeHost,
 }: Props) {
   const now = useNow(1000);
   if (!game) return null;
@@ -83,6 +85,22 @@ export function GamePanel({
             )}
           </div>
         ))}
+        {isHost && (
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-cream-200">Pass the host role to:</p>
+            {game.view.seats
+              .filter((s) => s.playerId !== me && !s.left)
+              .map((s) => (
+                <span key={s.playerId} className="flex items-center gap-1">
+                  <b>{name(s.playerId)}</b>
+                  <MakeHostButton
+                    name={name(s.playerId)}
+                    onConfirm={() => onMakeHost(s.playerId)}
+                  />
+                </span>
+              ))}
+          </div>
+        )}
         {mySeat && !mySeat.left && (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-cream-200">

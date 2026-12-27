@@ -20,9 +20,9 @@ import com.cambio.common.exception.NameTakenException;
 import com.cambio.common.exception.NotHostException;
 import com.cambio.common.exception.RoomFullException;
 import com.cambio.common.exception.RoomLockedException;
+import com.cambio.common.exception.ValidationFailedException;
 import com.cambio.common.exception.RoomNotFoundException;
 import com.cambio.common.exception.SettingsLockedException;
-import com.cambio.common.exception.ValidationFailedException;
 import com.cambio.game.engine.GameSettings;
 import com.cambio.game.engine.InvalidGameSetupException;
 import com.cambio.game.engine.Seating;
@@ -208,6 +208,22 @@ public class RoomService {
 		} finally {
 			room.lock().unlock();
 		}
+	}
+
+	/** R-ROOM-11: the host hands the host role to another player in the room, in the lobby, between rounds or in a game. */
+	public RoomInfoResponse transferHost(String code, String token, String newHostId) {
+		return withRoom(code, room -> {
+			RoomPlayer current = authenticate(room, token);
+			requireHost(room, current.playerId());
+			if (newHostId == null || newHostId.equals(current.playerId())
+					|| room.players().stream().noneMatch(p -> p.playerId().equals(newHostId))) {
+				throw new ValidationFailedException("the new host must be another player in this room");
+			}
+			room.setHost(newHostId);
+			announce(room, RoomEvent.Type.HOST_CHANGED, newHostId);
+			log.info("HOST_CHANGED room={} host={} reason=handed over by={}", room.code(), newHostId, current.playerId());
+			return RoomMapper.info(room);
+		});
 	}
 
 	/** R-ROOM-10: the host locks the room so that nobody new can join, or unlocks it again. */

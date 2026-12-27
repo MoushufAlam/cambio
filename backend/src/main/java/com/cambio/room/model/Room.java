@@ -95,6 +95,11 @@ public final class Room {
 		this.locked = locked;
 	}
 
+	/** R-ROOM-11: the given player, who must be in the room, becomes host. */
+	public void setHost(String playerId) {
+		this.hostId = playerId;
+	}
+
 	public boolean isFull() {
 		return players.size() >= MAX_PLAYERS;
 	}

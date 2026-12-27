@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.cambio.room.dto.CreateRoomRequest;
+import com.cambio.room.dto.HostRequest;
 import com.cambio.room.dto.JoinRoomRequest;
 import com.cambio.room.dto.LockRequest;
 import com.cambio.room.dto.RoomAccessResponse;
@@ -60,6 +61,12 @@ class RoomController {
 	ResponseEntity<RoomInfoResponse> lock(@PathVariable String code,
 			@RequestHeader(value = TOKEN_HEADER, required = false) String token, @RequestBody LockRequest request) {
 		return ResponseEntity.ok(roomService.setLocked(code, token, request.locked()));
+	}
+
+	@PutMapping("/{code}/host")
+	ResponseEntity<RoomInfoResponse> handOverHost(@PathVariable String code,
+			@RequestHeader(value = TOKEN_HEADER, required = false) String token, @Valid @RequestBody HostRequest request) {
+		return ResponseEntity.ok(roomService.transferHost(code, token, request.playerId()));
 	}
 
 	@PutMapping("/{code}/settings")

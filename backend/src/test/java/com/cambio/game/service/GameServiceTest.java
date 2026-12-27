@@ -339,6 +339,20 @@ class GameServiceTest {
 	}
 
 	@Test
+	@DisplayName("R-ROOM-11 in the middle of a game the host hands the role over: only the new host can start the next round")
+	void r_room_11_newHostRunsTheNextRound() {
+		startAndEndPeek();
+		playToCambio();
+		rooms.transferHost(asha.code(), asha.token(), ravi.playerId());
+
+		assertRefused("NOT_HOST", asha, Type.NEXT_ROUND, null);
+		send(ravi, Type.NEXT_ROUND);
+
+		assertThat(roomState()).isEqualTo(RoomState.PLAYING);
+		assertThat(view(asha).view().round()).isEqualTo(2);
+	}
+
+	@Test
 	@DisplayName("R-ROOM-09 between rounds the host may change settings; the next round uses them, and the game ends as a lobby")
 	void r_room_09_settingsApplyToTheNextRound() {
 		startAndEndPeek();

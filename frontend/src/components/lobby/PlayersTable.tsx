@@ -9,10 +9,12 @@ interface Props {
   me: string | null;
   /** Only given to the host: removes somebody else from the room (R-ROOM-10). */
   onRemove?: (playerId: string) => void;
+  /** Only given to the host: hands the host role to somebody else (R-ROOM-11). */
+  onMakeHost?: (playerId: string) => void;
 }
 
 /** Who is at the table: avatar, name, host and you badges, and whether each person is online right now. */
-export function PlayersTable({ room, me, onRemove }: Props) {
+export function PlayersTable({ room, me, onRemove, onMakeHost }: Props) {
   const empty = Math.max(0, room.capacity - room.players.length);
   return (
     <div className="mx-auto w-full max-w-3xl rounded-[50%/38%] border-[10px] border-[#6b4423] bg-felt-700 p-8 shadow-card sm:p-12">
@@ -27,6 +29,7 @@ export function PlayersTable({ room, me, onRemove }: Props) {
             seat={i}
             isMe={p.playerId === me}
             onRemove={onRemove && p.playerId !== me ? () => onRemove(p.playerId) : undefined}
+            onMakeHost={onMakeHost && p.playerId !== me ? () => onMakeHost(p.playerId) : undefined}
           />
         ))}
         {Array.from({ length: empty }, (_, i) => (
@@ -46,11 +49,13 @@ function Seat({
   seat,
   isMe,
   onRemove,
+  onMakeHost,
 }: {
   player: PlayerInfo;
   seat: number;
   isMe: boolean;
   onRemove?: () => void;
+  onMakeHost?: () => void;
 }) {
   return (
     <li className="flex w-24 flex-col items-center gap-1 text-center">
@@ -75,8 +80,24 @@ function Seat({
           {player.connected ? "Online" : "Offline"}
         </span>
       </span>
+      {onMakeHost && <MakeHostButton name={player.name} onConfirm={onMakeHost} />}
       {onRemove && <RemoveButton name={player.name} onConfirm={onRemove} />}
     </li>
+  );
+}
+
+/** Two clicks, so a mis-click cannot hand the room over by accident (R-ROOM-11). */
+export function MakeHostButton({ name, onConfirm }: { name: string; onConfirm: () => void }) {
+  const { asking, click } = useConfirm(onConfirm);
+  return (
+    <button
+      type="button"
+      onClick={click}
+      aria-label={asking ? `Really make ${name} host` : `Make ${name} host`}
+      className={`rounded-full px-3 py-0.5 text-xs font-bold ${asking ? "bg-gold-400 text-ink" : "bg-black/30 text-cream-200 hover:bg-gold-400/60"}`}
+    >
+      {asking ? "Sure?" : "Make host"}
+    </button>
   );
 }
 

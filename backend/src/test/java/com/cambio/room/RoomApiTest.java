@@ -232,6 +232,42 @@ class RoomApiTest {
 		info(host.code()).andExpect(jsonPath("$.settings.reconnectSeconds").value(120));
 	}
 
+	@Test
+	@DisplayName("R-ROOM-11 the host hands the host role to another player, who can then act as host; the old host cannot")
+	void r_room_11_hostHandsTheRoleOver() throws Exception {
+		Access asha = create("Asha", 3);
+		Access ravi = join(asha.code(), "Ravi");
+
+		makeHost(asha, ravi.playerId()).andExpect(status().isOk()).andExpect(jsonPath("$.hostId").value(ravi.playerId()));
+
+		info(asha.code()).andExpect(jsonPath("$.hostId").value(ravi.playerId()));
+		lock(asha, true).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("NOT_HOST"));
+		lock(ravi, true).andExpect(status().isOk());
+		makeHost(asha, asha.playerId()).andExpect(status().isForbidden());
+		makeHost(ravi, asha.playerId()).andExpect(status().isOk()).andExpect(jsonPath("$.hostId").value(asha.playerId()));
+	}
+
+	@Test
+	@DisplayName("R-ROOM-11 only the host can hand over, with a token, and only to another player who is in the room")
+	void r_room_11_onlyTheHostToAnotherPlayer() throws Exception {
+		Access asha = create("Asha", 3);
+		Access ravi = join(asha.code(), "Ravi");
+		Access other = create("Zed", 3);
+
+		makeHost(ravi, ravi.playerId()).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("NOT_HOST"));
+		makeHost(asha, asha.playerId()).andExpect(status().isBadRequest());
+		makeHost(asha, other.playerId()).andExpect(status().isBadRequest());
+		makeHost(asha, "nobody").andExpect(status().isBadRequest());
+		mvc.perform(put("/api/rooms/" + asha.code() + "/host").contentType(MediaType.APPLICATION_JSON).content("{\"playerId\":\"" + ravi.playerId() + "\"}"))
+				.andExpect(status().isUnauthorized());
+		info(asha.code()).andExpect(jsonPath("$.hostId").value(asha.playerId()));
+	}
+
+	private ResultActions makeHost(Access who, String newHostId) throws Exception {
+		return mvc.perform(put("/api/rooms/" + who.code() + "/host").header("X-Player-Token", who.token())
+				.contentType(MediaType.APPLICATION_JSON).content("{\"playerId\":\"" + newHostId + "\"}"));
+	}
+
 	private ResultActions lock(Access who, boolean locked) throws Exception {
 		return mvc.perform(put("/api/rooms/" + who.code() + "/lock").header("X-Player-Token", who.token())
 				.contentType(MediaType.APPLICATION_JSON).content("{\"locked\":" + locked + "}"));

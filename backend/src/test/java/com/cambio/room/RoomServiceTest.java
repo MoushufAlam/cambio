@@ -181,6 +181,24 @@ class RoomServiceTest {
 	}
 
 	@Test
+	@DisplayName("R-ROOM-11 everyone in the room is told when the host hands the role over")
+	void r_room_11_handOverIsAnnounced() {
+		List<Object> heard = new ArrayList<>();
+		RoomService announcing = new RoomService(repository, new RoomCodeGenerator(random), tokens, clock, random, heard::add);
+		RoomAccessResponse asha = announcing.createRoom(new CreateRoomRequest("Asha", new SettingsRequest(3, null, null, null, null, null, null, null, null)));
+		RoomAccessResponse ravi = announcing.joinRoom(asha.code(), new JoinRoomRequest("Ravi"));
+		heard.clear();
+
+		announcing.transferHost(asha.code(), asha.token(), ravi.playerId());
+
+		assertThat(heard).singleElement().satisfies(event -> {
+			com.cambio.room.service.RoomChanged change = (com.cambio.room.service.RoomChanged) event;
+			assertThat(change.event().type()).isEqualTo(com.cambio.room.dto.RoomEvent.Type.HOST_CHANGED);
+			assertThat(change.event().room().hostId()).isEqualTo(ravi.playerId());
+		});
+	}
+
+	@Test
 	@DisplayName("R-ROOM-05 the time is the reconnect setting of the room")
 	void r_room_05_usesTheReconnectSetting() {
 		RoomAccessResponse asha = service.createRoom(new CreateRoomRequest("Asha",

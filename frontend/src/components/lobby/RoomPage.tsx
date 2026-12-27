@@ -69,6 +69,14 @@ export function RoomPage({ code }: { code: string }) {
     };
   }, [stored, code, dispatch]);
 
+  // R-ROOM-11: the page changes by itself when the server announces the new host.
+  function makeHost(playerId: string) {
+    if (!session) return;
+    api
+      .makeHost(code, session.token, playerId)
+      .catch((failure) => setLoadError(errorText(failure)));
+  }
+
   async function leave() {
     if (!session) return;
     setLeaving(true);
@@ -145,6 +153,7 @@ export function RoomPage({ code }: { code: string }) {
                   <PlayersTable
                     room={info}
                     me={me}
+                    onMakeHost={isHost ? makeHost : undefined}
                     onRemove={
                       isHost
                         ? (playerId) =>
@@ -207,6 +216,7 @@ export function RoomPage({ code }: { code: string }) {
                   me={me}
                   isHost={isHost}
                   clockOffsetMs={clockOffsetMs}
+                  onMakeHost={makeHost}
                   onStepAway={() => dispatch(commandSent({ type: "STEP_AWAY" }))}
                   onBack={() => dispatch(commandSent({ type: "I_AM_BACK" }))}
                   onGiveTime={(playerId) =>

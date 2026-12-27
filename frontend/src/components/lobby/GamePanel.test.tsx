@@ -21,10 +21,27 @@ function setup(game: GameViewMessage, me: string, isHost: boolean, offset = 0) {
     onBack: vi.fn(),
     onGiveTime: vi.fn(),
     onRemove: vi.fn(),
+    onMakeHost: vi.fn(),
   };
   render(<GamePanel game={game} me={me} isHost={isHost} clockOffsetMs={offset} {...fns} />);
   return fns;
 }
+
+describe("R-ROOM-11 handing the host role over during a game", () => {
+  it("R-ROOM-11 the host can pass the role to another player with two clicks; a guest cannot", async () => {
+    const fns = setup(message({}), "p_0", true);
+    await userEvent.click(screen.getByRole("button", { name: "Make Ravi host" }));
+    expect(fns.onMakeHost).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Really make Ravi host" }));
+    expect(fns.onMakeHost).toHaveBeenCalledWith("p_1");
+    expect(screen.queryByRole("button", { name: "Make Asha host" })).toBeNull();
+  });
+
+  it("R-ROOM-11 a guest sees no Make host buttons", () => {
+    setup(message({}), "p_1", false);
+    expect(screen.queryByRole("button", { name: /Make .* host/ })).toBeNull();
+  });
+});
 
 describe("R-ROOM-04 the disconnect countdown on the table", () => {
   it("R-ROOM-04 shows the seconds the table still waits, using the server clock", () => {

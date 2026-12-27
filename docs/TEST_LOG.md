@@ -522,6 +522,14 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - The shared link was stopped after the game.
 - Result: PASS (automated). The owner's re-test by hand is NOT RUN yet.
 
+### T-0029 — Make host (R-ROOM-11)
+- Date: 2026-12-28   Tester: CLAUDE   Branch: step/2.8c-make-host
+- Failing first: the new API, service and game tests (did not compile before the method existed), and the two component tests.
+- Counts: backend 327 passed (was 323); frontend unit 120 passed (was 116); Playwright 40 passed (was 39; new e2e/makehost.spec.ts with three browsers: hand over in the lobby, then again in the middle of a game); lint, type-check, Prettier clean.
+- Mutation checks: backend 6 breakages (5 caught at first; the missing announcement got its own test and was then caught); frontend 4 breakages, all caught.
+- Problem on the way: the new browser test first failed only because the browser tests run the BUILT game server and the jar had not been rebuilt; after rebuilding it passed. Port 8090 is used for the game server because Grindly uses 8080 (E2E_API_PORT).
+- Result: PASS (automated). The owner's try-out is NOT RUN yet.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1
