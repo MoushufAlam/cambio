@@ -13,6 +13,7 @@ import { roomInfoReceived, sessionEnded, sessionStarted } from "@/store/roomSlic
 import { commandSent, connectRequested, disconnectRequested } from "@/store/socketMiddleware";
 import { ConnectionBadge } from "./ConnectionBadge";
 import { Panel } from "@/components/common/Panel";
+import { LookPicker } from "@/components/card/LookPicker";
 import { GameTable } from "@/components/table/GameTable";
 import { Results } from "@/components/table/Results";
 import { GamePanel } from "./GamePanel";
@@ -135,7 +136,8 @@ export function RoomPage({ code }: { code: string }) {
     const playing = started && !!game;
     body = (
       <>
-        <InviteBar code={code} />
+        {!playing && <InviteBar code={code} />}
+        <LookPicker />
         {loadError && (
           <p role="alert" className="rounded-lg bg-ruby/20 px-4 py-2 font-semibold text-[#ffb4bc]">
             {loadError}
@@ -247,7 +249,7 @@ export function RoomPage({ code }: { code: string }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl flex-col items-center gap-8 px-6 py-8">
+    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col items-center gap-6 px-6 py-8">
       {header}
       {body}
     </main>

@@ -1,9 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Panel } from "@/components/common/Panel";
+import { useLook } from "@/hooks/useLook";
 import { useNow } from "@/hooks/useNow";
 import { cardText } from "@/lib/cards";
+import { TABLES } from "@/lib/look";
+import { seatPlaces } from "@/lib/seats";
 import { prompt, type SlotAction } from "@/lib/slotActions";
 import type { CommandPayload, CommandType, GameEvent, GameViewMessage } from "@/types/game";
 import { ActionBar } from "./ActionBar";
@@ -31,7 +34,14 @@ export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }
   const [pressed, setPressed] = useState<ReadonlySet<string>>(new Set());
   // Also kept in a ref: the second click of a double-click can arrive before React has re-rendered.
   const sent = useRef(new Set<string>());
+  const roundId = useId();
   const view = game.view;
+  const felt = TABLES[useLook().table];
+  const places = seatPlaces(
+    view.seats.length,
+    view.seats.findIndex((s) => s.playerId === me),
+  );
+  const hasSides = places.some((p) => p.side === "left");
   const kingPick = view.phase === "AWAITING_POWER" ? pick : null;
   const name = (id: string) => game.names[id] ?? id;
   const live = view.reveals.filter((r) => r.expiresAtEpochMs > now);
@@ -56,21 +66,56 @@ export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }
   }
 
   return (
-    <div className="flex w-full flex-col gap-4">
-      <Panel title={`Round ${view.round}`}>
-        <p role="status" className="mb-3 text-center text-lg font-bold">
-          {prompt(view, me, game.names, kingPick)}
-          {secondsLeft !== null && view.phase !== "ROUND_OVER" && (
-            <span data-testid="wait-seconds" className="ml-2 rounded-full bg-black/30 px-3 py-0.5">
-              {secondsLeft} s
-            </span>
-          )}
-        </p>
-        <Piles view={view} />
-        <div className="mt-4">
-          <ActionBar view={view} onSend={(type) => onCommand(type)} />
+    <div className="@container flex w-full flex-col gap-4">
+      <div
+        className="table-grid rounded-[3rem] border-[10px] p-3"
+        style={{ background: `radial-gradient(${felt.from}, ${felt.to})`, borderColor: felt.rim }}
+      >
+        <div
+          className="table-centre self-center"
+          style={{ "--col": hasSides ? "2" : "1 / -1" } as React.CSSProperties}
+        >
+          <section
+            aria-labelledby={roundId}
+            className="flex flex-col items-center gap-2 text-center"
+          >
+            <h2 id={roundId} className="font-display text-base font-semibold text-gold-300">
+              Round {view.round}
+            </h2>
+            <p role="status" className="text-sm font-bold leading-snug">
+              {prompt(view, me, game.names, kingPick)}
+              {secondsLeft !== null && view.phase !== "ROUND_OVER" && (
+                <span
+                  data-testid="wait-seconds"
+                  className="ml-2 rounded-full bg-black/30 px-3 py-0.5"
+                >
+                  {secondsLeft} s
+                </span>
+              )}
+            </p>
+            <Piles view={view} />
+            <ActionBar view={view} onSend={(type) => onCommand(type)} />
+          </section>
         </div>
-      </Panel>
+
+        <ul role="list" aria-label="Hands" className="contents">
+          {view.seats.map((seat, i) => (
+            <SeatRow
+              key={seat.playerId}
+              place={places[i]}
+              seat={seat}
+              view={view}
+              name={name(seat.playerId)}
+              me={me}
+              reveals={live}
+              kingPick={kingPick}
+              onAction={act}
+              pressed={pressed}
+              onStack={stack}
+            />
+          ))}
+        </ul>
+      </div>
 
       {live.length > 0 && (
         <section aria-label="What you can see" className="rounded-2xl bg-cream p-3 text-ink">
@@ -85,23 +130,6 @@ export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }
           </ul>
         </section>
       )}
-
-      <ul aria-label="Hands" className="flex flex-col gap-3">
-        {view.seats.map((seat) => (
-          <SeatRow
-            key={seat.playerId}
-            seat={seat}
-            view={view}
-            name={name(seat.playerId)}
-            me={me}
-            reveals={live}
-            kingPick={kingPick}
-            onAction={act}
-            pressed={pressed}
-            onStack={stack}
-          />
-        ))}
-      </ul>
 
       <Panel title="Scores">
         <Results

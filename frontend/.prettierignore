@@ -1,5 +1,6 @@
 .next
 .next-share
+public/vendor
 node_modules
 package-lock.json
 playwright-report

@@ -11,6 +11,7 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    "public/vendor/**",
     ".next-share/**",
     "out/**",
     "build/**",

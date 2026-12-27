@@ -2,6 +2,14 @@
 
 Cambio uses the following third-party assets. Libraries installed through npm and Maven keep their own licence files inside their packages.
 
+## Classic card faces (served from frontend/public/vendor)
+
+| File | From | Licence |
+|---|---|---|
+| cardmeister.min.js | CardMeister by Danny Engelman, https://github.com/cardmeister/cardmeister.github.io, commit 0ce99ba; drawings based on Adrian Kennard's CC0 cards | Public domain (Unlicense per its README, CC0 per its package.json) |
+
+Used only for the "Classic" look. All other card faces and backs are our own drawings.
+
 ## Fonts (loaded through next/font and served by our own site)
 
 | Font | Used for | Licence |

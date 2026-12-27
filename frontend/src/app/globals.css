@@ -75,6 +75,28 @@ body {
   }
 }
 
+/* The game table: one column on a narrow space, and seats around the piles when there is room. */
+.table-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+@container (min-width: 46rem) {
+  .table-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .table-grid .seat {
+    grid-column: var(--col);
+    grid-row: var(--row);
+  }
+  .table-grid .table-centre {
+    grid-column: var(--col);
+    grid-row: 2 / span 2;
+  }
+}
+
 :focus-visible {
   outline: 3px solid var(--color-gold-300);
   outline-offset: 2px;

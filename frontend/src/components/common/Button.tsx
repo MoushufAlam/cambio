@@ -10,14 +10,21 @@ const LOOKS = {
   ghost: "bg-transparent text-cream underline-offset-4 hover:underline",
 } as const;
 
+// "small" is for the game table, where height is precious; it stays big enough to tap (44 px).
+const SIZES = { normal: "px-5 py-3 text-lg", small: "min-h-11 px-3 py-1 text-sm" } as const;
+
 export function Button({
   look = "primary",
+  size = "normal",
   className = "",
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { look?: keyof typeof LOOKS }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  look?: keyof typeof LOOKS;
+  size?: keyof typeof SIZES;
+}) {
   return (
     <button
-      className={`rounded-xl px-5 py-3 font-display text-lg font-semibold transition disabled:cursor-wait disabled:opacity-60 ${LOOKS[look]} ${className}`}
+      className={`rounded-xl font-display font-semibold transition ${SIZES[size]} disabled:cursor-wait disabled:opacity-60 ${LOOKS[look]} ${className}`}
       {...rest}
     />
   );

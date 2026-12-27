@@ -27,7 +27,7 @@ export default defineConfig({
         },
         {
           command: "npm run build && npm run start",
-          env: { NEXT_PUBLIC_API_URL: `http://localhost:${apiPort}` },
+          env: { NEXT_PUBLIC_API_URL: `http://localhost:${apiPort}`, NEXT_PUBLIC_DEV_PAGES: "1" },
           url: "http://localhost:3000",
           reuseExistingServer: true,
           timeout: 180_000,

@@ -1,10 +1,12 @@
-import type { SlotAction } from "@/lib/slotActions";
+import { PlayingCard } from "@/components/card/PlayingCard";
 import { cardText } from "@/lib/cards";
+import type { SlotAction } from "@/lib/slotActions";
 import type { CardView, SlotView } from "@/types/game";
 
 /**
- * One slot of a hand: a "?" box when face down, dashed when empty (R-TURN-07), or the card as text while a
- * reveal is running. Nothing about a hidden card is in the DOM: no rank, suit, label or attribute.
+ * One slot of a hand: a card back when face down, a dashed outline when empty (R-TURN-07), or the card's face
+ * while a reveal is running. Nothing about a hidden card is in the DOM: no rank, suit, label or attribute.
+ * The words next to the picture are for screen readers and tests.
  */
 export function SlotBox({
   slot,
@@ -20,14 +22,19 @@ export function SlotBox({
   onClick: () => void;
 }) {
   const empty = slot.state === "EMPTY";
-  const look = empty
-    ? "border-2 border-dashed border-cream/30 text-cream/30"
-    : revealed
-      ? "bg-cream text-ink ring-4 ring-gold-400"
-      : "bg-felt-500 text-cream ring-1 ring-white/20";
-  const content = empty ? "empty" : revealed ? cardText(revealed) : "?";
-  const classes = `flex h-20 w-20 flex-col items-center justify-center rounded-xl p-1 text-center text-sm font-bold leading-tight ${look} ${selected ? "outline-4 outline-gold-300" : ""}`;
-  const number = <span className="text-xs font-normal opacity-70">slot {slot.slot}</span>;
+  const ring = selected ? "outline-4 outline-gold-300" : revealed ? "ring-4 ring-gold-400" : "";
+  const number = <span className="text-[0.65rem] leading-none opacity-70">slot {slot.slot}</span>;
+  const picture = empty ? (
+    <span className="grid aspect-[5/7] w-(--card-w,3.5rem) place-items-center rounded-lg border-2 border-dashed border-cream/30 text-[0.65rem] text-cream/40">
+      empty
+    </span>
+  ) : (
+    <>
+      <PlayingCard card={revealed} />
+      <span className="sr-only">{revealed ? cardText(revealed) : "?"}</span>
+    </>
+  );
+  const box = `flex flex-col items-center gap-1 rounded-lg ${ring}`;
   if (action && !empty) {
     return (
       <button
@@ -35,17 +42,17 @@ export function SlotBox({
         onClick={onClick}
         aria-label={action.label}
         data-slot={slot.slot}
-        className={`${classes} cursor-pointer hover:ring-4 hover:ring-gold-300`}
+        className={`${box} cursor-pointer transition hover:-translate-y-1 hover:ring-4 hover:ring-gold-300`}
       >
         {number}
-        <span aria-hidden="true">{content}</span>
+        <span aria-hidden="true">{picture}</span>
       </button>
     );
   }
   return (
-    <div className={classes} data-slot={slot.slot}>
+    <div className={box} data-slot={slot.slot}>
       {number}
-      <span>{content}</span>
+      {picture}
     </div>
   );
 }

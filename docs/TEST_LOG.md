@@ -545,6 +545,16 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - NOT RUN: a real iPad or Mac Safari.
 - Step status: findings written; waiting for the owner to choose (Manual verify: YES).
 
+### T-0032 — Visual foundation (step 3.2), automated part
+- Date: 2026-12-28   Tester: CLAUDE   Branch: step/3.2-visual-foundation
+- Counts: frontend unit 132 passed (was 120); Playwright 46 passed (was 40; new e2e/look.spec.ts); lint, type-check, Prettier clean. Backend unchanged, not re-run (the only backend difference is an uncommitted whitespace edit of the owner's in GameController.java).
+- New checks: for 2 to 8 players at 1366x768, 1920x1080 and 820x1180 no hand overlaps another or the middle, nothing runs off the side, my seat is lowest, and on the laptop size my hand is on screen without scrolling (also in a real 8-player game); my look changes only my screen and survives a reload; a face-down slot's HTML names no card; the card preview page draws every style.
+- Problems found and fixed: the table collapsed into one tall column because the page did not ask for full width (the real room page had the same flaw); on a laptop my own hand was below the screen edge (middle panel too tall).
+- Mutation checks: 4 breakages (seat of "me" ignored, left seats order, unknown stored style accepted, look change not announced), all caught.
+- Screenshots read by Claude: docs/evidence/T-0032_*.png.
+- Result: automated part PASS. Manual part NOT RUN (Manual verify: YES), so step 3.2 is not DONE.
+- Limits: not tried on a real tablet or iPad; no animation yet; classic cards' corner numbers are small (D-062).
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

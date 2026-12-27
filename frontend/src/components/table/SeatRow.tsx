@@ -1,9 +1,11 @@
 import { slotAction, stackAction, type SlotAction } from "@/lib/slotActions";
 import type { PlayerView, RevealView, SeatView } from "@/types/game";
+import type { Place } from "@/lib/seats";
 import { SlotBox } from "./SlotBox";
 
 /** One player's hand: the name, their state, and their slots with stable numbers (R-TURN-07). */
 export function SeatRow({
+  place,
   seat,
   view,
   name,
@@ -14,6 +16,7 @@ export function SeatRow({
   pressed,
   onStack,
 }: {
+  place: Place;
   seat: SeatView;
   view: PlayerView;
   name: string;
@@ -32,9 +35,11 @@ export function SeatRow({
   return (
     <li
       aria-label={`${name}'s hand`}
-      className={`rounded-2xl bg-felt-800/70 p-3 ring-1 ${onTurn ? "ring-gold-400" : "ring-white/10"} ${seat.left ? "opacity-50" : ""}`}
+      data-side={place.side}
+      style={{ "--col": place.column, "--row": place.row } as React.CSSProperties}
+      className={`seat self-center justify-self-center rounded-2xl bg-black/25 p-2 ${isMe ? "[--card-w:4rem]" : "[--card-w:3rem]"} ${onTurn ? "ring-2 ring-gold-400" : "ring-1 ring-white/10"} ${seat.left ? "opacity-50" : ""}`}
     >
-      <p className="mb-2 flex flex-wrap items-center gap-2 font-bold">
+      <p className="mb-1 flex flex-wrap items-center justify-center gap-2 text-sm font-bold">
         {name}
         {isMe && <span className="rounded-full bg-cream px-2 text-xs text-ink">You</span>}
         {onTurn && <span className="rounded-full bg-gold-400 px-2 text-xs text-ink">Turn</span>}
@@ -43,13 +48,13 @@ export function SeatRow({
         )}
         {seat.left && <span className="rounded-full bg-black/30 px-2 text-xs">Left</span>}
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap justify-center gap-1.5">
         {seat.slots.map((slot) => {
           const reveal = reveals.find((r) => r.ownerId === seat.playerId && r.slot === slot.slot);
           const action = slotAction(view, me, seat.playerId, slot.slot, kingPick);
           const stack = stackAction(view, me, seat.playerId, slot.slot);
           return (
-            <div key={slot.slot} className="flex flex-col items-center gap-2">
+            <div key={slot.slot} className="flex flex-col items-center gap-1">
               <SlotBox
                 slot={slot}
                 revealed={reveal?.card ?? null}

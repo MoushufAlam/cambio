@@ -1,19 +1,42 @@
+import { PlayingCard } from "@/components/card/PlayingCard";
 import { cardText } from "@/lib/cards";
 import type { PlayerView } from "@/types/game";
 
-/** The draw pile (count only) and the discard pile (top card as text). */
+/** The draw pile (backs, thicker the more cards it holds) and the discard pile (top card face up). */
 export function Piles({ view }: { view: PlayerView }) {
+  const layers = Math.min(5, Math.ceil(view.drawPileSize / 10));
   return (
-    <div className="flex items-center justify-center gap-6">
-      <div className="flex h-24 w-20 flex-col items-center justify-center rounded-xl bg-felt-500 text-center ring-1 ring-white/20">
-        <span className="text-xs opacity-70">Draw pile</span>
-        <span data-testid="draw-count" className="font-display text-2xl">
-          {view.drawPileSize}
+    <div className="flex items-end justify-center gap-6 [--card-w:3.25rem]">
+      <div className="flex flex-col items-center gap-1">
+        <span className="relative block">
+          {Array.from({ length: Math.max(0, layers - 1) }, (_, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              className="absolute inset-0 rounded-lg border border-black/40 bg-black/30"
+              style={{ translate: `${(layers - 1 - i) * 2}px ${(layers - 1 - i) * 2}px` }}
+            />
+          ))}
+          <span className="relative block">
+            {view.drawPileSize > 0 ? (
+              <PlayingCard card={null} />
+            ) : (
+              <span className="block aspect-[5/7] w-(--card-w) rounded-lg border-2 border-dashed border-cream/30" />
+            )}
+          </span>
+        </span>
+        <span className="text-xs">
+          Draw pile <b data-testid="draw-count">{view.drawPileSize}</b>
         </span>
       </div>
-      <div className="flex h-24 w-24 flex-col items-center justify-center rounded-xl bg-cream p-1 text-center text-ink">
-        <span className="text-xs opacity-70">Discard ({view.discardSize})</span>
-        <span data-testid="discard-top" className="font-bold leading-tight">
+      <div className="flex flex-col items-center gap-1">
+        {view.discardTop ? (
+          <PlayingCard card={view.discardTop} />
+        ) : (
+          <span className="block aspect-[5/7] w-(--card-w) rounded-lg border-2 border-dashed border-cream/30" />
+        )}
+        <span className="text-xs">Discard ({view.discardSize})</span>
+        <span data-testid="discard-top" className="text-xs font-bold leading-tight">
           {view.discardTop ? cardText(view.discardTop) : "empty"}
         </span>
       </div>

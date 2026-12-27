@@ -5,7 +5,7 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 2.8 DONE (owner played with a remote friend; logic fine). 2.9 (structured playtests) has a first informal playtest logged (T-0030); A (solo) and C (6 to 8 players) are not done.
+- **Step:** Phase 3 (looks). 3.1 done. 3.2 (cards, table, look picker) is built and waiting for the owner to look (branch `step/3.2-visual-foundation`, not merged). Phase 2 leftovers: playtests A and C (2.9), phase exit (2.10).
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code
@@ -17,10 +17,10 @@ Claude Code: update this file at the end of every session. It is how the project
 
 **Recommended model:** opusplan.
 
-Waiting on the owner: send the link to one friend (laptop or tablet) and complete a short round together. Start: double-click `scripts/share/Share Cambio.bat`. Stop: `scripts/share/Stop sharing.bat`. Details in docs/SHARING.md. Note how it felt (lag, anything odd) and paste it back. Then paste this to continue:
+Waiting on the owner: look at the table and cards (http://localhost:3000/dev/table?players=8 and /dev/cards, or a real game), then say what to change. Then paste:
 
 ```
-Step 2.8 manual test is done (result in docs/TEST_LOG.md). Start step 2.9 (structured playtests) from docs/plan/PHASE_2_MULTIPLAYER.md.
+Step 3.2 looks good (or: change ...). Merge it and start step 3.3 (animation system) from docs/plan/PHASE_3_LOOKS.md.
 ```
 
 Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase 0 exit).

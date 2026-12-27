@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Fredoka, Geist_Mono, Nunito } from "next/font/google";
 import { DeviceGate } from "@/components/common/DeviceGate";
 import { StoreProvider } from "@/store/StoreProvider";
@@ -23,6 +24,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <StoreProvider>
           <DeviceGate>{children}</DeviceGate>
         </StoreProvider>
+        {/* The traditional card faces for the Classic look (CardMeister, public domain, D-062). */}
+        <Script src="/vendor/cardmeister.min.js" strategy="afterInteractive" />
       </body>
     </html>
   );
