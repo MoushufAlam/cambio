@@ -538,6 +538,13 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Not reported: lag or latency feel; the owner did not describe any.
 - Result: PASS for step 2.8 ("a remote friend completed a round"). This also counts as a first, informal Playtest B (3 players, 3 or more rounds, no scribe, no event log). It does not replace A (solo) or C (6 to 8 players).
 
+### T-0031 — Reference study (step 3.1), CardMeister in Next.js
+- Date: 2026-12-28   Tester: CLAUDE   Branch: step/3.1-reference-study
+- Test: throwaway Next.js 16.5.1 app in a temp folder (not in the repo), production build, CardMeister loaded from public/ with next/script; Playwright Chromium and WebKit 27.2.
+- Result: PASS. 5 of 5 cards drawn in both, redraw on attribute change, 0 console errors, 0 outside requests. Evidence: docs/evidence/T-0031_step-3.1_cardmeister-webkit.png
+- NOT RUN: a real iPad or Mac Safari.
+- Step status: findings written; waiting for the owner to choose (Manual verify: YES).
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1
