@@ -2,6 +2,8 @@
 
 import { avatarColor, initials } from "@/lib/avatar";
 import { useConfirm } from "@/hooks/useConfirm";
+import { useLook } from "@/hooks/useLook";
+import { TABLES } from "@/lib/look";
 import type { PlayerInfo, RoomInfo } from "@/types/api";
 
 interface Props {
@@ -16,8 +18,16 @@ interface Props {
 /** Who is at the table: avatar, name, host and you badges, and whether each person is online right now. */
 export function PlayersTable({ room, me, onRemove, onMakeHost }: Props) {
   const empty = Math.max(0, room.capacity - room.players.length);
+  const felt = TABLES[useLook().table];
   return (
-    <div className="mx-auto w-full max-w-3xl rounded-[50%/38%] border-[10px] border-[#6b4423] bg-felt-700 p-8 shadow-card sm:p-12">
+    // The same table I picked for the game (D-061), in the round shape of the waiting room.
+    <div
+      className="table-top table-oval mx-auto w-full max-w-3xl"
+      data-pattern={felt.pattern}
+      style={
+        { "--felt-from": felt.from, "--felt-to": felt.to, "--rim": felt.rim } as React.CSSProperties
+      }
+    >
       <p className="mb-5 text-center font-display text-2xl text-gold-300">
         {room.players.length} of {room.capacity} at the table
       </p>

@@ -569,6 +569,11 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Not reported: a check on a real tablet.
 - Result: PASS. Step 3.2 DONE.
 
+### T-0035 — Waiting room follows my table (owner feedback)
+- Date: 2026-12-28   Tester: CLAUDE   Branch: step/3.2b-waiting-room-table
+- Failing first: PlayersTable.test.tsx D-061 failed before the change. After: frontend unit 134 passed, Playwright 46 passed, lint and type-check clean. Screenshot read by Claude: docs/evidence/T-0035_waiting-room-galaxy.png.
+- Result: PASS
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

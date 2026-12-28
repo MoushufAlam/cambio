@@ -136,6 +136,16 @@ body {
   pointer-events: none;
 }
 
+/* The waiting room table is a true oval. */
+.table-top.table-oval {
+  border-radius: 50% / 38%;
+  padding: 3rem;
+}
+
+.table-top.table-oval::before {
+  border-radius: 50% / 38%;
+}
+
 .table-top[data-pattern="wood"] {
   --texture:
     repeating-linear-gradient(92deg, rgb(0 0 0 / 0.16) 0 2px, transparent 2px 23px),
