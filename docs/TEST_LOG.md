@@ -585,6 +585,13 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Counts: frontend unit 137 passed; Playwright 47 passed (new: the look menu floats and moves nothing; no back choice); lint and type-check clean. Screenshot read by Claude: docs/evidence/T-0032_real-8p-laptop.png.
 - Result: PASS (automated). Owner's opinion NOT RECORDED yet.
 
+### T-0038 — Phone layout sketch (owner question)
+- Date: 2026-12-28   Tester: CLAUDE   Branch: step/3.2f-phone-preview
+- Counts: frontend unit 137 passed; Playwright 48 passed (new: the sketch fits a 390x700 phone with 4 and 8 players; real pages stay blocked on phones); lint and type-check clean. One unit run failed to load entirely before passing (B-0007).
+- Screenshots read by Claude: docs/evidence/T-0038_phone-*.png.
+- NOT RUN: on a real phone (the owner's); stacking by touch.
+- Result: PASS (automated)
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

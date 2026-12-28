@@ -72,6 +72,13 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 - Fix summary: after the reconnect time (default 60 s) an absent host hands the role to the earliest-joined connected player (checked every 5 seconds); the old host stays in the room as a normal player. The home page lists "Your rooms" with a way back, and the join form enters a room I already have a seat in instead of joining again.
 - Not fixed, by design: a player who loses the browser data (private window, another computer, cleared storage) has no way back, because guests have no accounts and a name must not be enough to take a seat. In a locked room they are shut out; the host can unlock.
 
+### B-0007 — The frontend unit tests sometimes fail to load, all files at once
+- Severity: S3 (test tool only)
+- Status: OPEN
+- Found: by CLAUDE, several times in Phase 2 and 3 ("Vitest failed to find the current suite", or "no tests").
+- What happened: every test file fails to load; a later run with no code change passes. Seen twice in a row from Git Bash on 2026-12-28 while PowerShell passed; Git Bash passed again minutes later.
+- Suspected area: guess, how the working folder is spelled on Windows when the tool starts. Not proven.
+
 ### B-0005 — LobbySocketTest sometimes fails while closing its sockets
 - Severity: S3 (test only, so far)
 - Status: FIXED (2026-12-16, step 2.7). Root cause: the test teardown checked `isConnected()` and then called `disconnect()`; these tests make the server close the socket, and it could close between the two calls. Fix: the teardown (and PlayingClient.close) ignores MessageDeliveryException on disconnect. No assertion changed. Three full backend runs green after the fix.

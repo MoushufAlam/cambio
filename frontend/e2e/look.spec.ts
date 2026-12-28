@@ -158,3 +158,23 @@ test("D-067 the look menu floats over the page: opening it moves nothing, and th
   await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("phone sketch: with 8 players everything fits on a phone screen, and real rooms stay blocked", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  for (const players of [4, 8]) {
+    await page.goto(`/dev/phone?players=${players}`);
+    await expect(page.getByRole("button", { name: "Draw a card" })).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("main > div").last()).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      390,
+    );
+    const overflow = await page.locator("main").evaluate((m) => m.scrollHeight - m.clientHeight);
+    expect(overflow, `${players} players`).toBeLessThanOrEqual(1);
+    if (process.env.SHOT)
+      await page.screenshot({ path: `../docs/evidence/T-0038_phone-${players}p.png` });
+  }
+  await page.goto("/");
+  await expect(page.getByTestId("device-block")).toBeVisible();
+});
