@@ -5,7 +5,7 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** Phase 3 (looks). 3.1 and 3.2 DONE and merged. Next is 3.3 (animation system). Phase 2 leftovers: playtests A and C (2.9), phase exit (2.10).
+- **Step:** 3.3 and 3.4 (card movement) built, waiting for the owner to judge the feel (branch `step/3.3-card-movement`, not merged). Next 3.5.
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-15 by Claude Code

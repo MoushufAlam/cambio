@@ -1,5 +1,6 @@
 import { slotAction, stackAction, type SlotAction } from "@/lib/slotActions";
 import type { PlayerView, RevealView, SeatView } from "@/types/game";
+import { handAnchor, slotAnchor } from "@/animations/plan";
 import { avatarColor, initials } from "@/lib/avatar";
 import { handCell, type Place } from "@/lib/seats";
 import { SlotBox } from "./SlotBox";
@@ -40,6 +41,7 @@ export function SeatRow({
     <li
       aria-label={`${name}'s hand`}
       data-side={place.side}
+      data-anchor={handAnchor(seat.playerId)}
       data-turn={onTurn || undefined}
       style={{ "--col": place.column, "--row": place.row } as React.CSSProperties}
       className={`seat self-center justify-self-center rounded-2xl px-2 py-1 ${isMe ? "[--card-w:3.25rem]" : "[--card-w:2.5rem]"} ${onTurn ? "bg-black/25 ring-2 ring-gold-400" : ""} ${seat.left ? "opacity-50" : ""}`}
@@ -69,6 +71,7 @@ export function SeatRow({
           return (
             <div
               key={slot.slot}
+              data-anchor={slotAnchor(seat.playerId, slot.slot)}
               className="flex flex-col items-center gap-0.5"
               style={{
                 gridRow: handCell(slot.slot).row,

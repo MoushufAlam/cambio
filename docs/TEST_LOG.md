@@ -597,6 +597,14 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Failing first: both new browser tests. After: Playwright 50 passed, lint clean. Screenshot read by Claude.
 - Result: PASS (automated). Smoothness as the eye sees it: NOT RECORDED, owner to judge.
 
+### T-0040 — Card movement (steps 3.3 and 3.4), automated part
+- Date: 2026-12-28   Tester: CLAUDE   Branch: step/3.3-card-movement
+- Counts: frontend unit 143 passed (6 new for the move planner); Playwright 53 passed (new e2e/movement.spec.ts: a real draw and swap fly on both screens and leave nothing behind; every preview button moves the right number of cards; reduced motion moves nothing); lint and type-check clean.
+- Mutation checks on the planner: 4 breakages, see the run output of 2026-12-28; all caught.
+- Frame timing while dealing 4 hands, headless Chromium on the owner's laptop: median 16.7 ms, worst 16.8 ms. NOT MEASURED: 8 players, a real tablet.
+- Screenshots read by Claude: docs/evidence/T-0040_*.png.
+- Result: automated part PASS. Feel: NOT RUN (owner, Manual verify: YES).
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

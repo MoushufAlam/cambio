@@ -1,3 +1,5 @@
+import { MOVEMENTS, type Movement } from "@/animations/timing";
+
 // How my own screen looks (D-061). Each player chooses for themselves; it is kept in this browser and is
 // never sent to the server, so it cannot affect anyone else or the game.
 
@@ -30,9 +32,10 @@ export type TableColour = keyof typeof TABLES;
 export interface Look {
   cards: CardStyle;
   table: TableColour;
+  movement: Movement;
 }
 
-export const DEFAULT_LOOK: Look = { cards: "candy", table: "green" };
+export const DEFAULT_LOOK: Look = { cards: "candy", table: "green", movement: "bouncy" };
 
 const KEY = "cambio.look";
 const listeners = new Set<() => void>();
@@ -55,6 +58,7 @@ export function readLook(): Look {
     look: {
       cards: has(CARD_STYLES, value.cards) ? value.cards! : DEFAULT_LOOK.cards,
       table: has(TABLES, value.table) ? value.table! : DEFAULT_LOOK.table,
+      movement: has(MOVEMENTS, value.movement) ? value.movement! : DEFAULT_LOOK.movement,
     },
   };
   return cached.look;

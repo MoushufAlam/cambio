@@ -8,7 +8,7 @@ export function Piles({ view }: { view: PlayerView }) {
   return (
     <div className="flex items-end justify-center gap-6 [--card-w:3.25rem]">
       <div className="flex flex-col items-center gap-1">
-        <span className="relative block">
+        <span data-anchor="deck" className="relative block">
           {Array.from({ length: Math.max(0, layers - 1) }, (_, i) => (
             <span
               key={i}
@@ -30,11 +30,13 @@ export function Piles({ view }: { view: PlayerView }) {
         </span>
       </div>
       <div className="flex flex-col items-center gap-1">
-        {view.discardTop ? (
-          <PlayingCard card={view.discardTop} />
-        ) : (
-          <span className="block aspect-[5/7] w-(--card-w) rounded-lg border-2 border-dashed border-cream/30" />
-        )}
+        <span data-anchor="discard" className="block">
+          {view.discardTop ? (
+            <PlayingCard card={view.discardTop} />
+          ) : (
+            <span className="block aspect-[5/7] w-(--card-w) rounded-lg border-2 border-dashed border-cream/30" />
+          )}
+        </span>
         <span className="text-xs">Discard ({view.discardSize})</span>
         <span data-testid="discard-top" className="sr-only">
           {view.discardTop ? cardText(view.discardTop) : "empty"}

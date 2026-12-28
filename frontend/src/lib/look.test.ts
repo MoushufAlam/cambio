@@ -16,9 +16,9 @@ describe("D-061 my own look", () => {
   it("remembers what I chose and tells the page", () => {
     const heard = vi.fn();
     const stop = subscribeLook(heard);
-    saveLook({ cards: "neon", table: "blue" });
+    saveLook({ cards: "neon", table: "blue", movement: "calm" });
     expect(heard).toHaveBeenCalledTimes(1);
-    expect(readLook()).toEqual({ cards: "neon", table: "blue" });
+    expect(readLook()).toEqual({ cards: "neon", table: "blue", movement: "calm" });
     stop();
     saveLook(DEFAULT_LOOK);
     expect(heard).toHaveBeenCalledTimes(1);
@@ -34,8 +34,8 @@ describe("D-061 my own look", () => {
     expect(readLook()).toEqual(DEFAULT_LOOK);
     window.localStorage.setItem(
       "cambio.look",
-      JSON.stringify({ cards: "toString", table: "blue" }),
+      JSON.stringify({ cards: "toString", table: "blue", movement: "calm" }),
     );
-    expect(readLook()).toEqual({ ...DEFAULT_LOOK, table: "blue" });
+    expect(readLook()).toEqual({ ...DEFAULT_LOOK, table: "blue", movement: "calm" });
   });
 });

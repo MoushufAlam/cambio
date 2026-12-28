@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MOVEMENTS, type Movement } from "@/animations/timing";
 import { useLook } from "@/hooks/useLook";
 import { CARD_STYLES, saveLook, TABLES, type CardStyle, type TableColour } from "@/lib/look";
 import { CardFace } from "./art";
@@ -59,6 +60,20 @@ export function LookPicker() {
                   )}
                 </span>
                 {name}
+              </button>
+            ))}
+          </fieldset>
+          <fieldset className="flex flex-wrap gap-2">
+            <legend className="mb-1 font-bold">Card movement</legend>
+            {(Object.keys(MOVEMENTS) as Movement[]).map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={look.movement === id}
+                className={choice(look.movement === id)}
+                onClick={() => saveLook({ ...look, movement: id })}
+              >
+                {MOVEMENTS[id].name}
               </button>
             ))}
           </fieldset>

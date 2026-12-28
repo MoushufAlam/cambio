@@ -1,3 +1,4 @@
+import { Turning } from "@/animations/Turning";
 import { PlayingCard } from "@/components/card/PlayingCard";
 import { cardText } from "@/lib/cards";
 import type { SlotAction } from "@/lib/slotActions";
@@ -31,7 +32,9 @@ export function SlotBox({
     </span>
   ) : (
     <>
-      <PlayingCard card={revealed} />
+      <Turning face={revealed ? cardText(revealed) : "back"}>
+        <PlayingCard card={revealed} />
+      </Turning>
       <span className="sr-only">{revealed ? cardText(revealed) : "?"}</span>
     </>
   );

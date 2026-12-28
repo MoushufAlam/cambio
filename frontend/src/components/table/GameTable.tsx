@@ -1,6 +1,8 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { FlightLayer } from "@/animations/FlightLayer";
+import { useTableMoves } from "@/animations/useTableMoves";
 import { Panel } from "@/components/common/Panel";
 import { useLook } from "@/hooks/useLook";
 import { useNow } from "@/hooks/useNow";
@@ -36,7 +38,9 @@ export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }
   const sent = useRef(new Set<string>());
   const roundId = useId();
   const view = game.view;
-  const felt = TABLES[useLook().table];
+  const look = useLook();
+  const felt = TABLES[look.table];
+  const { root, flights, banner, done } = useTableMoves(game.view, events, look.movement);
   const places = seatPlaces(
     view.seats.length,
     view.seats.findIndex((s) => s.playerId === me),
@@ -66,88 +70,96 @@ export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }
   }
 
   return (
-    <div className="@container flex w-full flex-col gap-4">
-      <div
-        className="table-grid table-top"
-        data-pattern={felt.pattern}
-        style={
-          {
-            "--felt-from": felt.from,
-            "--felt-to": felt.to,
-            "--rim": felt.rim,
-          } as React.CSSProperties
-        }
-      >
+    <div ref={root} className="relative flex w-full flex-col">
+      <FlightLayer flights={flights} movement={look.movement} onDone={done} />
+      {banner && (
+        <p role="alert" className="banner">
+          {name(banner)} calls Cambio!
+        </p>
+      )}
+      <div className="@container flex w-full flex-col gap-4">
         <div
-          className="table-centre self-center"
-          style={{ "--col": hasSides ? "2" : "1 / -1" } as React.CSSProperties}
+          className="table-grid table-top"
+          data-pattern={felt.pattern}
+          style={
+            {
+              "--felt-from": felt.from,
+              "--felt-to": felt.to,
+              "--rim": felt.rim,
+            } as React.CSSProperties
+          }
         >
-          <section
-            aria-labelledby={roundId}
-            className="flex flex-col items-center gap-2 text-center"
+          <div
+            className="table-centre self-center"
+            style={{ "--col": hasSides ? "2" : "1 / -1" } as React.CSSProperties}
           >
-            <h2 id={roundId} className="font-display text-base font-semibold text-gold-300">
-              Round {view.round}
-            </h2>
-            <p role="status" className="text-sm font-bold leading-snug">
-              {prompt(view, me, game.names, kingPick)}
-              {secondsLeft !== null && view.phase !== "ROUND_OVER" && (
-                <span
-                  data-testid="wait-seconds"
-                  className="ml-2 rounded-full bg-black/30 px-3 py-0.5"
-                >
-                  {secondsLeft} s
-                </span>
-              )}
-            </p>
-            <Piles view={view} />
-            <ActionBar view={view} onSend={(type) => onCommand(type)} />
-          </section>
-        </div>
+            <section
+              aria-labelledby={roundId}
+              className="flex flex-col items-center gap-2 text-center"
+            >
+              <h2 id={roundId} className="font-display text-base font-semibold text-gold-300">
+                Round {view.round}
+              </h2>
+              <p role="status" className="text-sm font-bold leading-snug">
+                {prompt(view, me, game.names, kingPick)}
+                {secondsLeft !== null && view.phase !== "ROUND_OVER" && (
+                  <span
+                    data-testid="wait-seconds"
+                    className="ml-2 rounded-full bg-black/30 px-3 py-0.5"
+                  >
+                    {secondsLeft} s
+                  </span>
+                )}
+              </p>
+              <Piles view={view} />
+              <ActionBar view={view} onSend={(type) => onCommand(type)} />
+            </section>
+          </div>
 
-        <ul role="list" aria-label="Hands" className="contents">
-          {view.seats.map((seat, i) => (
-            <SeatRow
-              key={seat.playerId}
-              place={places[i]}
-              colour={i}
-              seat={seat}
-              view={view}
-              name={name(seat.playerId)}
-              me={me}
-              reveals={live}
-              kingPick={kingPick}
-              onAction={act}
-              pressed={pressed}
-              onStack={stack}
-            />
-          ))}
-        </ul>
-      </div>
-
-      {live.length > 0 && (
-        <section aria-label="What you can see" className="sr-only">
-          <h2 className="font-display text-xl">Remember this: it will be hidden again</h2>
-          <ul>
-            {live.map((r) => (
-              <li key={`${r.ownerId}-${r.slot}`}>
-                {name(r.ownerId)}, slot {r.slot}: <b>{cardText(r.card)}</b> (
-                {Math.max(0, Math.ceil((r.expiresAtEpochMs - now) / 1000))} s)
-              </li>
+          <ul role="list" aria-label="Hands" className="contents">
+            {view.seats.map((seat, i) => (
+              <SeatRow
+                key={seat.playerId}
+                place={places[i]}
+                colour={i}
+                seat={seat}
+                view={view}
+                name={name(seat.playerId)}
+                me={me}
+                reveals={live}
+                kingPick={kingPick}
+                onAction={act}
+                pressed={pressed}
+                onStack={stack}
+              />
             ))}
           </ul>
-        </section>
-      )}
+        </div>
 
-      <Panel title="Scores">
-        <Results
-          view={view}
-          names={game.names}
-          isHost={isHost}
-          onNextRound={() => onCommand("NEXT_ROUND")}
-        />
-      </Panel>
-      <EventLog events={events} />
+        {live.length > 0 && (
+          <section aria-label="What you can see" className="sr-only">
+            <h2 className="font-display text-xl">Remember this: it will be hidden again</h2>
+            <ul>
+              {live.map((r) => (
+                <li key={`${r.ownerId}-${r.slot}`}>
+                  {name(r.ownerId)}, slot {r.slot}: <b>{cardText(r.card)}</b> (
+                  {Math.max(0, Math.ceil((r.expiresAtEpochMs - now) / 1000))} s)
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <Panel title="Scores">
+          <Results
+            view={view}
+            names={game.names}
+            isHost={isHost}
+            onNextRound={() => onCommand("NEXT_ROUND")}
+          />
+        </Panel>
+        <EventLog events={events} />
+      </div>
     </div>
   );
 }
