@@ -96,7 +96,7 @@ export function prompt(
   const allowed = view.allowedActions;
   switch (view.phase) {
     case "PEEK":
-      return "Look at slots 1 and 2, then remember them. They are hidden soon.";
+      return "Look at your two bottom cards (slots 1 and 2) and remember them. They are hidden soon.";
     case "TURN_START":
       return allowed.includes("DRAW_DECK")
         ? "Your turn: draw a card, take the top discard or call Cambio."

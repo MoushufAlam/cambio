@@ -56,11 +56,11 @@ test.describe("step 3.2 the table and cards", () => {
         const bottoms = await page.locator(".table-grid .seat").evaluateAll((els) =>
           els.map((el) => ({
             side: (el as HTMLElement).dataset.side,
-            top: el.getBoundingClientRect().top,
+            bottom: el.getBoundingClientRect().bottom,
           })),
         );
         const mine = bottoms.find((b) => b.side === "bottom")!;
-        expect(Math.max(...bottoms.map((b) => b.top))).toBe(mine.top);
+        expect(Math.max(...bottoms.map((b) => b.bottom))).toBeLessThanOrEqual(mine.bottom + 1);
         if (process.env.SHOT && [2, 4, 8].includes(players)) {
           await page.screenshot({
             path: `../docs/evidence/T-0032_table-${players}p-${size.name}.png`,

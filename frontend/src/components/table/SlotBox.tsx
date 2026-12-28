@@ -23,7 +23,11 @@ export function SlotBox({
 }) {
   const empty = slot.state === "EMPTY";
   const ring = selected ? "outline-4 outline-gold-300" : revealed ? "ring-4 ring-gold-400" : "";
-  const number = <span className="text-[0.65rem] leading-none opacity-70">slot {slot.slot}</span>;
+  const number = (
+    <span className="pointer-events-none absolute bottom-0.5 z-10 rounded bg-black/60 px-1 text-[0.55rem] leading-tight text-cream">
+      slot {slot.slot}
+    </span>
+  );
   const picture = empty ? (
     <span className="grid aspect-[5/7] w-(--card-w,3.5rem) place-items-center rounded-lg border-2 border-dashed border-cream/30 text-[0.65rem] text-cream/40">
       empty
@@ -34,7 +38,7 @@ export function SlotBox({
       <span className="sr-only">{revealed ? cardText(revealed) : "?"}</span>
     </>
   );
-  const box = `flex flex-col items-center gap-1 rounded-lg ${ring}`;
+  const box = `relative flex flex-col items-center rounded-lg ${ring}`;
   if (action && !empty) {
     return (
       <button

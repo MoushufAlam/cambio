@@ -574,6 +574,12 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Failing first: PlayersTable.test.tsx D-061 failed before the change. After: frontend unit 134 passed, Playwright 46 passed, lint and type-check clean. Screenshot read by Claude: docs/evidence/T-0035_waiting-room-galaxy.png.
 - Result: PASS
 
+### T-0036 — Two-row hands (owner's sketch)
+- Date: 2026-12-28   Tester: CLAUDE   Branch: step/3.2c-hand-layout
+- Failing first: the two new handCell tests. After: frontend unit 136 passed, Playwright 46 passed, lint clean.
+- Problems found by the tests and fixed: two rows pushed my hand below a laptop screen (my hand moved to the middle column, cards slightly smaller); a new class name contained "ace" and tripped the hidden-card scan. The layout test now compares the bottom edges to check that my seat is lowest.
+- Result: PASS (automated). Owner's opinion NOT RECORDED yet.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

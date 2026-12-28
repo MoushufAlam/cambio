@@ -1,7 +1,7 @@
 import { slotAction, stackAction, type SlotAction } from "@/lib/slotActions";
 import type { PlayerView, RevealView, SeatView } from "@/types/game";
 import { avatarColor, initials } from "@/lib/avatar";
-import type { Place } from "@/lib/seats";
+import { handCell, type Place } from "@/lib/seats";
 import { SlotBox } from "./SlotBox";
 
 /** One player's hand: the name, their state, and their slots with stable numbers (R-TURN-07). */
@@ -42,7 +42,7 @@ export function SeatRow({
       data-side={place.side}
       data-turn={onTurn || undefined}
       style={{ "--col": place.column, "--row": place.row } as React.CSSProperties}
-      className={`seat self-center justify-self-center rounded-2xl bg-black/25 p-2 ${isMe ? "[--card-w:4rem]" : "[--card-w:3rem]"} ${onTurn ? "ring-2 ring-gold-400" : "ring-1 ring-white/10"} ${seat.left ? "opacity-50" : ""}`}
+      className={`seat self-center justify-self-center rounded-2xl bg-black/25 px-2 py-1 ${isMe ? "[--card-w:3rem]" : "[--card-w:2.4rem]"} ${onTurn ? "ring-2 ring-gold-400" : "ring-1 ring-white/10"} ${seat.left ? "opacity-50" : ""}`}
     >
       <p className="mb-1 flex flex-wrap items-center justify-center gap-2 text-sm font-bold">
         {/* Drawn by CSS from the attribute, so the badge is decoration and not part of the text. */}
@@ -60,13 +60,21 @@ export function SeatRow({
         )}
         {seat.left && <span className="rounded-full bg-black/30 px-2 text-xs">Left</span>}
       </p>
-      <div className="flex flex-wrap justify-center gap-1.5">
+      {/* Two rows: the peek slots below, the unknown ones above. Kept in slot order in the page. */}
+      <div className="hand">
         {seat.slots.map((slot) => {
           const reveal = reveals.find((r) => r.ownerId === seat.playerId && r.slot === slot.slot);
           const action = slotAction(view, me, seat.playerId, slot.slot, kingPick);
           const stack = stackAction(view, me, seat.playerId, slot.slot);
           return (
-            <div key={slot.slot} className="flex flex-col items-center gap-1">
+            <div
+              key={slot.slot}
+              className="flex flex-col items-center gap-0.5"
+              style={{
+                gridRow: handCell(slot.slot).row,
+                gridColumn: `${handCell(slot.slot).column} / span 2`,
+              }}
+            >
               <SlotBox
                 slot={slot}
                 revealed={reveal?.card ?? null}

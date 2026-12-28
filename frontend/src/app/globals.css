@@ -75,6 +75,14 @@ body {
   }
 }
 
+/* A hand: columns half a card wide, so the bottom two sit centred under the top three. */
+.hand {
+  display: grid;
+  grid-auto-columns: calc((var(--card-w) + 0.3rem) / 2);
+  justify-content: center;
+  row-gap: 0.3rem;
+}
+
 /* The game table: one column on a narrow space, and seats around the piles when there is room. */
 .table-grid {
   display: flex;
@@ -91,9 +99,12 @@ body {
     grid-column: var(--col);
     grid-row: var(--row);
   }
+  .table-grid .seat[data-side="bottom"] {
+    align-self: end;
+  }
   .table-grid .table-centre {
     grid-column: var(--col);
-    grid-row: 2 / span 2;
+    grid-row: 2;
   }
 }
 
