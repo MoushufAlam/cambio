@@ -19,6 +19,11 @@ describe("D-061 my own look", () => {
     expect(heard).toHaveBeenCalledTimes(1);
   });
 
+  it("a table that no longer exists (Party, D-065) falls back to the default", () => {
+    window.localStorage.setItem("cambio.look", JSON.stringify({ cards: "neon", table: "party" }));
+    expect(readLook()).toEqual({ ...DEFAULT_LOOK, cards: "neon" });
+  });
+
   it("falls back to the default for anything damaged or unknown", () => {
     window.localStorage.setItem("cambio.look", "{not json");
     expect(readLook()).toEqual(DEFAULT_LOOK);

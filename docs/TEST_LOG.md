@@ -562,6 +562,13 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Screenshots read by Claude: docs/evidence/T-0033_table-*.png.
 - Result: PASS (automated). Owner's opinion NOT RECORDED yet.
 
+### T-0034 — Step 3.2 manual check (owner)
+- Date: 2026-12-28   Tester: OWNER   Branch: step/3.2-visual-foundation
+- Owner's result: cards accepted earlier ("it looks good"); after seeing all nine tables side by side: "all are good except 8" (Party). Party removed (D-065).
+- After removing it: frontend unit 133 passed, Playwright 46 passed, lint, type-check, Prettier clean.
+- Not reported: a check on a real tablet.
+- Result: PASS. Step 3.2 DONE.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

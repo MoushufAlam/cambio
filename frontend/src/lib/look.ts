@@ -21,7 +21,6 @@ export const TABLES = {
   night: { name: "Midnight", from: "#333a5a", to: "#0a0c15", rim: "#3a3f55", pattern: "felt" },
   wood: { name: "Wood", from: "#b67c46", to: "#4f2f15", rim: "#2f1c0e", pattern: "wood" },
   arcade: { name: "Arcade", from: "#24124a", to: "#07030f", rim: "#19c8ff", pattern: "arcade" },
-  party: { name: "Party", from: "#ff7ab8", to: "#6a2f9e", rim: "#ffd166", pattern: "party" },
   galaxy: { name: "Galaxy", from: "#3b2a7a", to: "#05030f", rim: "#8f7bff", pattern: "galaxy" },
 } as const;
 
