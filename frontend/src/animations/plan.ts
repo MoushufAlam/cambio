@@ -8,6 +8,8 @@ export type Anchor = string;
 export const DECK: Anchor = "deck";
 export const DISCARD: Anchor = "discard";
 export const handAnchor = (playerId: string): Anchor => `hand-${playerId}`;
+/** Where the card a player is holding is shown, until they put it somewhere (B-0009). */
+export const heldAnchor = (playerId: string): Anchor => `held-${playerId}`;
 export const slotAnchor = (playerId: string, slot: number | string): Anchor =>
   `slot-${playerId}-${slot}`;
 
@@ -31,16 +33,16 @@ const fly = (from: Anchor, to: Anchor, face: CardView | null = null, wait = 0): 
 function movesFor({ type, data }: GameEvent): Move[] {
   switch (type) {
     case "DREW_FROM_DECK":
-      return [fly(DECK, handAnchor(data.playerId))];
+      return [fly(DECK, heldAnchor(data.playerId))];
     case "TOOK_DISCARD":
-      return [fly(DISCARD, handAnchor(data.playerId), card(data))];
+      return [fly(DISCARD, heldAnchor(data.playerId), card(data))];
     case "SWAPPED_INTO_SLOT": {
       const slot = slotAnchor(data.playerId, data.slot);
-      return [fly(handAnchor(data.playerId), slot), fly(slot, DISCARD, card(data))];
+      return [fly(heldAnchor(data.playerId), slot), fly(slot, DISCARD, card(data))];
     }
     case "THREW_DRAWN_CARD":
     case "HELD_CARD_RELEASED":
-      return [fly(handAnchor(data.playerId), DISCARD, card(data))];
+      return [fly(heldAnchor(data.playerId), DISCARD, card(data))];
     case "CARD_STACKED":
       return [fly(slotAnchor(data.playerId, data.slot), DISCARD, card(data))];
     case "WRONG_STACK_REVEALED":

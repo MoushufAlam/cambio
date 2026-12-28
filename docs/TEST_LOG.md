@@ -605,6 +605,11 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Screenshots read by Claude: docs/evidence/T-0040_*.png.
 - Result: automated part PASS. Feel: NOT RUN (owner, Manual verify: YES).
 
+### T-0041 — Holding spot (B-0009)
+- Date: 2026-12-28   Tester: OWNER (found it), CLAUDE (fix)   Branch: step/3.3-card-movement
+- Failing first: the new planner test and the new browser test. After: frontend unit 144 passed, Playwright 54 passed, lint and type-check clean. Screenshots read by Claude: docs/evidence/T-0041_*.png.
+- Result: PASS (automated). Owner re-check NOT RUN yet.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

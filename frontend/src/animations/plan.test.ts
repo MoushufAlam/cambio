@@ -5,12 +5,22 @@ import { planDeal, planMoves } from "./plan";
 const event = (type: string, data: Record<string, string> = {}) => ({ type, data });
 
 describe("step 3.3 what each public event moves", () => {
+  it("R-TURN-02 B-0009 a taken or drawn card goes to the holding spot, never into a slot", () => {
+    const taken = planMoves([
+      event("TOOK_DISCARD", { playerId: "p_1", rank: "FOUR", suit: "CLUBS" }),
+    ]);
+    expect(taken).toMatchObject([{ from: "discard", to: "held-p_1" }]);
+    expect(planMoves([event("DREW_FROM_DECK", { playerId: "p_1" })])).toMatchObject([
+      { to: "held-p_1" },
+    ]);
+  });
+
   it("R-TURN-03 a swap sends the held card into the slot and the old card, face up, to the discard pile", () => {
     const moves = planMoves([
       event("SWAPPED_INTO_SLOT", { playerId: "p_1", slot: "3", rank: "KING", suit: "CLUBS" }),
     ]);
     expect(moves).toEqual([
-      { kind: "fly", from: "hand-p_1", to: "slot-p_1-3", card: null, wait: 0 },
+      { kind: "fly", from: "held-p_1", to: "slot-p_1-3", card: null, wait: 0 },
       {
         kind: "fly",
         from: "slot-p_1-3",
@@ -23,7 +33,7 @@ describe("step 3.3 what each public event moves", () => {
 
   it("R-SEC-02 a draw moves only a back: the event carries no card", () => {
     expect(planMoves([event("DREW_FROM_DECK", { playerId: "p_1" })])).toEqual([
-      { kind: "fly", from: "deck", to: "hand-p_1", card: null, wait: 0 },
+      { kind: "fly", from: "deck", to: "held-p_1", card: null, wait: 0 },
     ]);
   });
 

@@ -15,7 +15,7 @@ export function ActionBar({
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
       {held && (
-        <p className="rounded-xl bg-cream px-4 py-2 font-bold text-ink">
+        <p className="sr-only">
           You hold: {cardText(held.card)} {held.fromDiscard ? "(from the discard pile)" : ""}
         </p>
       )}

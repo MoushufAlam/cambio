@@ -11,7 +11,7 @@ const CARD = { rank: "SEVEN", suit: "CLUBS" };
 const MOVES: Record<string, GameEvent[]> = {
   Draw: [{ type: "DREW_FROM_DECK", data: { playerId: "p_0" } }],
   Swap: [{ type: "SWAPPED_INTO_SLOT", data: { playerId: "p_0", slot: "3", ...CARD } }],
-  Throw: [{ type: "THREW_DRAWN_CARD", data: { playerId: "p_1", ...CARD } }],
+  Throw: [{ type: "THREW_DRAWN_CARD", data: { playerId: "p_2", ...CARD } }],
   "Take discard": [{ type: "TOOK_DISCARD", data: { playerId: "p_2", ...CARD } }],
   Stack: [{ type: "CARD_STACKED", data: { playerId: "p_0", slot: "4", ...CARD } }],
   "Wrong stack": [
@@ -36,14 +36,16 @@ export function AnimationsPreview() {
   const [events, setEvents] = useState<GameEvent[]>([]);
   const [round, setRound] = useState(1);
   const [peek, setPeek] = useState(false);
+  // Who has a card in hand on the made-up table: after Draw or Take discard, until Swap or Throw.
+  const [holder, setHolder] = useState<string | null>(null);
 
   const game: GameViewMessage = {
     view: {
       version: 1,
       viewerId: "p_0",
-      phase: peek ? "PEEK" : "TURN_START",
+      phase: peek ? "PEEK" : holder ? "AWAITING_PLACEMENT" : "TURN_START",
       round,
-      currentPlayerId: "p_0",
+      currentPlayerId: holder ?? "p_0",
       drawPileSize: 30,
       discardSize: 3,
       discardTop: CARD,
@@ -56,7 +58,7 @@ export function AnimationsPreview() {
       scores: NAMES.map((_, i) => ({ playerId: `p_${i}`, cumulativeScore: 0 })),
       stackWindow: null,
       pendingPower: null,
-      heldCard: null,
+      heldCard: holder === "p_0" ? { card: CARD, fromDiscard: false } : null,
       reveals: [],
       lastRound: null,
       standings: null,
@@ -92,6 +94,7 @@ export function AnimationsPreview() {
             // New objects each time, so the table sees them as new events.
             onClick={() => {
               setPeek(false);
+              setHolder(label === "Draw" ? "p_0" : label === "Take discard" ? "p_2" : null);
               setEvents((old) => [...old, ...batch.map((e) => ({ ...e }))].slice(-60));
             }}
           >

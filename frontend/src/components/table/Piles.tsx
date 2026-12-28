@@ -1,3 +1,4 @@
+import { heldAnchor } from "@/animations/plan";
 import { PlayingCard } from "@/components/card/PlayingCard";
 import { cardText } from "@/lib/cards";
 import type { PlayerView } from "@/types/game";
@@ -42,6 +43,17 @@ export function Piles({ view }: { view: PlayerView }) {
           {view.discardTop ? cardText(view.discardTop) : "empty"}
         </span>
       </div>
+      {view.heldCard && (
+        <div className="flex flex-col items-center gap-1">
+          <span
+            data-anchor={heldAnchor(view.viewerId)}
+            className="block rotate-6 rounded-lg ring-4 ring-gold-400"
+          >
+            <PlayingCard card={view.heldCard.card} />
+          </span>
+          <span className="text-xs font-bold text-gold-300">In your hand</span>
+        </div>
+      )}
     </div>
   );
 }

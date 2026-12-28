@@ -1,6 +1,7 @@
 import { slotAction, stackAction, type SlotAction } from "@/lib/slotActions";
 import type { PlayerView, RevealView, SeatView } from "@/types/game";
-import { handAnchor, slotAnchor } from "@/animations/plan";
+import { handAnchor, heldAnchor, slotAnchor } from "@/animations/plan";
+import { PlayingCard } from "@/components/card/PlayingCard";
 import { avatarColor, initials } from "@/lib/avatar";
 import { handCell, type Place } from "@/lib/seats";
 import { SlotBox } from "./SlotBox";
@@ -34,6 +35,9 @@ export function SeatRow({
   onStack: (stack: NonNullable<ReturnType<typeof stackAction>>) => void;
 }) {
   const isMe = seat.playerId === me;
+  // Mine is shown beside the piles, face up; for others a back beside their name shows they have one in hand.
+  const holding =
+    !isMe && view.phase === "AWAITING_PLACEMENT" && view.currentPlayerId === seat.playerId;
   const onTurn =
     view.currentPlayerId === seat.playerId &&
     ["TURN_START", "AWAITING_PLACEMENT", "AWAITING_POWER"].includes(view.phase);
@@ -44,8 +48,16 @@ export function SeatRow({
       data-anchor={handAnchor(seat.playerId)}
       data-turn={onTurn || undefined}
       style={{ "--col": place.column, "--row": place.row } as React.CSSProperties}
-      className={`seat self-center justify-self-center rounded-2xl px-2 py-1 ${isMe ? "[--card-w:3.25rem]" : "[--card-w:2.5rem]"} ${onTurn ? "bg-black/25 ring-2 ring-gold-400" : ""} ${seat.left ? "opacity-50" : ""}`}
+      className={`seat relative self-center justify-self-center rounded-2xl px-2 py-1 ${isMe ? "[--card-w:3.25rem]" : "[--card-w:2.5rem]"} ${onTurn ? "bg-black/25 ring-2 ring-gold-400" : ""} ${seat.left ? "opacity-50" : ""}`}
     >
+      {holding && (
+        <span
+          data-anchor={heldAnchor(seat.playerId)}
+          className="absolute -top-2 -right-4 z-10 block rotate-12 [--card-w:2rem]"
+        >
+          <PlayingCard card={null} />
+        </span>
+      )}
       <p className="mb-1 flex flex-wrap items-center justify-center gap-2 text-sm font-bold">
         {/* Drawn by CSS from the attribute, so the badge is decoration and not part of the text. */}
         <span

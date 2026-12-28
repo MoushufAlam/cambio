@@ -80,6 +80,14 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 - Regression tests: e2e/look.spec.ts "no box around the emblem" and "the turn glow animates only its strength" (both failed before the fix).
 - Fix: the texture has its own layer behind the content, the table has three layers with three sizes; the glow is a fixed shadow whose opacity fades.
 
+### B-0009 — A drawn or taken card seemed to go straight into the first slot
+- Severity: S2 (looks like the game made a move for the player)
+- Status: FIXED (tests green; owner to confirm)
+- Found: 2026-12-28 by the OWNER taking the discard.
+- Root cause: the flight's destination was "the player's hand", and the card box was measured from the first card picture inside it, which is slot 1. Also nothing on the table showed a card being held. The server and rules were right: the card was still held.
+- Regression tests: plan.test.ts "R-TURN-02 B-0009 ..." and e2e/movement.spec.ts "R-TURN-04 B-0009 ..." (both failed before the fix)
+- Fix: a holding spot (mine face up beside the piles, "In your hand"; others' as a back by their name); cards fly there and only move into a slot when the player picks one. Places are remembered so the move out of the spot still animates.
+
 ### B-0007 — The frontend unit tests sometimes fail to load, all files at once
 - Severity: S3 (test tool only)
 - Status: OPEN
