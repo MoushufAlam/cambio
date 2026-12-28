@@ -610,6 +610,12 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Failing first: the new planner test and the new browser test. After: frontend unit 144 passed, Playwright 54 passed, lint and type-check clean. Screenshots read by Claude: docs/evidence/T-0041_*.png.
 - Result: PASS (automated). Owner re-check NOT RUN yet.
 
+### T-0042 — Power card page with every hand visible (owner request)
+- Date: 2026-12-29   Tester: CLAUDE   Branch: step/3.3-card-movement
+- Counts: backend 329 passed twice (was 327; +2 sandbox tests); frontend unit 144 passed; Playwright 55 passed (new e2e/powers.spec.ts). Screenshot read by Claude: docs/evidence/T-0042_powers-page.png.
+- Problem on the way: B-0010 (flaky stack race test), fixed.
+- Result: PASS (automated). The owner's logic check NOT RUN yet.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

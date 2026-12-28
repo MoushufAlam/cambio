@@ -80,6 +80,13 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 - Regression tests: e2e/look.spec.ts "no box around the emblem" and "the turn glow animates only its strength" (both failed before the fix).
 - Fix: the texture has its own layer behind the content, the table has three layers with three sizes; the glow is a fixed shadow whose opacity fades.
 
+### B-0010 — The stack race test sometimes failed
+- Severity: S3 (test only)
+- Status: FIXED
+- Found: 2026-12-29 by CLAUDE (about 1 run in 5)
+- Cause: the test keeps about 100 rooms open and "fired the newest timer" to end the peek; sometimes that was another room's disconnect countdown, so the draw was rightly refused (WRONG_PHASE). The server was correct. Why one of the test's sockets dropped is not investigated.
+- Fix: the test fires the 8 second peek timer. 12 of 12 runs and 2 full runs passed afterwards.
+
 ### B-0009 — A drawn or taken card seemed to go straight into the first slot
 - Severity: S2 (looks like the game made a move for the player)
 - Status: FIXED (tests green; owner to confirm)

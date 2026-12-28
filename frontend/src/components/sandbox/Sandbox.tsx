@@ -1,22 +1,56 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/common/Button";
 import { Panel } from "@/components/common/Panel";
 import { rankText } from "@/lib/cards";
-import { sandboxApi, type SandboxRoom } from "@/services/sandboxApi";
+import { sandboxApi, type SandboxHands, type SandboxRoom } from "@/services/sandboxApi";
 import { CardPicker, RANKS } from "./CardPicker";
+import { RealCards } from "./RealCards";
 import { SandboxPlayer } from "./SandboxPlayer";
 
 const emptyHand = () => ["", "", "", "", ""];
 
+export interface Preset {
+  hands: string[][];
+  discardTop: string;
+  drawPile: string[];
+}
+
 /** The test page: choose the cards, deal, then play every player from one screen with the timers frozen. */
-export function Sandbox() {
+export function Sandbox({ preset }: { preset?: Preset } = {}) {
   const [hands, setHands] = useState<string[][]>([emptyHand(), emptyHand()]);
   const [discardTop, setDiscardTop] = useState("");
   const [room, setRoom] = useState<SandboxRoom | null>(null);
   const [rank, setRank] = useState("KING");
   const [message, setMessage] = useState("");
+  const [showAll, setShowAll] = useState(!!preset);
+  const [real, setReal] = useState<SandboxHands>({});
+
+  // A preset page deals at once, and only once (React mounts twice while developing).
+  const dealt = useRef(false);
+  useEffect(() => {
+    if (!preset || dealt.current) return;
+    dealt.current = true;
+    sandboxApi
+      .create(preset.hands, preset.discardTop, preset.drawPile)
+      .then(setRoom)
+      .catch((failure: Error) => setMessage(failure.message));
+  }, [preset]);
+
+  // While "show every card" is on, look again often: every move changes the hands.
+  const code = room?.code;
+  useEffect(() => {
+    if (!code || !showAll) return;
+    const look = () =>
+      sandboxApi
+        .cards(code)
+        .then(setReal)
+        .catch(() => undefined);
+    void look();
+    const timer = setInterval(look, 700);
+    return () => clearInterval(timer);
+  }, [code, showAll]);
 
   async function run(action: () => Promise<string>) {
     setMessage("");
@@ -134,6 +168,10 @@ export function Sandbox() {
         <Button look="secondary" className="px-3 py-1 text-base" onClick={() => setRoom(null)}>
           New deal
         </Button>
+        <label className="flex items-center gap-2 text-sm font-bold">
+          <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
+          Show every card
+        </label>
         <p className="w-full text-center text-xs text-cream-200">
           Nothing expires by itself. &quot;Time&apos;s up&quot; ends the stack window (so the next
           player&apos;s turn starts) or the power that is waiting.
@@ -150,7 +188,12 @@ export function Sandbox() {
       </div>
       <div className="flex flex-wrap items-start gap-4">
         {room.players.map((seat) => (
-          <SandboxPlayer key={`${room.code}-${seat.playerId}`} code={room.code} seat={seat} />
+          <SandboxPlayer
+            key={`${room.code}-${seat.playerId}`}
+            code={room.code}
+            seat={seat}
+            peek={showAll ? <RealCards name={seat.name} hand={real[seat.playerId] ?? []} /> : null}
+          />
         ))}
       </div>
     </main>

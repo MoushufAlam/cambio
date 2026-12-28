@@ -8,6 +8,9 @@ export interface SandboxSeat {
   token: string;
 }
 
+/** Every hand, face up: the sandbox only. */
+export type SandboxHands = Record<string, { slot: number; card: { rank: string; suit: string } }[]>;
+
 export interface SandboxRoom {
   code: string;
   players: SandboxSeat[];
@@ -32,8 +35,13 @@ async function post(path: string, body?: unknown): Promise<Response> {
 }
 
 export const sandboxApi = {
-  create: async (hands: (string | null)[][], discardTop: string | null) =>
-    (await (await post("/dev/sandbox", { hands, discardTop })).json()) as SandboxRoom,
+  create: async (hands: (string | null)[][], discardTop: string | null, drawPile?: string[]) =>
+    (await (await post("/dev/sandbox", { hands, discardTop, drawPile })).json()) as SandboxRoom,
+  cards: async (code: string): Promise<SandboxHands> => {
+    const response = await fetch(`${BASE_URL}/dev/sandbox/${encodeURIComponent(code)}/cards`);
+    if (!response.ok) throw new Error(`The server refused this (${response.status})`);
+    return ((await response.json()) as { hands: SandboxHands }).hands;
+  },
   timeUp: async (code: string) => {
     await post(`/dev/sandbox/${encodeURIComponent(code)}/time-up`);
   },

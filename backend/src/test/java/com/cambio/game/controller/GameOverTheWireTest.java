@@ -284,7 +284,9 @@ class GameOverTheWireTest {
 			PlayingClient thrower = table.get(0);
 			String code = thrower.who.code();
 			play(table, thrower, "START_GAME", null);
-			timeUp(table);
+			// B-0010: this test keeps 100 rooms open, so say which timer: the 8 second peek, not another room's countdown.
+			timer.running(java.time.Duration.ofSeconds(8)).fire();
+			allUpToDate(table);
 			play(table, thrower, "DRAW_DECK", null);
 			play(table, thrower, "DISCARD", null);   // the 4 of spades; P2, P3 and P4 each hold a 4 in slot 1
 			int window = thrower.view("$.view.stackWindow.id");

@@ -45,6 +45,12 @@ public class ManualTimer extends GameTimer {
 		return live.isEmpty() ? null : live.get(live.size() - 1);
 	}
 
+	/** The newest running timer of exactly this length, or null. Tests with many rooms must say which wait they mean. */
+	public synchronized Entry running(Duration delay) {
+		List<Entry> live = entries.stream().filter(e -> !e.cancelled && e.delay.equals(delay)).toList();
+		return live.isEmpty() ? null : live.get(live.size() - 1);
+	}
+
 	public synchronized long liveCount() {
 		return entries.stream().filter(e -> !e.cancelled).count();
 	}

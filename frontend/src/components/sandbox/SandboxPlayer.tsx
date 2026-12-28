@@ -14,16 +14,32 @@ import type { SandboxSeat } from "@/services/sandboxApi";
  * One player's screen inside the sandbox. It has its own store and its own socket, so it receives exactly
  * what that player would receive in a real game.
  */
-export function SandboxPlayer({ code, seat }: { code: string; seat: SandboxSeat }) {
+export function SandboxPlayer({
+  code,
+  seat,
+  peek,
+}: {
+  code: string;
+  seat: SandboxSeat;
+  peek?: React.ReactNode;
+}) {
   const [store] = useState(makeStore);
   return (
     <Provider store={store}>
-      <PlayerTable code={code} seat={seat} />
+      <PlayerTable code={code} seat={seat} peek={peek} />
     </Provider>
   );
 }
 
-function PlayerTable({ code, seat }: { code: string; seat: SandboxSeat }) {
+function PlayerTable({
+  code,
+  seat,
+  peek,
+}: {
+  code: string;
+  seat: SandboxSeat;
+  peek?: React.ReactNode;
+}) {
   const dispatch = useAppDispatch();
   const game = useAppSelector((s) => s.game.view);
   const events = useAppSelector((s) => s.game.events);
@@ -45,6 +61,7 @@ function PlayerTable({ code, seat }: { code: string; seat: SandboxSeat }) {
       <h2 className="mb-2 text-center font-display text-2xl text-gold-300">
         {seat.name}&apos;s screen
       </h2>
+      {peek}
       {error && (
         <p
           role="alert"

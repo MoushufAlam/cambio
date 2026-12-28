@@ -4,12 +4,14 @@ import jakarta.validation.Valid;
 
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.cambio.game.dto.SandboxCards;
 import com.cambio.game.dto.SandboxRequest;
 import com.cambio.game.dto.SandboxResponse;
 import com.cambio.game.service.SandboxService;
@@ -28,6 +30,11 @@ class DevSandboxController {
 	@PostMapping("/dev/sandbox")
 	ResponseEntity<SandboxResponse> create(@Valid @RequestBody SandboxRequest request) {
 		return ResponseEntity.ok(sandbox.create(request));
+	}
+
+	@GetMapping("/dev/sandbox/{code}/cards")
+	ResponseEntity<SandboxCards> cards(@PathVariable String code) {
+		return ResponseEntity.ok(sandbox.cards(code));
 	}
 
 	@PostMapping("/dev/sandbox/{code}/time-up")

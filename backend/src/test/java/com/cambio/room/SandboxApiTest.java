@@ -84,6 +84,33 @@ class SandboxApiTest {
 		}
 
 		@Test
+		@DisplayName("R-SEC-05 the sandbox can show every hand, for checking the logic by eye")
+		void r_sec_05_sandboxShowsTheCards() throws Exception {
+			String mine = "[\"QUEEN_HEARTS\",\"KING_CLUBS\",\"ACE_SPADES\",\"JACK_DIAMONDS\",\"ACE_HEARTS\"]";
+			String response = mvc.perform(post("/dev/sandbox").contentType(MediaType.APPLICATION_JSON)
+					.content("{\"hands\":[" + mine + "," + ANY + "]}")).andReturn().getResponse().getContentAsString();
+			String code = JsonPath.read(response, "$.code");
+			String first = JsonPath.read(response, "$.players[0].playerId");
+
+			mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/dev/sandbox/" + code + "/cards"))
+					.andExpect(status().isOk())
+					.andExpect(jsonPath("$.hands['" + first + "'].length()").value(5))
+					.andExpect(jsonPath("$.hands['" + first + "'][0].slot").value(1))
+					.andExpect(jsonPath("$.hands['" + first + "'][0].card.rank").value("QUEEN"))
+					.andExpect(jsonPath("$.hands['" + first + "'][1].card.suit").value("CLUBS"));
+		}
+
+		@Test
+		@DisplayName("R-SEC-02 no hand can be read from a normal room")
+		void r_sec_02_noCardsFromANormalRoom() throws Exception {
+			String response = mvc.perform(post("/api/rooms").contentType(MediaType.APPLICATION_JSON)
+					.content("{\"name\":\"Asha\",\"settings\":{\"rounds\":1}}")).andReturn().getResponse().getContentAsString();
+			String code = JsonPath.read(response, "$.code");
+			mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/dev/sandbox/" + code + "/cards"))
+					.andExpect(status().is4xxClientError());
+		}
+
+		@Test
 		@DisplayName("R-SEC-05 sandbox controls do nothing to a normal room")
 		void r_sec_05_controlsRefuseANormalRoom() throws Exception {
 			String response = mvc.perform(post("/api/rooms").contentType(MediaType.APPLICATION_JSON)
@@ -106,6 +133,8 @@ class SandboxApiTest {
 			mvc.perform(post("/dev/sandbox").contentType(MediaType.APPLICATION_JSON).content("{\"hands\":[" + ANY + "," + ANY + "]}"))
 					.andExpect(status().isNotFound());
 			mvc.perform(post("/dev/sandbox/AAAAA/time-up")).andExpect(status().isNotFound());
+			mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/dev/sandbox/AAAAA/cards"))
+					.andExpect(status().isNotFound()).andExpect(jsonPath("$.code").doesNotExist());
 			mvc.perform(post("/dev/sandbox/AAAAA/next-card").param("rank", "KING")).andExpect(status().isNotFound());
 		}
 	}

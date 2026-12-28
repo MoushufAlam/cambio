@@ -10,6 +10,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import com.cambio.common.exception.ValidationFailedException;
+import com.cambio.game.dto.CardView;
+import com.cambio.game.dto.SandboxCards;
 import com.cambio.game.dto.SandboxRequest;
 import com.cambio.game.dto.SandboxResponse;
 import com.cambio.game.dto.SandboxResponse.Seat;
@@ -20,6 +22,7 @@ import com.cambio.game.engine.InvalidGameSetupException;
 import com.cambio.game.engine.Rank;
 import com.cambio.game.engine.Rigging;
 import com.cambio.game.engine.Seating;
+import com.cambio.game.engine.Slot;
 import com.cambio.game.engine.Suit;
 import com.cambio.game.model.GameSession;
 import com.cambio.room.dto.CreateRoomRequest;
@@ -64,6 +67,19 @@ public class SandboxService {
 		seats.forEach(s -> names.put(s.playerId(), s.name()));
 		games.installSandbox(code, new GameSession(new GameEngine(new SplittableRandom()), deal(ids, hands, discardTop, drawPile, rounds), names));
 		return new SandboxResponse(code, seats);
+	}
+
+	/** Every hand, face up. Refused for a normal room: only a sandbox can be looked into. */
+	public SandboxCards cards(String code) {
+		return games.withSandboxGame(code, game -> {
+			Map<String, List<SandboxCards.Held>> hands = new LinkedHashMap<>();
+			game.players().forEach(player -> hands.put(player.playerId(), player.hand().slots().stream()
+					.filter(Slot::isOccupied)
+					.map(slot -> new SandboxCards.Held(slot.index(),
+							new CardView(slot.card().card().rank().name(), slot.card().card().suit().name())))
+					.toList()));
+			return new SandboxCards(hands);
+		});
 	}
 
 	public void timeUp(String code) {

@@ -25,7 +25,7 @@ public class CorsConfig implements WebMvcConfigurer {
 		// The sandbox page. Its endpoints exist only under dev and test; in prod this path has no handler.
 		registry.addMapping("/dev/sandbox/**")
 				.allowedOrigins(allowedOrigins)
-				.allowedMethods("POST")
+				.allowedMethods("GET", "POST")
 				.allowedHeaders("Content-Type");
 	}
 }
