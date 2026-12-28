@@ -261,11 +261,12 @@ class StackTest {
 		game = GameFixture.withDeckStartingAt(2, 0, "AS", "2S", "3S", "4S", "5S", "6S", "7S", "8S", "9S", "10S", "JS", "2D");
 		engine.endPeek(game);
 		engine.apply(game, new DrawFromDeck("p1"));
-		engine.apply(game, new SwapDrawn("p1", 2));   // discard: JS, 3S; draw pile empty
+		// R-DECK-02: the swap puts a second card on the pile, so the empty draw pile is refilled at once.
+		assertThat(engine.apply(game, new SwapDrawn("p1", 2))).contains(new DrawPileReshuffled(1));
 
 		List<GameEvent> events = engine.apply(game, new Stack("p2", 1, game.stackWindow().id()));
 
-		assertThat(events).contains(new DrawPileReshuffled(1), new PenaltyCardDealt("p2", 6));
+		assertThat(events).contains(new PenaltyCardDealt("p2", 6));
 		assertThat(cardAt(1, 6)).isEqualTo(card("JS"));
 		assertThat(game.discardTop().card()).isEqualTo(card("3S"));
 	}

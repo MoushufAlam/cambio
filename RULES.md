@@ -47,7 +47,7 @@ Card values: Ace = 1, 2 to 10 = face value, Jack = Queen = King = 10.
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
 | R-DECK-01 | [C] | The draw pile is face down. The discard pile is face up and only its top card can be taken. Everyone can see the discard top. | GameSetupTest#r_deck_01_* (take rules: 1.4) |
-| R-DECK-02 | [C] | When the draw pile runs out, every card in the discard pile except its top card is shuffled and becomes the new draw pile, so play never stops. | TurnFlowTest#r_deck_02_*; e2e/game.spec.ts |
+| R-DECK-02 | [C] | The moment the last card leaves the draw pile, every card in the discard pile except its top card is shuffled and becomes the new draw pile, so the pile is never seen empty. If there is nothing under the top card at that moment, the refill happens as soon as a card lands there. (Owner, 2026-12-29, D-073: before this it refilled only at the next draw.) | TurnFlowTest#r_deck_02_*, StackTest#r_pen_01_*, FuzzTest, e2e/game.spec.ts |
 | R-DECK-03 | [D] | If the draw pile is still empty after a reshuffle (all other cards are in hands), drawing from the deck is unavailable; the player may only take the discard top. Penalty cards fall back to R-PEN-02. | TurnFlowTest#r_deck_03_* |
 | R-DECK-04 | [D] | Shuffles use a per-round seed generated from a secure random source. The seed is logged only under the `dev` profile so a bug can be replayed. | DeckShufflerTest#r_deck_04_*, EngineIsolationTest#r_deck_04_* (seed logging: later) |
 

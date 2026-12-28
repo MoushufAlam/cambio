@@ -313,23 +313,19 @@ test.describe("powers", () => {
 });
 
 test.describe("piles, rounds", () => {
-  test("R-DECK-02 when the draw pile runs out, the discards under the top card become the new pile", async ({
+  test("R-DECK-02 the draw pile is refilled the moment its last card is drawn, for everyone watching", async ({
     browser,
     request,
   }) => {
     const t = await deal(browser, request, { hands: [LOW, HIGH], drawPile: ["TWO_DIAMONDS"] });
     await expect(t.player(1).getByTestId("draw-count")).toHaveText("1");
 
-    await t.quietTurn(1, 2);
-    await expect(t.player(2).getByTestId("draw-count")).toHaveText("0");
-    await expect(t.player(2).getByText("Discard (42)")).toBeVisible();
+    await t.draw(1); // the last card
 
-    await t.draw(2);
-
+    // 40 cards lay under the discard top: they are the new pile at once, before anything else happens.
     for (const viewer of [1, 2]) {
       await expect(t.player(viewer).getByTestId("draw-count")).toHaveText("40");
       await expect(t.player(viewer).getByText("Discard (1)")).toBeVisible();
-      await expect(t.player(viewer).getByTestId("discard-top")).toHaveText("2 of Diamonds");
     }
   });
 

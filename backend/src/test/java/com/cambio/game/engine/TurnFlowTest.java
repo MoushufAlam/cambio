@@ -239,27 +239,41 @@ class TurnFlowTest {
 	// ---------- draw pile ----------
 
 	@Test
-	@DisplayName("R-DECK-02 when the draw pile is empty the discard pile (minus its top) is reshuffled into it")
-	void r_deck_02_reshuffleWhenDrawPileEmpty() {
-		// 2 players: 10 dealt, JS flipped, 2 cards left in the draw pile.
+	@DisplayName("R-DECK-02 the draw pile is refilled the moment its last card is drawn, not on the next draw")
+	void r_deck_02_refillsTheMomentItEmpties() {
+		// 2 players: 10 dealt, JS flipped, 2 cards (QS, KS) left in the draw pile.
 		engine = GameFixture.engine(5);
 		game = GameFixture.withDeckStartingAt(2, 0, "AS", "2S", "3S", "4S", "5S", "6S", "7S", "8S", "9S", "10S", "JS",
 				"QS", "KS");
 		endPeek();
 		engine.apply(game, new DrawFromDeck("p1"));
-		GameFixture.applyAndClose(engine, game, new SwapDrawn("p1", 2));   // discard: JS, 3S (slot 1 is an Ace, which would start a power)
-		engine.apply(game, new DrawFromDeck("p2"));
-		GameFixture.applyAndClose(engine, game, new SwapDrawn("p2", 1));   // discard: JS, 3S, 2S
+		GameFixture.applyAndClose(engine, game, new SwapDrawn("p1", 2));   // discard: JS, 3S
+
+		List<GameEvent> events = engine.apply(game, new DrawFromDeck("p2"));   // the last card
+
+		assertThat(events).contains(new DrawPileReshuffled(1));
+		assertThat(game.drawPile().size()).isEqualTo(1);
+		assertThat(game.discardSize()).as("only the top card stays").isEqualTo(1);
+		assertThat(game.discardTop().card()).isEqualTo(card("3S"));
+		assertThat(game.heldCard().card()).isEqualTo(card("KS"));
+	}
+
+	@Test
+	@DisplayName("R-DECK-02 an empty draw pile with nothing under the discard top is refilled as soon as a card lands there")
+	void r_deck_02_refillsAsSoonAsThereIsSomethingAgain() {
+		// Exactly 10 dealt and 1 flipped: the draw pile starts empty. p1 slot 2 is the 3S, p2 slot 1 the 3H.
+		game = GameFixture.withDeckStartingAt(2, 0, "AS", "3H", "3S", "4S", "5S", "6S", "7S", "8S", "9S", "10S", "JS");
+		endPeek();
+		engine.apply(game, new TakeDiscard("p1"));
+		List<GameEvent> swapped = engine.apply(game, new SwapDrawn("p1", 2));   // 3S onto the pile: one card only
+		assertThat(swapped.stream().anyMatch(DrawPileReshuffled.class::isInstance)).isFalse();
 		assertThat(game.drawPile().isEmpty()).isTrue();
 
-		List<GameEvent> events = engine.apply(game, new DrawFromDeck("p1"));
+		List<GameEvent> stacked = engine.apply(game, new Command.Stack("p2", 1, game.stackWindow().id()));
 
-		assertThat(events).contains(new DrawPileReshuffled(2));
-		assertThat(game.discardTop().card()).isEqualTo(card("2S"));
-		assertThat(game.discardSize()).isEqualTo(1);
+		assertThat(stacked).contains(new DrawPileReshuffled(1));
 		assertThat(game.drawPile().size()).isEqualTo(1);
-		assertThat(game.heldCard().card()).isIn(card("JS"), card("3S"));
-		GameInvariants.assertCardsAccounted(game, 13);
+		assertThat(game.discardSize()).isEqualTo(1);
 	}
 
 	@Test

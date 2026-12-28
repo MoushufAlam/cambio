@@ -90,6 +90,10 @@ public final class GameEngine {
 	// ---------- player commands ----------
 
 	public List<GameEvent> apply(Game game, Command command) {
+		return refillIfEmpty(game, carryOut(game, command));
+	}
+
+	private List<GameEvent> carryOut(Game game, Command command) {
 		return switch (command) {
 			case DrawFromDeck c -> drawFromDeck(game, c);
 			case TakeDiscard c -> takeDiscard(game, c);
@@ -324,7 +328,7 @@ public final class GameEngine {
 			events.add(new PlayerMarkedAway(player.playerId()));
 		}
 		startNextTurn(game, events);
-		return events;
+		return refillIfEmpty(game, events);
 	}
 
 	/** OQ-16: a held card goes face up on the discard pile; it gives no power and opens no window. */
@@ -362,7 +366,7 @@ public final class GameEngine {
 				// nothing is waiting for this player right now
 			}
 		}
-		return events;
+		return refillIfEmpty(game, events);
 	}
 
 	/** R-TURN-09: an away player acted again, so their turns count again. */
@@ -465,6 +469,19 @@ public final class GameEngine {
 	}
 
 	// ---------- draw pile and turn order ----------
+
+	/**
+	 * R-DECK-02: the draw pile never stays empty while there is something to refill it with. The moment its last
+	 * card leaves, or as soon as a card lands under a new discard top, the cards under the top are shuffled into it.
+	 */
+	private List<GameEvent> refillIfEmpty(Game game, List<GameEvent> events) {
+		boolean playing = game.phase() != Phase.ROUND_OVER && game.phase() != Phase.GAME_OVER;
+		if (playing && game.drawPile().isEmpty() && game.discardSize() > 1) {
+			game.drawPile().refill(shuffler.shuffle(game.takeAllDiscardExceptTop()));
+			events.add(new DrawPileReshuffled(game.drawPile().size()));
+		}
+		return events;
+	}
 
 	/** Takes the top draw card. R-DECK-02: if the pile is empty, the discard pile (minus its top) is reshuffled into it first. */
 	private CardInstance drawFromPile(Game game, List<GameEvent> events) {

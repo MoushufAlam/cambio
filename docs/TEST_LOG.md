@@ -626,6 +626,12 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Failing first: the engine tests (command did not exist) and three table tests. After: backend 338 passed (was 333; the random-play robot now also skips turns, 2000 games); frontend unit 148 passed; Playwright 56 passed; lint and type-check clean.
 - Result: PASS (automated). Owner check NOT RUN yet.
 
+### T-0045 — Draw pile refills at once (D-073); owner accepted the earlier work
+- Date: 2026-12-29   Tester: OWNER (checked movement, power order, skip: "everythings good till now"), CLAUDE (change)   Branch: step/3.3d-instant-reshuffle
+- Steps 3.3, 3.4 and D-071, D-072 accepted by the owner and merged.
+- After the change: backend 339 passed (was 338); Playwright 56 passed; lint clean. With the refill switched off, 3 tests fail (checked after writing the fix, not before).
+- Result: PASS (automated)
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1
