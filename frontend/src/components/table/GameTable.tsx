@@ -68,8 +68,15 @@ export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }
   return (
     <div className="@container flex w-full flex-col gap-4">
       <div
-        className="table-grid rounded-[3rem] border-[10px] p-3"
-        style={{ background: `radial-gradient(${felt.from}, ${felt.to})`, borderColor: felt.rim }}
+        className="table-grid table-top"
+        data-pattern={felt.pattern}
+        style={
+          {
+            "--felt-from": felt.from,
+            "--felt-to": felt.to,
+            "--rim": felt.rim,
+          } as React.CSSProperties
+        }
       >
         <div
           className="table-centre self-center"
@@ -103,6 +110,7 @@ export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }
             <SeatRow
               key={seat.playerId}
               place={places[i]}
+              colour={i}
               seat={seat}
               view={view}
               name={name(seat.playerId)}

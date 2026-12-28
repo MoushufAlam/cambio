@@ -1,11 +1,13 @@
 import { slotAction, stackAction, type SlotAction } from "@/lib/slotActions";
 import type { PlayerView, RevealView, SeatView } from "@/types/game";
+import { avatarColor, initials } from "@/lib/avatar";
 import type { Place } from "@/lib/seats";
 import { SlotBox } from "./SlotBox";
 
 /** One player's hand: the name, their state, and their slots with stable numbers (R-TURN-07). */
 export function SeatRow({
   place,
+  colour,
   seat,
   view,
   name,
@@ -17,6 +19,8 @@ export function SeatRow({
   onStack,
 }: {
   place: Place;
+  /** Seat number in the list, which gives each player their own badge colour. */
+  colour: number;
   seat: SeatView;
   view: PlayerView;
   name: string;
@@ -36,10 +40,18 @@ export function SeatRow({
     <li
       aria-label={`${name}'s hand`}
       data-side={place.side}
+      data-turn={onTurn || undefined}
       style={{ "--col": place.column, "--row": place.row } as React.CSSProperties}
       className={`seat self-center justify-self-center rounded-2xl bg-black/25 p-2 ${isMe ? "[--card-w:4rem]" : "[--card-w:3rem]"} ${onTurn ? "ring-2 ring-gold-400" : "ring-1 ring-white/10"} ${seat.left ? "opacity-50" : ""}`}
     >
       <p className="mb-1 flex flex-wrap items-center justify-center gap-2 text-sm font-bold">
+        {/* Drawn by CSS from the attribute, so the badge is decoration and not part of the text. */}
+        <span
+          aria-hidden="true"
+          className="badge"
+          data-initials={initials(name)}
+          style={{ backgroundColor: avatarColor(colour) }}
+        />
         {name}
         {isMe && <span className="rounded-full bg-cream px-2 text-xs text-ink">You</span>}
         {onTurn && <span className="rounded-full bg-gold-400 px-2 text-xs text-ink">Turn</span>}

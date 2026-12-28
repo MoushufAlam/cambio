@@ -12,13 +12,17 @@ export const CARD_STYLES = {
   pastel: "Pastel",
 } as const;
 
+// "pattern" picks the decoration drawn over the two colours (globals.css).
 export const TABLES = {
-  green: { name: "Green", from: "#1f7a57", to: "#0f3f2e", rim: "#6b4423" },
-  blue: { name: "Blue", from: "#2563a8", to: "#0e2a4d", rim: "#3d2b1f" },
-  red: { name: "Red", from: "#a8323e", to: "#4a0f18", rim: "#2b1a10" },
-  purple: { name: "Purple", from: "#5b3fa6", to: "#231347", rim: "#d4af37" },
-  night: { name: "Midnight", from: "#2b2f45", to: "#0c0e18", rim: "#4cc9ff" },
-  wood: { name: "Wood", from: "#a8713f", to: "#5d3a1c", rim: "#3a2412" },
+  green: { name: "Green", from: "#23865f", to: "#0b3527", rim: "#7a4a24", pattern: "felt" },
+  blue: { name: "Blue", from: "#2b6fbd", to: "#0b2243", rim: "#4a3020", pattern: "felt" },
+  red: { name: "Red", from: "#b53644", to: "#3f0b14", rim: "#33200f", pattern: "felt" },
+  purple: { name: "Purple", from: "#6a4bbd", to: "#1d0f3d", rim: "#b8902c", pattern: "felt" },
+  night: { name: "Midnight", from: "#333a5a", to: "#0a0c15", rim: "#3a3f55", pattern: "felt" },
+  wood: { name: "Wood", from: "#b67c46", to: "#4f2f15", rim: "#2f1c0e", pattern: "wood" },
+  arcade: { name: "Arcade", from: "#24124a", to: "#07030f", rim: "#19c8ff", pattern: "arcade" },
+  party: { name: "Party", from: "#ff7ab8", to: "#6a2f9e", rim: "#ffd166", pattern: "party" },
+  galaxy: { name: "Galaxy", from: "#3b2a7a", to: "#05030f", rim: "#8f7bff", pattern: "galaxy" },
 } as const;
 
 export type CardStyle = keyof typeof CARD_STYLES;

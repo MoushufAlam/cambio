@@ -555,6 +555,13 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: automated part PASS. Manual part NOT RUN (Manual verify: YES), so step 3.2 is not DONE.
 - Limits: not tried on a real tablet or iPad; no animation yet; classic cards' corner numbers are small (D-062).
 
+### T-0033 — Richer tables (step 3.2, owner feedback)
+- Date: 2026-12-28   Tester: CLAUDE   Branch: step/3.2-visual-foundation
+- Counts: frontend unit 132 passed; Playwright 46 passed; lint and Prettier clean.
+- The laptop-fit test caught the first version of the thicker rail (hand 17 px below the limit for 4 players); rail, padding and badges were slimmed and it passed.
+- Screenshots read by Claude: docs/evidence/T-0033_table-*.png.
+- Result: PASS (automated). Owner's opinion NOT RECORDED yet.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1
