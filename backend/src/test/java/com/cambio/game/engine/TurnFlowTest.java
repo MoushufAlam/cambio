@@ -412,4 +412,56 @@ class TurnFlowTest {
 		assertThat(game.isHoldingCard()).isFalse();
 		GameInvariants.assertCardsAccounted(game, 24);
 	}
+
+	// ---------- skipping a turn (D-072) ----------
+
+	@Test
+	@DisplayName("R-TURN-10 a player may skip the turn: nothing moves, there is no penalty and no stack time")
+	void r_turn_10_skipAtTheStartOfATurn() {
+		endPeek();
+
+		List<GameEvent> events = engine.apply(game, new Command.PassTurn("p1"));
+
+		assertThat(events).containsExactly(new GameEvent.TurnPassed("p1"), new GameEvent.TurnStarted("p2"));
+		assertThat(game.phase()).isEqualTo(Phase.TURN_START);
+		assertThat(game.stackWindow()).isNull();
+		assertThat(game.players().get(0).hand().slots()).hasSize(5);
+		assertThat(game.discardSize()).isEqualTo(1);
+		assertThat(game.turnsPlayed()).as("a skipped turn still counts towards the circle").isEqualTo(1);
+	}
+
+	@Test
+	@DisplayName("R-TURN-04 a card taken from the discard pile by mistake can be put back, which ends the turn without any power")
+	void r_turn_04_putBackTakenDiscard() {
+		endPeek();
+		engine.apply(game, new TakeDiscard("p1"));
+		CardInstance taken = game.heldCard();
+
+		List<GameEvent> events = engine.apply(game, new Command.PassTurn("p1"));
+
+		assertThat(game.discardTop()).isEqualTo(taken);
+		assertThat(game.isHoldingCard()).isFalse();
+		assertThat(game.stackWindow()).isNull();
+		assertThat(game.pendingPower()).isNull();
+		assertThat(events).containsExactly(new GameEvent.HeldCardReleased("p1", taken), new GameEvent.TurnPassed("p1"),
+				new GameEvent.TurnStarted("p2"));
+	}
+
+	@Test
+	@DisplayName("R-TURN-10 a card drawn from the draw pile cannot be skipped away: it is swapped in or thrown")
+	void r_turn_10_noSkipWithADrawnCard() {
+		endPeek();
+		engine.apply(game, new DrawFromDeck("p1"));
+
+		assertRefused(Reason.WRONG_PHASE, () -> engine.apply(game, new Command.PassTurn("p1")));
+	}
+
+	@Test
+	@DisplayName("R-TURN-10 only the player whose turn it is can skip it")
+	void r_turn_10_onlyOnYourOwnTurn() {
+		endPeek();
+
+		assertRefused(Reason.NOT_YOUR_TURN, () -> engine.apply(game, new Command.PassTurn("p2")));
+	}
+
 }

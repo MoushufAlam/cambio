@@ -104,6 +104,7 @@ public final class GameEngine {
 			case SkipPower c -> usePower(game, c, events -> powers.skip(game, PowerSkipReason.SKIPPED, events), this::passTurn);
 			case Stack c -> stack(game, c);
 			case CallCambio c -> callCambio(game, c);
+			case Command.PassTurn c -> skipTurn(game, c);
 		};
 	}
 
@@ -147,6 +148,20 @@ public final class GameEngine {
 		List<GameEvent> events = new ArrayList<>();
 		events.add(new ThrewDrawnCard(command.playerId(), card));
 		afterNormalDiscard(game, card, events);
+		return events;
+	}
+
+	/**
+	 * R-TURN-10: the turn simply passes: no penalty, no power, no stack time. With a card taken from the discard
+	 * pile it goes back first (a misclick, R-TURN-04); a card drawn from the draw pile has to be placed.
+	 */
+	private List<GameEvent> skipTurn(Game game, Command.PassTurn command) {
+		boolean puttingBack = game.phase() == Phase.AWAITING_PLACEMENT && game.isHeldFromDiscard();
+		requireTurnAction(game, command, puttingBack ? Phase.AWAITING_PLACEMENT : Phase.TURN_START);
+		List<GameEvent> events = new ArrayList<>();
+		dropHeldCard(game, events);
+		events.add(new GameEvent.TurnPassed(command.playerId()));
+		passTurn(game, events);
 		return events;
 	}
 

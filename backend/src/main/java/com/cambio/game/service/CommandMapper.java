@@ -23,6 +23,7 @@ final class CommandMapper {
 			case TAKE_DISCARD -> new Command.TakeDiscard(playerId);
 			case DISCARD -> new Command.DiscardDrawn(playerId);
 			case CALL_CAMBIO -> new Command.CallCambio(playerId);
+			case SKIP_TURN -> new Command.PassTurn(playerId);
 			case SKIP_POWER -> new Command.SkipPower(playerId);
 			case SWAP -> new Command.SwapDrawn(playerId, need(p.slot(), "slot"));
 			case STACK -> new Command.Stack(playerId, need(p.slot(), "slot"), need(p.windowId(), "windowId"));

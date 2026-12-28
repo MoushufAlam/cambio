@@ -43,7 +43,7 @@ export function Piles({ view }: { view: PlayerView }) {
           {view.discardTop ? cardText(view.discardTop) : "empty"}
         </span>
       </div>
-      {view.heldCard && (
+      {view.heldCard && view.currentPlayerId === view.viewerId && (
         <div className="flex flex-col items-center gap-1">
           <span
             data-anchor={heldAnchor(view.viewerId)}

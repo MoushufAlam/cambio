@@ -105,6 +105,10 @@ public sealed interface GameEvent {
 	record SeatsShuffled(List<String> playerIds) implements GameEvent {
 	}
 
+	/** R-TURN-10: the player chose to skip their turn; it costs nothing (D-072). */
+	record TurnPassed(String playerId) implements GameEvent {
+	}
+
 	/** R-CAMBIO-01: the current player called Cambio. */
 	record CambioCalled(String playerId) implements GameEvent {
 	}

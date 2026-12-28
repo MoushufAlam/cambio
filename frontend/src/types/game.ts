@@ -145,7 +145,8 @@ export type CommandType =
   | "HOST_TIMEOUT"
   | "HOST_REMOVE"
   | "HOST_GIVE_TIME"
-  | "STEP_AWAY";
+  | "STEP_AWAY"
+  | "SKIP_TURN";
 
 export interface CommandPayload {
   slot?: number;

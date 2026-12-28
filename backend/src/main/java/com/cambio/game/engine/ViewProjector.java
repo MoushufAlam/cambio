@@ -71,15 +71,14 @@ public final class ViewProjector {
 					if (game.turnsPlayed() >= game.settings().minCircles() * game.remainingPlayers()) {
 						actions.add("CALL_CAMBIO");
 					}
+					actions.add("SKIP_TURN");
 				}
 			}
 			case AWAITING_PLACEMENT -> {
 				if (myTurn) {
 					actions.add("SWAP");
-					// R-TURN-04: a taken discard cannot be thrown back.
-					if (!game.isHeldFromDiscard()) {
-						actions.add("DISCARD");
-					}
+					// R-TURN-04: a taken discard is not thrown (no power); it can only be put back by skipping the turn.
+					actions.add(game.isHeldFromDiscard() ? "SKIP_TURN" : "DISCARD");
 				}
 			}
 			case AWAITING_POWER -> {
@@ -104,9 +103,9 @@ public final class ViewProjector {
 		return new SeatView(player.playerId(), player.hasLeft(), player.isAway(), slots);
 	}
 
-	/** Only the holder of a taken card is told about it here; everyone else learns of a taken discard from the event. */
+	/** A drawn card is its holder's secret. A card taken from the discard pile was public, so everyone keeps seeing it (D-072). */
 	private static HeldCardView heldCard(Game game, String viewerId) {
-		if (!game.isHoldingCard() || !game.currentPlayer().playerId().equals(viewerId)) {
+		if (!game.isHoldingCard() || !(game.isHeldFromDiscard() || game.currentPlayer().playerId().equals(viewerId))) {
 			return null;
 		}
 		return new HeldCardView(card(game.heldCard().card()), game.isHeldFromDiscard());

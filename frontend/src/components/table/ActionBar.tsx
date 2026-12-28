@@ -8,10 +8,13 @@ export function ActionBar({
   onSend,
 }: {
   view: PlayerView;
-  onSend: (type: "DRAW_DECK" | "TAKE_DISCARD" | "DISCARD" | "CALL_CAMBIO" | "SKIP_POWER") => void;
+  onSend: (
+    type: "DRAW_DECK" | "TAKE_DISCARD" | "DISCARD" | "CALL_CAMBIO" | "SKIP_POWER" | "SKIP_TURN",
+  ) => void;
 }) {
   const allowed = view.allowedActions;
-  const held = view.heldCard;
+  // Others may see a card taken from the discard pile (R-TURN-02); only its holder is told "you hold".
+  const held = view.currentPlayerId === view.viewerId ? view.heldCard : null;
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
       {held && (
@@ -42,6 +45,11 @@ export function ActionBar({
       {allowed.includes("SKIP_POWER") && (
         <Button size="small" look="secondary" onClick={() => onSend("SKIP_POWER")}>
           Skip the power
+        </Button>
+      )}
+      {allowed.includes("SKIP_TURN") && (
+        <Button size="small" look="secondary" onClick={() => onSend("SKIP_TURN")}>
+          {held ? "Put it back (skip turn)" : "Skip turn"}
         </Button>
       )}
       {allowed.includes("CALL_CAMBIO") && (

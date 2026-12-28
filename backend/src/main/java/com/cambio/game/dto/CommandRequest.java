@@ -31,7 +31,9 @@ public record CommandRequest(@NotBlank @Size(max = 64) String commandId, @NotNul
 		/** Host only: targetPlayerId. Gives a disconnected player another minute to come back (R-ROOM-04). */
 		HOST_GIVE_TIME,
 		/** "I need a break": the player is put away at once, with no penalty (R-TURN-09). */
-		STEP_AWAY
+		STEP_AWAY,
+		/** Skip my turn; with a card taken from the discard pile, put it back and skip (R-TURN-10). */
+		SKIP_TURN
 	}
 
 	public record Payload(Integer slot, String targetPlayerId, Integer targetSlot, Long windowId) {

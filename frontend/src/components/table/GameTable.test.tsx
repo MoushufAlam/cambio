@@ -218,6 +218,34 @@ describe("step 2.6 the table in each state", () => {
     expect(screen.queryByRole("button", { name: /Stack/ })).toBeNull();
   });
 
+  it("R-TURN-10 Skip turn shows at the start of my turn and sends it", async () => {
+    const { onCommand } = setup({ allowedActions: ["DRAW_DECK", "SKIP_TURN"] });
+    await userEvent.click(screen.getByRole("button", { name: "Skip turn" }));
+    expect(onCommand).toHaveBeenCalledWith("SKIP_TURN");
+  });
+
+  it("R-TURN-04 after taking the discard by mistake I can put it back, which skips", async () => {
+    const { onCommand } = setup({
+      phase: "AWAITING_PLACEMENT",
+      heldCard: { card: { rank: "NINE", suit: "SPADES" }, fromDiscard: true },
+      allowedActions: ["SWAP", "SKIP_TURN"],
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Put it back (skip turn)" }));
+    expect(onCommand).toHaveBeenCalledWith("SKIP_TURN");
+  });
+
+  it("R-TURN-02 a card another player took from the discard pile shows by their name, not as mine", () => {
+    const { container } = setup({
+      phase: "AWAITING_PLACEMENT",
+      currentPlayerId: "p_1",
+      heldCard: { card: { rank: "NINE", suit: "SPADES" }, fromDiscard: true },
+      allowedActions: ["STEP_AWAY"],
+    });
+    expect(screen.queryByText("In your hand")).toBeNull();
+    expect(screen.queryByText(/You hold/)).toBeNull();
+    expect(container.querySelector('[data-anchor="held-p_1"]')).toHaveTextContent("9 of Spades");
+  });
+
   it("R-CAMBIO-04 round over: every hand is listed and only the host can start the next round", async () => {
     const lastRound = {
       roundNumber: 1,

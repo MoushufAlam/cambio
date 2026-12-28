@@ -621,6 +621,11 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Failing first: the new StackTest cases. After: backend 333 passed (was 329); frontend unit 145 passed; Playwright 55 passed; lint and type-check clean.
 - Result: PASS (automated). Owner re-check NOT RUN yet.
 
+### T-0044 — Skip turn, put back, taken card visible (D-072)
+- Date: 2026-12-29   Tester: CLAUDE   Branch: step/3.3c-skip-turn
+- Failing first: the engine tests (command did not exist) and three table tests. After: backend 338 passed (was 333; the random-play robot now also skips turns, 2000 games); frontend unit 148 passed; Playwright 56 passed; lint and type-check clean.
+- Result: PASS (automated). Owner check NOT RUN yet.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

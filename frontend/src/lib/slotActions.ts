@@ -105,7 +105,7 @@ export function prompt(
       return allowed.includes("SWAP")
         ? allowed.includes("DISCARD")
           ? "Click one of your slots to swap the card into it, or throw it away."
-          : "Click one of your slots to swap the card into it."
+          : "Click one of your slots to swap the card into it, or put it back and skip your turn."
         : `${turnOf} is choosing where to put a card.`;
     case "AWAITING_POWER":
       return allowed.includes("USE_POWER")

@@ -48,6 +48,10 @@ public sealed interface Command {
 	record SkipPower(String playerId) implements Command {
 	}
 
+	/** R-TURN-10: pass the turn without doing anything, or put a card taken from the discard pile back and pass (D-072). */
+	record PassTurn(String playerId) implements Command {
+	}
+
 	/** R-CAMBIO-01: end the round now, at the start of your turn instead of taking a card. */
 	record CallCambio(String playerId) implements Command {
 	}

@@ -48,7 +48,7 @@ class AllowedActionsTest {
 	@DisplayName("R-TURN-02 only the player on turn may draw or take the discard; Cambio waits for the first circle (R-CAMBIO-02)")
 	void r_turn_02_turnStartActions() {
 		engine.endPeek(game);
-		assertThat(actions("p1")).containsExactly("DRAW_DECK", "TAKE_DISCARD", "STEP_AWAY");
+		assertThat(actions("p1")).containsExactly("DRAW_DECK", "TAKE_DISCARD", "SKIP_TURN", "STEP_AWAY");
 		assertThat(actions("p2")).containsExactly("STEP_AWAY");
 	}
 
@@ -79,7 +79,21 @@ class AllowedActionsTest {
 	void r_turn_04_noThrowAfterTakingDiscard() {
 		engine.endPeek(game);
 		engine.apply(game, new TakeDiscard("p1"));
-		assertThat(actions("p1")).containsExactly("SWAP", "STEP_AWAY");
+		assertThat(actions("p1")).containsExactly("SWAP", "SKIP_TURN", "STEP_AWAY");
+	}
+
+	@Test
+	@DisplayName("R-TURN-02 others see a card taken from the discard pile, and never a drawn one")
+	void r_turn_02_othersSeeOnlyATakenDiscard() {
+		engine.endPeek(game);
+		engine.apply(game, new TakeDiscard("p1"));
+		assertThat(views.viewFor(game, "p2", 1, List.of()).heldCard().card().rank()).isEqualTo("THREE");
+
+		start();
+		engine.endPeek(game);
+		engine.apply(game, new DrawFromDeck("p1"));
+		assertThat(views.viewFor(game, "p2", 1, List.of()).heldCard()).isNull();
+		assertThat(views.viewFor(game, "p1", 1, List.of()).heldCard()).isNotNull();
 	}
 
 	@Test

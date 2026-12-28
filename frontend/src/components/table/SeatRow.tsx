@@ -3,6 +3,7 @@ import type { PlayerView, RevealView, SeatView } from "@/types/game";
 import { handAnchor, heldAnchor, slotAnchor } from "@/animations/plan";
 import { PlayingCard } from "@/components/card/PlayingCard";
 import { avatarColor, initials } from "@/lib/avatar";
+import { cardText } from "@/lib/cards";
 import { handCell, type Place } from "@/lib/seats";
 import { SlotBox } from "./SlotBox";
 
@@ -35,7 +36,8 @@ export function SeatRow({
   onStack: (stack: NonNullable<ReturnType<typeof stackAction>>) => void;
 }) {
   const isMe = seat.playerId === me;
-  // Mine is shown beside the piles, face up; for others a back beside their name shows they have one in hand.
+  // Mine is shown beside the piles; for others a card beside their name: face up if it came from the discard
+  // pile (everyone saw it, R-TURN-02), a back if they drew it.
   const holding =
     !isMe && view.phase === "AWAITING_PLACEMENT" && view.currentPlayerId === seat.playerId;
   const onTurn =
@@ -53,9 +55,10 @@ export function SeatRow({
       {holding && (
         <span
           data-anchor={heldAnchor(seat.playerId)}
-          className="absolute -top-2 -right-4 z-10 block rotate-12 [--card-w:2rem]"
+          className={`absolute -top-2 -right-4 z-10 block rotate-12 ${view.heldCard ? "[--card-w:2.5rem]" : "[--card-w:2rem]"}`}
         >
-          <PlayingCard card={null} />
+          <PlayingCard card={view.heldCard?.card ?? null} />
+          {view.heldCard && <span className="sr-only">{cardText(view.heldCard.card)}</span>}
         </span>
       )}
       <p className="mb-1 flex flex-wrap items-center justify-center gap-2 text-sm font-bold">

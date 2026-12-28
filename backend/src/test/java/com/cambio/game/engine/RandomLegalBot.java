@@ -67,6 +67,9 @@ final class RandomLegalBot {
 		if (roll < 3) {
 			return new Step(who + " runs out of time", engine.expireTurn(game));
 		}
+		if (roll >= 92) {
+			return new Step(who + " skips the turn", engine.apply(game, new Command.PassTurn(who)));
+		}
 		int cambioChance = 2 + Math.min(25, game.turnsPlayed() / Math.max(1, (int) game.remainingPlayers()) * 3);
 		if (roll < 3 + cambioChance) {
 			try {
