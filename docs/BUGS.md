@@ -72,6 +72,14 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 - Fix summary: after the reconnect time (default 60 s) an absent host hands the role to the earliest-joined connected player (checked every 5 seconds); the old host stays in the room as a normal player. The home page lists "Your rooms" with a way back, and the join form enters a room I already have a seat in instead of joining again.
 - Not fixed, by design: a player who loses the browser data (private window, another computer, cleared storage) has no way back, because guests have no accounts and a name must not be enough to take a seat. In a locked room they are shut out; the host can unlock.
 
+### B-0008 — A visible box around the emblem, and a stuttering turn glow
+- Severity: S3 (looks)
+- Status: FIXED (tests green; owner to confirm)
+- Found: 2026-12-28 by the OWNER looking at the table.
+- Causes: (1) the table had five background layers but four sizes, so the felt colour was drawn in a box the size of the emblem; (2) the glow animated a large box-shadow, which is redrawn every frame.
+- Regression tests: e2e/look.spec.ts "no box around the emblem" and "the turn glow animates only its strength" (both failed before the fix).
+- Fix: the texture has its own layer behind the content, the table has three layers with three sizes; the glow is a fixed shadow whose opacity fades.
+
 ### B-0007 — The frontend unit tests sometimes fail to load, all files at once
 - Severity: S3 (test tool only)
 - Status: OPEN

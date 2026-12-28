@@ -178,3 +178,43 @@ test("phone sketch: with 8 players everything fits on a phone screen, and real r
   await page.goto("/");
   await expect(page.getByTestId("device-block")).toBeVisible();
 });
+
+test("the table colour covers the whole table on every theme: no box around the emblem", async ({
+  page,
+}) => {
+  await page.goto("/dev/table?players=4");
+  for (const table of ["green", "wood", "arcade", "galaxy"]) {
+    await page.evaluate(
+      (t) => localStorage.setItem("cambio.look", JSON.stringify({ cards: "candy", table: t })),
+      table,
+    );
+    await page.reload();
+    await expect(page.locator(".table-grid .seat")).toHaveCount(4);
+    // Every background layer needs its own size; a missing one borrows the size of the emblem and draws a box.
+    const layers = await page.locator(".table-grid").evaluate((el) => {
+      const style = getComputedStyle(el);
+      const count = (value: string) => value.split(/,(?![^(]*\))/).length;
+      const images = style.backgroundImage.split(
+        /,\s*(?=(?:repeating-)?(?:radial|linear)-gradient\(|url\()/,
+      ).length;
+      return { images, sizes: count(style.backgroundSize) };
+    });
+    expect(layers.sizes, table).toBe(layers.images);
+  }
+});
+
+test("the turn glow animates only its strength, which the browser can do smoothly", async ({
+  page,
+}) => {
+  await page.goto("/dev/table?players=4");
+  await expect(page.locator(".table-grid .seat[data-turn]")).toHaveCount(1);
+  const animated = await page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => (a as CSSAnimation).animationName === "turn-glow")
+      .flatMap((a) => (a.effect as KeyframeEffect).getKeyframes())
+      .flatMap((frame) => Object.keys(frame))
+      .filter((key) => !["offset", "computedOffset", "easing", "composite"].includes(key)),
+  );
+  expect([...new Set(animated)]).toEqual(["opacity"]);
+});

@@ -114,20 +114,21 @@ body {
   --texture:
     repeating-linear-gradient(45deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 4px),
     repeating-linear-gradient(-45deg, rgb(0 0 0 / 0.07) 0 1px, transparent 1px 4px);
+  --texture-size: auto;
   position: relative;
+  isolation: isolate;
   border: 10px solid var(--rim);
   border-radius: 6.5rem;
   padding: 0.4rem 0.75rem;
   background-color: var(--felt-to);
   background-image:
-    var(--emblem), var(--texture),
+    var(--emblem),
     radial-gradient(ellipse 65% 55% at 50% 45%, rgb(255 255 255 / 0.14), transparent 70%),
     radial-gradient(ellipse at 50% 45%, var(--felt-from), var(--felt-to) 85%);
   background-position: center;
-  background-repeat: no-repeat, repeat, no-repeat, no-repeat;
+  background-repeat: no-repeat;
   background-size:
     min(60%, 30rem) min(60%, 30rem),
-    auto,
     100% 100%,
     100% 100%;
   box-shadow:
@@ -136,6 +137,18 @@ body {
     0 0 0 3px rgb(255 255 255 / 0.16),
     0 0 0 9px rgb(0 0 0 / 0.35),
     0 26px 45px -12px rgb(0 0 0 / 0.75);
+}
+
+/* The weave, wood grain, grid or stars: a layer of its own, above the felt and behind everything on it. */
+.table-top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: var(--texture);
+  background-size: var(--texture-size);
+  pointer-events: none;
 }
 
 .table-top::before {
@@ -181,16 +194,8 @@ body {
     radial-gradient(circle at 80% 15%, #bfe0ff 0 1px, transparent 2px),
     radial-gradient(ellipse 40% 30% at 22% 75%, rgb(255 79 163 / 0.28), transparent 70%),
     radial-gradient(ellipse 45% 35% at 80% 30%, rgb(76 201 255 / 0.25), transparent 70%);
-  background-repeat: no-repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat;
-  background-size:
-    min(60%, 30rem) min(60%, 30rem),
-    97px 97px,
-    151px 151px,
-    67px 67px,
-    100% 100%,
-    100% 100%,
-    100% 100%,
-    100% 100%;
+  /* Three star tiles of different sizes, then two soft clouds across the whole table. */
+  --texture-size: 97px 97px, 151px 151px, 67px 67px, 100% 100%, 100% 100%;
 }
 
 /* A round badge with the player's initials, like a chip at their seat. */
@@ -211,24 +216,35 @@ body {
   content: attr(data-initials);
 }
 
-/* Whose turn it is glows. */
+/* Whose turn it is glows. Only the strength of a fixed glow changes, which the browser does smoothly. */
 .table-grid .seat[data-turn] {
-  animation: turn-glow 1.6s ease-in-out infinite alternate;
+  position: relative;
+}
+
+.table-grid .seat[data-turn]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 22px 6px rgb(255 200 61 / 0.75);
+  pointer-events: none;
+  animation: turn-glow 1.4s ease-in-out infinite alternate;
+  will-change: opacity;
 }
 
 @keyframes turn-glow {
   from {
-    box-shadow: 0 0 6px 1px rgb(255 200 61 / 0.35);
+    opacity: 0.25;
   }
   to {
-    box-shadow: 0 0 22px 6px rgb(255 200 61 / 0.75);
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .table-grid .seat[data-turn] {
+  .table-grid .seat[data-turn]::after {
     animation: none;
-    box-shadow: 0 0 16px 4px rgb(255 200 61 / 0.6);
+    opacity: 0.8;
   }
 }
 

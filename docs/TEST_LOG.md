@@ -592,6 +592,11 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - NOT RUN: on a real phone (the owner's); stacking by touch.
 - Result: PASS (automated)
 
+### T-0039 — Box around the emblem, stuttering glow (B-0008)
+- Date: 2026-12-28   Tester: CLAUDE   Branch: step/3.2g-glow-and-emblem
+- Failing first: both new browser tests. After: Playwright 50 passed, lint clean. Screenshot read by Claude.
+- Result: PASS (automated). Smoothness as the eye sees it: NOT RECORDED, owner to judge.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

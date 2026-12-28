@@ -117,6 +117,7 @@ Still without limits, so the code only refuses nonsense: turn timer (R-TURN-09) 
 | 2026-12-28 | Redesign the timing windows (peek, stack window, power time) to give a little more time; may also change the allowed ranges | owner | Phase 3 (animations change timing anyway) |
 | 2026-12-28 | A way back into a room after losing the browser data (private window, other computer): needs some proof of identity, so only with accounts or a rejoin code | Claude | Phase 5 |
 | 2026-12-28 | An owner idea for card backs (not yet described); the back is tied to the card style until then | owner | later |
+| 2026-12-28 | Phone layout built for real (sketch at /dev/phone); the owner wants it at the very end | owner | after Phase 4 polish, last |
 | 2026-12-15 | Accounts, XP, avatars, match history | owner | Phase 5 |
 
 ## Session history
