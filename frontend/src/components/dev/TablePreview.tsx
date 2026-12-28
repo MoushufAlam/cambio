@@ -60,7 +60,10 @@ export function TablePreview({ players }: { players: number }) {
   };
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col items-center gap-4 px-4 py-4">
-      <LookPicker />
+      {/* In the corner, as in the real room, so it takes no space above the table. */}
+      <div className="fixed top-3 right-3 z-50">
+        <LookPicker />
+      </div>
       {mounted && (
         <GameTable
           game={game}

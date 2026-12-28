@@ -28,7 +28,10 @@ export function CardsPreview() {
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6">
       <h1 className="font-display text-3xl">Cards</h1>
-      <LookPicker />
+      {/* In the corner, as in the real room, so it takes no space above the table. */}
+      <div className="fixed top-3 right-3 z-50">
+        <LookPicker />
+      </div>
       {SIZES.map((size) => (
         <div
           key={size}
