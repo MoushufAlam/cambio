@@ -18,6 +18,8 @@ import com.cambio.game.engine.Command.Stack;
 import com.cambio.game.engine.Command.SwapDrawn;
 import com.cambio.game.engine.Command.TakeDiscard;
 import com.cambio.game.engine.Command.UseAce;
+import com.cambio.game.engine.Command.UseJack;
+import com.cambio.game.engine.Command.UseKing;
 import com.cambio.game.engine.Command.UseQueen;
 import com.cambio.game.engine.GameEvent.CardStacked;
 import com.cambio.game.engine.GameEvent.DrawPileReshuffled;
@@ -144,14 +146,14 @@ class StackTest {
 	void r_power_06_stackedKingGivesNoPower() {
 		newGame("KH", "1", "KS");
 		p1DrawsAndThrows();
-		endStackTime();
-		act(new SkipPower("p1"));
 
+		// R-POWER-06: the King is thrown; during its stack time p2 stacks a King, and that one gives no power.
 		List<GameEvent> events = stack("p2", 1);
 
 		assertThat(events.stream().anyMatch(PowerStarted.class::isInstance)).isFalse();
 		assertThat(game.phase()).isEqualTo(Phase.STACK_WINDOW);
-		assertThat(game.pendingPower()).isNull();
+		// The only power owed is still the thrower's; the stacked King brought none to p2.
+		assertThat(game.pendingPower().playerId()).isEqualTo("p1");
 	}
 
 	@Test
@@ -350,20 +352,83 @@ class StackTest {
 		assertRefused(Reason.STALE_WINDOW, new Stack("p2", 1, id));
 	}
 
+	// ---------- after the power (D-071): a second stack time only when a card you saw may now be yours to stack ----------
+
 	@Test
-	@DisplayName("R-STACK-08 after the power a second stack time runs, and only then does the next turn start")
-	void r_stack_08_secondStackTimeAfterThePower() {
+	@DisplayName("R-STACK-08 after a Queen a second stack time runs: the card you just saw can be stacked")
+	void r_stack_08_secondStackTimeAfterAQueen() {
 		newGame("QH");
 		p1DrawsAndThrows();
 		long first = game.stackWindow().id();
 		endStackTime();
 
-		List<GameEvent> events = act(new SkipPower("p1"));
+		List<GameEvent> events = act(new UseQueen("p1", 1));
 
 		long second = game.stackWindow().id();
 		assertThat(second).isNotEqualTo(first);
+		assertThat(game.stackWindow().stackable()).isTrue();
 		assertThat(events).contains(new StackWindowOpened(second, Rank.QUEEN));
 		assertThat(endStackTime()).containsExactly(new StackWindowClosed(second), new TurnStarted("p2"));
+	}
+
+	@Test
+	@DisplayName("R-STACK-08 after an Ace swap a second stack time runs: the card you saw is now yours")
+	void r_stack_08_secondStackTimeAfterAnAceSwap() {
+		newGame("AH");
+		p1DrawsAndThrows();
+		endStackTime();
+		act(new UseAce("p1", "p2", 1));
+
+		act(new AceSwap("p1", 2));
+
+		assertThat(game.stackWindow().stackable()).isTrue();
+	}
+
+	@Test
+	@DisplayName("R-STACK-08 after a Jack there is look time only: the card stays visible and nobody can stack")
+	void r_stack_08_jackGivesLookTimeWithoutStacking() {
+		newGame("JH");
+		p1DrawsAndThrows();
+		endStackTime();
+
+		List<GameEvent> events = act(new UseJack("p1", "p2", 1));
+
+		long look = game.stackWindow().id();
+		assertThat(game.stackWindow().stackable()).isFalse();
+		assertThat(events).contains(new GameEvent.LookTimeStarted(look));
+		assertThat(events.stream().anyMatch(StackWindowOpened.class::isInstance)).isFalse();
+		assertRefused(Reason.WRONG_PHASE, new Stack("p2", 2, look));
+		assertThat(endStackTime()).containsExactly(new StackWindowClosed(look), new TurnStarted("p2"));
+	}
+
+	@Test
+	@DisplayName("R-STACK-08 after a King the next turn starts at once: nobody saw a card")
+	void r_stack_08_kingPassesTheTurn() {
+		newGame("KH");
+		p1DrawsAndThrows();
+		endStackTime();
+
+		List<GameEvent> events = act(new UseKing("p1", 1, "p2", 1));
+
+		assertThat(events).contains(new TurnStarted("p2"));
+		assertThat(game.stackWindow()).isNull();
+		assertThat(game.phase()).isEqualTo(Phase.TURN_START);
+	}
+
+	@Test
+	@DisplayName("R-STACK-08 a power that is skipped or runs out shows no new card, so the next turn starts at once")
+	void r_stack_08_skippedOrExpiredPowerPassesTheTurn() {
+		newGame("QH");
+		p1DrawsAndThrows();
+		endStackTime();
+
+		assertThat(act(new SkipPower("p1"))).contains(new TurnStarted("p2"));
+		assertThat(game.stackWindow()).isNull();
+
+		newGame("QH");
+		p1DrawsAndThrows();
+		endStackTime();
+		assertThat(engine.expirePower(game)).contains(new TurnStarted("p2"));
 	}
 
 	@Test

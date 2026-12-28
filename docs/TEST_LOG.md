@@ -616,6 +616,11 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Problem on the way: B-0010 (flaky stack race test), fixed.
 - Result: PASS (automated). The owner's logic check NOT RUN yet.
 
+### T-0043 — Second stack time only after Queen and Ace (D-071)
+- Date: 2026-12-29   Tester: OWNER (found it), CLAUDE (change)   Branch: step/3.3b-second-stack-time
+- Failing first: the new StackTest cases. After: backend 333 passed (was 329); frontend unit 145 passed; Playwright 55 passed; lint and type-check clean.
+- Result: PASS (automated). Owner re-check NOT RUN yet.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

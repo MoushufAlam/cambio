@@ -122,6 +122,10 @@ public sealed interface GameEvent {
 	}
 
 	/** R-STACK-01: everyone may now stack a card of this rank. */
+	/** R-STACK-08: after a Jack the card stays visible a moment longer; nobody can stack (D-071). */
+	record LookTimeStarted(long windowId) implements GameEvent {
+	}
+
 	record StackWindowOpened(long windowId, Rank rank) implements GameEvent {
 	}
 

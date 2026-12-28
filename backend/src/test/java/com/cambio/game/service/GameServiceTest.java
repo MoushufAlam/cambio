@@ -193,7 +193,7 @@ class GameServiceTest {
 	}
 
 	@Test
-	@DisplayName("R-POWER-05 an unused power runs out after its time and the stack window opens")
+	@DisplayName("R-POWER-05 an unused power runs out after its time and the next turn starts")
 	void r_power_05_powerTimeout() {
 		startAndEndPeek();
 		drawAndDiscard(asha);
@@ -204,7 +204,7 @@ class GameServiceTest {
 
 		timer.running().fire();
 
-		assertThat(lastEvents()).containsExactly("POWER_SKIPPED", "STACK_WINDOW_OPENED");
+		assertThat(lastEvents()).containsExactly("POWER_SKIPPED", "TURN_STARTED");
 	}
 
 	@Test
@@ -332,7 +332,6 @@ class GameServiceTest {
 			timer.running().fire();
 			if (game().phase() == Phase.AWAITING_POWER) {
 				send(who, Type.SKIP_POWER);
-				timer.running().fire();
 			}
 		}
 		send(asha, Type.CALL_CAMBIO);

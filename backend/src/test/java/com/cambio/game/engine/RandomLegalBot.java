@@ -156,7 +156,8 @@ final class RandomLegalBot {
 	/** Mostly lets the window run on; sometimes a player stacks, right or deliberately wrong. */
 	private Step stackWindow(Game game) {
 		StackWindow window = game.stackWindow();
-		if (random.nextInt(100) < 45) {
+		// After a Jack the window is only time to look: it can only be closed (D-071).
+		if (!window.stackable() || random.nextInt(100) < 45) {
 			return new Step("the stack window for " + window.rank() + " closes", engine.closeStackWindow(game, window.id()));
 		}
 		PlayerState player = randomOf(game.players().stream().filter(p -> !p.hasLeft() && !occupied(p).isEmpty()).toList(), null);

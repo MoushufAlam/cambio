@@ -38,6 +38,7 @@ import com.cambio.game.engine.GameEvent.RoundStarted;
 import com.cambio.game.engine.GameEvent.SkipReason;
 import com.cambio.game.engine.GameEvent.StackWindowClosed;
 import com.cambio.game.engine.GameEvent.StackWindowOpened;
+import com.cambio.game.engine.GameEvent.LookTimeStarted;
 import com.cambio.game.engine.GameEvent.SwappedIntoSlot;
 import com.cambio.game.engine.GameEvent.ThrewDrawnCard;
 import com.cambio.game.engine.GameEvent.TookDiscard;
@@ -94,12 +95,13 @@ public final class GameEngine {
 			case TakeDiscard c -> takeDiscard(game, c);
 			case SwapDrawn c -> swapDrawn(game, c);
 			case DiscardDrawn c -> discardDrawn(game, c);
-			case UseQueen c -> usePower(game, c, events -> powers.useQueen(game, c, events), true);
-			case UseJack c -> usePower(game, c, events -> powers.useJack(game, c, events), true);
-			case UseAce c -> usePower(game, c, events -> powers.useAce(game, c, events), false);
-			case AceSwap c -> usePower(game, c, events -> powers.aceSwap(game, c, events), true);
-			case UseKing c -> usePower(game, c, events -> powers.useKing(game, c, events), true);
-			case SkipPower c -> usePower(game, c, events -> powers.skip(game, PowerSkipReason.SKIPPED, events), true);
+			// D-071: a second stack time only when a card the player has seen may now be theirs to stack.
+			case UseQueen c -> usePower(game, c, events -> powers.useQueen(game, c, events), this::finishAction);
+			case UseJack c -> usePower(game, c, events -> powers.useJack(game, c, events), this::startLookTime);
+			case UseAce c -> usePower(game, c, events -> powers.useAce(game, c, events), (g, e) -> { });
+			case AceSwap c -> usePower(game, c, events -> powers.aceSwap(game, c, events), this::finishAction);
+			case UseKing c -> usePower(game, c, events -> powers.useKing(game, c, events), this::passTurn);
+			case SkipPower c -> usePower(game, c, events -> powers.skip(game, PowerSkipReason.SKIPPED, events), this::passTurn);
 			case Stack c -> stack(game, c);
 			case CallCambio c -> callCambio(game, c);
 		};
@@ -242,19 +244,17 @@ public final class GameEngine {
 			return false;
 		}
 		powers.skip(game, PowerSkipReason.NO_TARGET, events);
-		finishAction(game, events);
+		passTurn(game, events);
 		return true;
 	}
 
-	/** Runs one power action; the stack window opens when the power is finished (Ace part one leaves it open). */
+	/** Runs one power action, then does what follows that power (Ace part one: nothing yet, the choice is still open). */
 	private List<GameEvent> usePower(Game game, Command command, java.util.function.Consumer<List<GameEvent>> action,
-			boolean finishesPower) {
+			java.util.function.BiConsumer<Game, List<GameEvent>> then) {
 		requireTurnAction(game, command, Phase.AWAITING_POWER);
 		List<GameEvent> events = new ArrayList<>();
 		action.accept(events);
-		if (finishesPower) {
-			finishAction(game, events);
-		}
+		then.accept(game, events);
 		return events;
 	}
 
@@ -265,7 +265,7 @@ public final class GameEngine {
 		requirePhase(game, Phase.AWAITING_POWER);
 		List<GameEvent> events = new ArrayList<>();
 		powers.skip(game, PowerSkipReason.EXPIRED, events);
-		finishAction(game, events);
+		passTurn(game, events);
 		return events;
 	}
 
@@ -341,7 +341,7 @@ public final class GameEngine {
 			}
 			case AWAITING_POWER -> {
 				powers.skip(game, PowerSkipReason.EXPIRED, events);
-				openStackWindow(game, events);
+				startNextTurn(game, events);
 			}
 			default -> {
 				// nothing is waiting for this player right now
@@ -414,9 +414,9 @@ public final class GameEngine {
 			case PEEK -> advanceToNextRemaining(game);
 			case TURN_START, AWAITING_PLACEMENT -> startNextTurn(game, events);
 			case AWAITING_POWER -> {
-				// The power card was thrown normally, so the others still get their stack window.
+				// The others already had their stack time when the power card was thrown (D-071).
 				game.clearPower();
-				openStackWindow(game, events);
+				startNextTurn(game, events);
 			}
 			default -> {
 				// STACK_WINDOW: closing it passes the turn on from this seat. ROUND_OVER: the next deal skips it.
@@ -493,8 +493,20 @@ public final class GameEngine {
 		openStackWindow(game, events);
 	}
 
+	/** After a power that showed the player nothing they could stack, play simply goes on. */
+	private void passTurn(Game game, List<GameEvent> events) {
+		game.currentPlayer().markActive();
+		startNextTurn(game, events);
+	}
+
+	/** R-POWER-10: the card a Jack showed is hidden when the turn ends, so the turn waits a moment, without stacking. */
+	private void startLookTime(Game game, List<GameEvent> events) {
+		game.currentPlayer().markActive();
+		events.add(new LookTimeStarted(game.openStackWindow(false).id()));
+	}
+
 	private void openStackWindow(Game game, List<GameEvent> events) {
-		StackWindow window = game.openStackWindow();
+		StackWindow window = game.openStackWindow(true);
 		events.add(new StackWindowOpened(window.id(), window.rank()));
 	}
 

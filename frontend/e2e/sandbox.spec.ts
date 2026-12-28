@@ -36,10 +36,8 @@ test.describe("the dev sandbox page", () => {
     await expect(one.getByRole("button", { name: "Skip the power" })).toBeVisible();
     await expect(two.getByRole("button", { name: /^Stack slot/ })).toHaveCount(0);
 
-    // After the power there is a second stack time, and then it is player 2's turn.
+    // D-071: a skipped power showed no card, so player 2's turn starts at once.
     await one.getByRole("button", { name: "Skip the power" }).click();
-    await expect(two.getByRole("button", { name: "Stack slot 2" })).toBeVisible();
-    await page.getByRole("button", { name: "Time's up" }).click();
     await expect(two.getByRole("button", { name: "Draw a card" })).toBeVisible();
 
     if (process.env.SHOT) {

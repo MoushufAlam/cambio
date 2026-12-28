@@ -192,8 +192,6 @@ class ViewLeakTest {
 		afterEvents();
 		act(new SkipPower("p3"));
 		check("King skipped", Set.of());
-		lastEvents = engine.closeStackWindow(game, game.stackWindow().id());
-		afterEvents();
 		act(new CallCambio("p1"));
 		assertThat(game.phase()).isEqualTo(Phase.ROUND_OVER);
 		Set<Card> everyHand = new HashSet<>();

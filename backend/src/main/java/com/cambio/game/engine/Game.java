@@ -169,9 +169,9 @@ public final class Game {
 		this.emptiedHandPlayerId = playerId;
 	}
 
-	/** Opens a window for the rank on top of the discard pile. */
-	StackWindow openStackWindow() {
-		this.stackWindow = new StackWindow(++lastWindowId, discardTop().card().rank());
+	/** Opens a window for the rank on top of the discard pile; without stacking it is only time to look (D-071). */
+	StackWindow openStackWindow(boolean stackable) {
+		this.stackWindow = new StackWindow(++lastWindowId, discardTop().card().rank(), stackable);
 		this.phase = Phase.STACK_WINDOW;
 		return stackWindow;
 	}

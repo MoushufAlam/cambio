@@ -39,6 +39,7 @@ public final class EventProjector {
 			case SlotViewed e -> withCard(of("SLOT_VIEWED", "viewerId", e.viewerId(), "ownerId", e.ownerId(), "slot", num(e.slot())), e.card());
 			case SlotLookedAt e -> of("SLOT_LOOKED_AT", "viewerId", e.viewerId(), "ownerId", e.ownerId(), "slot", num(e.slot()));
 			case SlotsSwapped e -> of("SLOTS_SWAPPED", "playerA", e.playerA(), "slotA", num(e.slotA()), "playerB", e.playerB(), "slotB", num(e.slotB()));
+			case LookTimeStarted e -> of("LOOK_TIME_STARTED", "windowId", String.valueOf(e.windowId()));
 			case StackWindowOpened e -> of("STACK_WINDOW_OPENED", "windowId", String.valueOf(e.windowId()), "rank", e.rank().name());
 			case StackWindowClosed e -> of("STACK_WINDOW_CLOSED", "windowId", String.valueOf(e.windowId()));
 			case CardStacked e -> withCard(of("CARD_STACKED", "playerId", e.playerId(), "slot", num(e.slot())), e.card());

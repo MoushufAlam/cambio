@@ -35,7 +35,7 @@ describe("R-TURN-03 and R-STACK-02: what a click on a slot sends", () => {
     const view = playerView({
       phase: "STACK_WINDOW",
       allowedActions: ["STACK"],
-      stackWindow: { id: 7, rank: "FOUR" },
+      stackWindow: { id: 7, rank: "FOUR", stackable: true },
     });
     expect(stackAction(view, "p_0", "p_0", 3)).toMatchObject({ payload: { slot: 3, windowId: 7 } });
     expect(stackAction(view, "p_0", "p_1", 3)).toBeNull();

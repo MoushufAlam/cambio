@@ -287,8 +287,7 @@ class PowerTest {
 		newGame("QS");
 		p1DrawsAndThrows();
 
-		List<GameEvent> events = new ArrayList<>(engine.expirePower(game));
-		events.addAll(engine.closeStackWindow(game, game.stackWindow().id()));
+		List<GameEvent> events = engine.expirePower(game);   // no card was seen, so the turn passes at once (D-071)
 
 		assertThat(events).contains(new PowerSkipped("p1", Rank.QUEEN, PowerSkipReason.EXPIRED), new TurnStarted("p2"));
 		assertThat(game.players().get(0).consecutiveSkips()).isZero();

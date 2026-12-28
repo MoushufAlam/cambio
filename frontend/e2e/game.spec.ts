@@ -219,7 +219,11 @@ test.describe("powers", () => {
     await t.click(1, "Look at slot 4");
 
     await expect(revealOf(t.player(1))).toContainText("Player 2, slot 4: Queen of Hearts");
-    await t.expectStackTime(2);
+    // D-071: only look time follows a Jack: nobody is offered Stack.
+    await expect(
+      t.player(2).getByRole("status").filter({ hasText: "is looking at a card" }),
+    ).toBeVisible();
+    await expect(t.player(2).getByRole("button", { name: /^Stack slot/ })).toHaveCount(0);
     await expect(revealOf(t.player(2))).toHaveCount(0);
     await t.expectHand(2, 2, hidden(5));
   });
@@ -269,9 +273,9 @@ test.describe("powers", () => {
     await t.click(1, "Swap your slot 2");
     await t.click(1, "Swap with slot 1");
 
-    await t.expectStackTime(1);
+    // D-071: a King shows nobody a card, so the next turn starts at once.
+    await t.expectTurn(2);
     for (const n of [1, 2]) await expect(revealOf(t.player(n))).toHaveCount(0);
-    await t.endTurn(2);
     await t.quietTurn(2, 1);
     await t.click(1, "Call Cambio");
     await expect(t.summary(1)).toContainText(

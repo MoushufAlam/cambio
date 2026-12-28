@@ -13,6 +13,10 @@ final class StackValidator {
 		if (window == null || window.id() != command.windowId()) {
 			throw new IllegalCommandException(Reason.STALE_WINDOW);
 		}
+		// R-STACK-08: during the look time after a Jack there is nothing to stack.
+		if (!window.stackable()) {
+			throw new IllegalCommandException(Reason.WRONG_PHASE);
+		}
 		return player.hand().requireOccupied(command.slot());
 	}
 

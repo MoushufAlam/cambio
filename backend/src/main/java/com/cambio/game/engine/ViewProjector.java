@@ -114,7 +114,7 @@ public final class ViewProjector {
 
 	// R-STACK-01: anyone holding a card may stack while the window is open.
 	private static void addStackIfPossible(Game game, PlayerState me, List<String> actions) {
-		if (game.stackWindow() != null && !me.hand().isEmpty()) {
+		if (game.stackWindow() != null && game.stackWindow().stackable() && !me.hand().isEmpty()) {
 			actions.add("STACK");
 		}
 	}
@@ -130,7 +130,7 @@ public final class ViewProjector {
 
 	private static StackWindowView stackWindow(Game game) {
 		StackWindow window = game.stackWindow();
-		return window == null ? null : new StackWindowView(window.id(), window.rank().name());
+		return window == null ? null : new StackWindowView(window.id(), window.rank().name(), window.stackable());
 	}
 
 	private static PendingPowerView pendingPower(Game game) {

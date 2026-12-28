@@ -72,7 +72,8 @@ export interface PlayerView {
   discardTop: CardView | null;
   seats: SeatView[];
   scores: { playerId: string; cumulativeScore: number }[];
-  stackWindow: { id: number; rank: string } | null;
+  /** Not stackable: the short look time after a Jack (D-071). */
+  stackWindow: { id: number; rank: string; stackable: boolean } | null;
   pendingPower: {
     rank: string;
     playerId: string;

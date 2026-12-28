@@ -128,6 +128,12 @@ function stackPrompt(view: PlayerView, me: string, names: Record<string, string>
     ? "If one of your cards has the same rank as the top discard, press Stack under it. A wrong guess gives you a penalty card."
     : "";
   const power = view.pendingPower;
+  // D-071: after a Jack the card stays visible a moment, and nobody can stack.
+  if (view.stackWindow && !view.stackWindow.stackable) {
+    return view.currentPlayerId === me
+      ? "Look time: remember the card. It is hidden when this ends."
+      : `${names[view.currentPlayerId] ?? view.currentPlayerId} is looking at a card.`;
+  }
   if (!power) return `Stack time. ${stack}`.trim();
   const rank = rankText(power.rank);
   const who =

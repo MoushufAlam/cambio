@@ -138,7 +138,7 @@ describe("step 2.6 the table in each state", () => {
     const { onCommand } = setup({
       phase: "STACK_WINDOW",
       allowedActions: ["STACK"],
-      stackWindow: { id: 9, rank: "FOUR" },
+      stackWindow: { id: 9, rank: "FOUR", stackable: true },
       seats: [seat("p_0", 4, [2]), seat("p_1")],
     });
     expect(screen.queryByRole("button", { name: "Stack slot 2" })).toBeNull();
@@ -164,7 +164,7 @@ describe("step 2.6 the table in each state", () => {
       table({
         phase: "STACK_WINDOW",
         allowedActions: ["STACK"],
-        stackWindow: { id: 9, rank: "FOUR" },
+        stackWindow: { id: 9, rank: "FOUR", stackable: true },
       }),
     );
     await userEvent.click(
@@ -178,7 +178,7 @@ describe("step 2.6 the table in each state", () => {
     const { onCommand } = setup({
       phase: "STACK_WINDOW",
       allowedActions: ["STACK"],
-      stackWindow: { id: 9, rank: "FOUR" },
+      stackWindow: { id: 9, rank: "FOUR", stackable: true },
     });
     const button = screen.getByRole("button", { name: "Stack slot 3" });
     await userEvent.dblClick(button);
@@ -189,7 +189,7 @@ describe("step 2.6 the table in each state", () => {
     setup({
       phase: "STACK_WINDOW",
       allowedActions: ["STACK"],
-      stackWindow: { id: 4, rank: "QUEEN" },
+      stackWindow: { id: 4, rank: "QUEEN", stackable: true },
       pendingPower: { rank: "QUEEN", playerId: "p_0", viewedPlayerId: null, viewedSlot: 0 },
     });
     expect(screen.getByRole("status")).toHaveTextContent("You can use your Queen when it ends");
@@ -206,6 +206,16 @@ describe("step 2.6 the table in each state", () => {
     });
     expect(screen.getByRole("button", { name: "Look at your slot 2" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Stack slot/ })).toBeNull();
+  });
+
+  it("R-STACK-08 look time after a Jack: I am told to remember it, and nothing offers to stack", () => {
+    setup({
+      phase: "STACK_WINDOW",
+      allowedActions: ["STEP_AWAY"],
+      stackWindow: { id: 5, rank: "JACK", stackable: false },
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("Look time: remember the card");
+    expect(screen.queryByRole("button", { name: /Stack/ })).toBeNull();
   });
 
   it("R-CAMBIO-04 round over: every hand is listed and only the host can start the next round", async () => {

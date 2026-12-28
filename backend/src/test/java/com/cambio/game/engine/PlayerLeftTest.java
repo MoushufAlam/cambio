@@ -106,9 +106,10 @@ class PlayerLeftTest {
 
 		leave("p1");
 
+		// The others already had their stack time when the card was thrown, so the turn passes (D-071).
 		assertThat(game.pendingPower()).isNull();
-		assertThat(game.phase()).isEqualTo(Phase.STACK_WINDOW);
-		assertThat(engine.closeStackWindow(game, game.stackWindow().id())).contains(new TurnStarted("p2"));
+		assertThat(game.phase()).isEqualTo(Phase.TURN_START);
+		assertThat(game.currentPlayer().playerId()).isEqualTo("p2");
 	}
 
 	@Test
@@ -125,8 +126,7 @@ class PlayerLeftTest {
 
 		assertThat(events).contains(new GameEvent.PowerSkipped("p1", Rank.ACE, GameEvent.PowerSkipReason.NO_TARGET));
 		assertThat(game.pendingPower()).isNull();
-		assertThat(game.phase()).isEqualTo(Phase.STACK_WINDOW);
-		assertThat(engine.closeStackWindow(game, game.stackWindow().id())).contains(new TurnStarted("p3"));
+		assertThat(events).contains(new TurnStarted("p3"));
 	}
 
 	@Test
