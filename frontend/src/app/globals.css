@@ -211,10 +211,6 @@ body {
   content: attr(data-initials);
 }
 
-.table-grid .seat {
-  box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.8);
-}
-
 /* Whose turn it is glows. */
 .table-grid .seat[data-turn] {
   animation: turn-glow 1.6s ease-in-out infinite alternate;

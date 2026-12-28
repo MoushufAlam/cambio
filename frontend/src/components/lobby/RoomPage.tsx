@@ -100,6 +100,7 @@ export function RoomPage({ code }: { code: string }) {
       {stored === "yes" && !refusal && (
         <div className="flex items-center gap-3">
           <ConnectionBadge status={status} />
+          <LookPicker />
           <LeaveButton
             started={!!info && info.state !== "LOBBY"}
             disabled={leaving}
@@ -137,7 +138,6 @@ export function RoomPage({ code }: { code: string }) {
     body = (
       <>
         {!playing && <InviteBar code={code} />}
-        <LookPicker />
         {loadError && (
           <p role="alert" className="rounded-lg bg-ruby/20 px-4 py-2 font-semibold text-[#ffb4bc]">
             {loadError}

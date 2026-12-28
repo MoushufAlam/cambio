@@ -36,7 +36,7 @@ export function Piles({ view }: { view: PlayerView }) {
           <span className="block aspect-[5/7] w-(--card-w) rounded-lg border-2 border-dashed border-cream/30" />
         )}
         <span className="text-xs">Discard ({view.discardSize})</span>
-        <span data-testid="discard-top" className="text-xs font-bold leading-tight">
+        <span data-testid="discard-top" className="sr-only">
           {view.discardTop ? cardText(view.discardTop) : "empty"}
         </span>
       </div>

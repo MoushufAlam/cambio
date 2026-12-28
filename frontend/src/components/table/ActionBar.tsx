@@ -25,8 +25,13 @@ export function ActionBar({
         </Button>
       )}
       {allowed.includes("TAKE_DISCARD") && (
-        <Button size="small" look="secondary" onClick={() => onSend("TAKE_DISCARD")}>
-          Take the discard{view.discardTop ? ` (${cardText(view.discardTop)})` : ""}
+        <Button
+          size="small"
+          look="secondary"
+          onClick={() => onSend("TAKE_DISCARD")}
+          aria-label={`Take the discard${view.discardTop ? ` (${cardText(view.discardTop)})` : ""}`}
+        >
+          Take discard
         </Button>
       )}
       {allowed.includes("DISCARD") && (

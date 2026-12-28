@@ -126,7 +126,7 @@ export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }
       </div>
 
       {live.length > 0 && (
-        <section aria-label="What you can see" className="rounded-2xl bg-cream p-3 text-ink">
+        <section aria-label="What you can see" className="sr-only">
           <h2 className="font-display text-xl">Remember this: it will be hidden again</h2>
           <ul>
             {live.map((r) => (

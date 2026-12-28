@@ -4,16 +4,21 @@ import { DEFAULT_LOOK, readLook, saveLook, subscribeLook } from "./look";
 beforeEach(() => window.localStorage.clear());
 
 describe("D-061 my own look", () => {
-  it("starts with Candy, matching backs and a green table", () => {
+  it("starts with Candy and a green table", () => {
     expect(readLook()).toEqual(DEFAULT_LOOK);
+  });
+
+  it("D-067 the back cannot be chosen separately: an old stored back is ignored", () => {
+    window.localStorage.setItem("cambio.look", JSON.stringify({ cards: "neon", back: "pixel" }));
+    expect(readLook()).toEqual({ ...DEFAULT_LOOK, cards: "neon" });
   });
 
   it("remembers what I chose and tells the page", () => {
     const heard = vi.fn();
     const stop = subscribeLook(heard);
-    saveLook({ cards: "neon", back: "classic", table: "blue" });
+    saveLook({ cards: "neon", table: "blue" });
     expect(heard).toHaveBeenCalledTimes(1);
-    expect(readLook()).toEqual({ cards: "neon", back: "classic", table: "blue" });
+    expect(readLook()).toEqual({ cards: "neon", table: "blue" });
     stop();
     saveLook(DEFAULT_LOOK);
     expect(heard).toHaveBeenCalledTimes(1);
@@ -29,7 +34,7 @@ describe("D-061 my own look", () => {
     expect(readLook()).toEqual(DEFAULT_LOOK);
     window.localStorage.setItem(
       "cambio.look",
-      JSON.stringify({ cards: "toString", back: 3, table: "blue" }),
+      JSON.stringify({ cards: "toString", table: "blue" }),
     );
     expect(readLook()).toEqual({ ...DEFAULT_LOOK, table: "blue" });
   });

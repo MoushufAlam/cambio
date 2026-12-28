@@ -42,7 +42,7 @@ export function SeatRow({
       data-side={place.side}
       data-turn={onTurn || undefined}
       style={{ "--col": place.column, "--row": place.row } as React.CSSProperties}
-      className={`seat self-center justify-self-center rounded-2xl bg-black/25 px-2 py-1 ${isMe ? "[--card-w:3rem]" : "[--card-w:2.4rem]"} ${onTurn ? "ring-2 ring-gold-400" : "ring-1 ring-white/10"} ${seat.left ? "opacity-50" : ""}`}
+      className={`seat self-center justify-self-center rounded-2xl px-2 py-1 ${isMe ? "[--card-w:3.25rem]" : "[--card-w:2.5rem]"} ${onTurn ? "bg-black/25 ring-2 ring-gold-400" : ""} ${seat.left ? "opacity-50" : ""}`}
     >
       <p className="mb-1 flex flex-wrap items-center justify-center gap-2 text-sm font-bold">
         {/* Drawn by CSS from the attribute, so the badge is decoration and not part of the text. */}
@@ -53,8 +53,8 @@ export function SeatRow({
           style={{ backgroundColor: avatarColor(colour) }}
         />
         {name}
-        {isMe && <span className="rounded-full bg-cream px-2 text-xs text-ink">You</span>}
-        {onTurn && <span className="rounded-full bg-gold-400 px-2 text-xs text-ink">Turn</span>}
+        {isMe && <span className="sr-only">You</span>}
+        {onTurn && <span className="sr-only">Turn</span>}
         {seat.away && !seat.left && (
           <span className="rounded-full bg-black/30 px-2 text-xs">Away</span>
         )}

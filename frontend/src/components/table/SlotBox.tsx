@@ -23,11 +23,8 @@ export function SlotBox({
 }) {
   const empty = slot.state === "EMPTY";
   const ring = selected ? "outline-4 outline-gold-300" : revealed ? "ring-4 ring-gold-400" : "";
-  const number = (
-    <span className="pointer-events-none absolute bottom-0.5 z-10 rounded bg-black/60 px-1 text-[0.55rem] leading-tight text-cream">
-      slot {slot.slot}
-    </span>
-  );
+  // The position says which slot it is; the number is for screen readers.
+  const number = <span className="sr-only">slot {slot.slot}</span>;
   const picture = empty ? (
     <span className="grid aspect-[5/7] w-(--card-w,3.5rem) place-items-center rounded-lg border-2 border-dashed border-cream/30 text-[0.65rem] text-cream/40">
       empty

@@ -29,12 +29,10 @@ export type TableColour = keyof typeof TABLES;
 
 export interface Look {
   cards: CardStyle;
-  /** "match" uses the back that belongs to the card style. */
-  back: CardStyle | "match";
   table: TableColour;
 }
 
-export const DEFAULT_LOOK: Look = { cards: "candy", back: "match", table: "green" };
+export const DEFAULT_LOOK: Look = { cards: "candy", table: "green" };
 
 const KEY = "cambio.look";
 const listeners = new Set<() => void>();
@@ -56,8 +54,6 @@ export function readLook(): Look {
     raw,
     look: {
       cards: has(CARD_STYLES, value.cards) ? value.cards! : DEFAULT_LOOK.cards,
-      back:
-        value.back === "match" || has(CARD_STYLES, value.back) ? value.back! : DEFAULT_LOOK.back,
       table: has(TABLES, value.table) ? value.table! : DEFAULT_LOOK.table,
     },
   };

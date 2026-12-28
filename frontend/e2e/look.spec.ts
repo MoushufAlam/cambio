@@ -141,3 +141,20 @@ test("step 3.2 in a real 8-player game on a laptop my own hand is on screen with
     await table.close();
   }
 });
+
+test("D-067 the look menu floats over the page: opening it moves nothing, and there is no separate back choice", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/dev/table?players=4");
+  const table = page.locator(".table-grid");
+  const before = await table.boundingBox();
+
+  await page.getByRole("button", { name: "Change my look" }).click();
+
+  await expect(page.getByRole("dialog", { name: "My look" })).toBeVisible();
+  expect(await table.boundingBox()).toEqual(before);
+  await expect(page.getByRole("button", { name: /back$/i })).toHaveCount(0);
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

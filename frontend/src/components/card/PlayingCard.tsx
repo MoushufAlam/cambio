@@ -29,7 +29,7 @@ export function PlayingCard({ card }: { card: CardView | null }) {
   const look = useLook();
   let picture;
   if (!card) {
-    picture = <CardBack style={look.back === "match" ? look.cards : look.back} />;
+    picture = <CardBack style={look.cards} />;
   } else if (look.cards === "classic") {
     // CardMeister's element, loaded from public/vendor by the layout.
     picture = (
