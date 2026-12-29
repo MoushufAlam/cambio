@@ -36,6 +36,7 @@ export function SeatRow({
   onStack: (stack: NonNullable<ReturnType<typeof stackAction>>) => void;
 }) {
   const isMe = seat.playerId === me;
+  const out = !seat.left && seat.slots.length > 0 && seat.slots.every((s) => s.state === "EMPTY");
   // Mine is shown beside the piles; for others a card beside their name: face up if it came from the discard
   // pile (everyone saw it, R-TURN-02), a back if they drew it.
   const holding =
@@ -72,6 +73,7 @@ export function SeatRow({
         {name}
         {isMe && <span className="sr-only">You</span>}
         {onTurn && <span className="sr-only">Turn</span>}
+        {out && <span className="out-tag">Out of cards</span>}
         {seat.away && !seat.left && (
           <span className="rounded-full bg-black/30 px-2 text-xs">Away</span>
         )}

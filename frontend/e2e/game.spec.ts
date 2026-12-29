@@ -40,6 +40,13 @@ test.describe("Cambio calls and scoring", () => {
     await t.click(1, "Call Cambio");
 
     for (const viewer of [1, 2, 3]) {
+      const results = t.player(viewer).getByRole("dialog", { name: "Round results" });
+      await expect(results).toContainText("Cambio!");
+      await expect(results).not.toContainText("Out of cards!");
+      if (process.env.SHOT && viewer === 1) {
+        await t.player(1).waitForTimeout(1200);
+        await t.player(1).screenshot({ path: "../docs/evidence/T-0047_results-cambio.png" });
+      }
       const summary = t.summary(viewer);
       await expect(summary).toContainText("Player 1 called Cambio and was correct");
       await expect(summary).toContainText("round score 11, total 11");
@@ -96,6 +103,10 @@ test.describe("Cambio calls and scoring", () => {
     await t.timeUp();
 
     for (const viewer of [1, 2]) {
+      const results = t.player(viewer).getByRole("dialog", { name: "Round results" });
+      await expect(results).toContainText("Out of cards!");
+      if (process.env.SHOT && viewer === 1)
+        await t.player(1).screenshot({ path: "../docs/evidence/T-0047_results-out-of-cards.png" });
       await expect(t.summary(viewer)).toContainText("Player 2 emptied their hand and was correct");
       await expect(t.summary(viewer)).toContainText("no cards = 0");
       await expect(t.summary(viewer)).toContainText("round score 21, total 21");
@@ -343,6 +354,11 @@ test.describe("piles, rounds", () => {
     await t.click(1, "Call Cambio");
     await expect(t.summary(2)).toContainText("round score 59, total 59");
 
+    // On a laptop screen the way on is visible without scrolling.
+    await t.player(1).setViewportSize({ width: 1366, height: 768 });
+    await expect(t.player(1).getByRole("button", { name: "Start the next round" })).toBeInViewport({
+      ratio: 1,
+    });
     await t.click(1, "Start the next round");
     for (const n of [1, 2]) {
       await expect(t.player(n).getByRole("region", { name: "Round 2" })).toBeVisible();
@@ -358,6 +374,10 @@ test.describe("piles, rounds", () => {
     // Round 2 was dealt at random, so read the totals off the summary and check the ranking against them.
     const summary = t.summary(1);
     await expect(summary).toContainText("Round 2");
+    if (process.env.SHOT) {
+      await t.player(1).waitForTimeout(1500);
+      await t.player(1).screenshot({ path: "../docs/evidence/T-0047_results-game-over.png" });
+    }
     const rows = await summary.getByRole("listitem").allInnerTexts();
     const totals = rows
       .map((row) => ({

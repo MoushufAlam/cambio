@@ -17,7 +17,7 @@ export type Move =
   | { kind: "fly"; from: Anchor; to: Anchor; card: CardView | null; wait: number }
   | { kind: "shake"; at: Anchor; wait: number }
   | { kind: "look"; at: Anchor; wait: number }
-  | { kind: "banner"; playerId: string; wait: number };
+  | { kind: "banner"; playerId: string; about: "cambio" | "out"; wait: number };
 
 const card = (data: Record<string, string>): CardView | null =>
   data.rank && data.suit ? { rank: data.rank, suit: data.suit } : null;
@@ -30,7 +30,12 @@ const fly = (from: Anchor, to: Anchor, face: CardView | null = null, wait = 0): 
   wait,
 });
 
-function movesFor({ type, data }: GameEvent): Move[] {
+const handIsEmpty = (seats: SeatView[], playerId: string) =>
+  seats.some(
+    (s) => s.playerId === playerId && !s.left && s.slots.every((x) => x.state === "EMPTY"),
+  );
+
+function movesFor({ type, data }: GameEvent, seats: SeatView[]): Move[] {
   switch (type) {
     case "DREW_FROM_DECK":
       return [fly(DECK, heldAnchor(data.playerId))];
@@ -43,8 +48,13 @@ function movesFor({ type, data }: GameEvent): Move[] {
     case "THREW_DRAWN_CARD":
     case "HELD_CARD_RELEASED":
       return [fly(heldAnchor(data.playerId), DISCARD, card(data))];
-    case "CARD_STACKED":
-      return [fly(slotAnchor(data.playerId, data.slot), DISCARD, card(data))];
+    case "CARD_STACKED": {
+      const thrown = fly(slotAnchor(data.playerId, data.slot), DISCARD, card(data));
+      // R-CAMBIO-06: the stack that empties a hand is announced at once.
+      return handIsEmpty(seats, data.playerId)
+        ? [thrown, { kind: "banner", playerId: data.playerId, about: "out", wait: 0 }]
+        : [thrown];
+    }
     case "WRONG_STACK_REVEALED":
       return [{ kind: "shake", at: slotAnchor(data.playerId, data.slot), wait: 0 }];
     case "PENALTY_CARD_DEALT":
@@ -59,15 +69,15 @@ function movesFor({ type, data }: GameEvent): Move[] {
     case "DRAW_PILE_RESHUFFLED":
       return [0, 1, 2, 3].map((i) => fly(DISCARD, DECK, null, i * 0.07));
     case "CAMBIO_CALLED":
-      return [{ kind: "banner", playerId: data.playerId, wait: 0 }];
+      return [{ kind: "banner", playerId: data.playerId, about: "cambio", wait: 0 }];
     default:
       return [];
   }
 }
 
 /** The moves for a batch of new events; nothing when so many arrived that the page is clearly catching up. */
-export function planMoves(events: GameEvent[]): Move[] {
-  return events.length > FAST_FORWARD_AFTER ? [] : events.flatMap(movesFor);
+export function planMoves(events: GameEvent[], seats: SeatView[] = []): Move[] {
+  return events.length > FAST_FORWARD_AFTER ? [] : events.flatMap((e) => movesFor(e, seats));
 }
 
 /** One card at a time to every seat in turn, as at a real table (R-SETUP-03). */

@@ -25,7 +25,7 @@ function measure(element: HTMLElement, base: DOMRect): Box {
 export function useTableMoves(view: PlayerView, news: GameEvent[], movement: Movement) {
   const root = useRef<HTMLDivElement>(null);
   const [flights, setFlights] = useState<Flight[]>([]);
-  const [banner, setBanner] = useState<string | null>(null);
+  const [banner, setBanner] = useState<{ playerId: string; about: "cambio" | "out" } | null>(null);
   // Whatever came with the view on screen when the table appeared has already happened.
   const played = useRef(news);
   // The cards kept unseen until the flying copy lands, by flight.
@@ -77,7 +77,7 @@ export function useTableMoves(view: PlayerView, news: GameEvent[], movement: Mov
       const started: Flight[] = [];
       for (const move of moves) {
         if (move.kind === "banner") {
-          setBanner(move.playerId);
+          setBanner({ playerId: move.playerId, about: move.about });
           later(() => setBanner(null), 2200);
         } else if (move.kind === "fly") {
           const from = place(move.from);
@@ -121,8 +121,8 @@ export function useTableMoves(view: PlayerView, news: GameEvent[], movement: Mov
   useLayoutEffect(() => {
     if (played.current === news) return;
     played.current = news;
-    play(planMoves(news));
-  }, [news, play]);
+    play(planMoves(news, view.seats));
+  }, [news, view.seats, play]);
 
   // A new round is dealt when its peek begins (the page may have opened only now, after the event).
   useLayoutEffect(() => {

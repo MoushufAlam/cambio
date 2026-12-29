@@ -75,6 +75,7 @@ function PlayerTable({
       )}
       {game ? (
         <GameTable
+          resultsInPlace
           game={game}
           events={events}
           me={seat.playerId}

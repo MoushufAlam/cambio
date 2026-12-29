@@ -246,6 +246,71 @@ describe("step 2.6 the table in each state", () => {
     expect(container.querySelector('[data-anchor="held-p_1"]')).toHaveTextContent("9 of Spades");
   });
 
+  const ended = (cause: "CALLED" | "EMPTY_HAND") => ({
+    phase: "ROUND_OVER" as const,
+    scores: [
+      { playerId: "p_0", cumulativeScore: 40 },
+      { playerId: "p_1", cumulativeScore: 12 },
+    ],
+    lastRound: {
+      roundNumber: 1,
+      callerId: "p_1",
+      cause,
+      callerCorrect: true,
+      players: [
+        {
+          playerId: "p_0",
+          left: false,
+          slots: [],
+          total: 30,
+          adjustment: 10,
+          roundScore: 40,
+          cumulativeScore: 40,
+        },
+        {
+          playerId: "p_1",
+          left: false,
+          slots: [],
+          total: 12,
+          adjustment: 0,
+          roundScore: 12,
+          cumulativeScore: 12,
+        },
+      ],
+    },
+  });
+
+  it("R-CAMBIO-06 a called Cambio and an emptied hand announce themselves differently", () => {
+    const called = setup(ended("CALLED"));
+    expect(screen.getByRole("dialog", { name: "Round results" })).toHaveTextContent("Cambio!");
+    expect(screen.queryByText("Out of cards!")).toBeNull();
+    called.unmount();
+    setup(ended("EMPTY_HAND"));
+    expect(screen.getByRole("dialog", { name: "Round results" })).toHaveTextContent(
+      "Out of cards!",
+    );
+  });
+
+  it("R-SCORE-06 the leaderboard lists the lowest total first, and can be closed and opened again", async () => {
+    setup(ended("CALLED"));
+    const rows = within(screen.getByRole("table", { name: "Scores" })).getAllByRole("row");
+    expect(rows[1]).toHaveTextContent("Ravi");
+    expect(rows[2]).toHaveTextContent("Asha");
+
+    await userEvent.click(screen.getByRole("button", { name: "Back to the table" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Show results" }));
+    expect(screen.getByRole("dialog", { name: "Round results" })).toBeInTheDocument();
+  });
+
+  it("R-CAMBIO-06 a player with no cards left is marked on the table", () => {
+    setup({ phase: "STACK_WINDOW", seats: [seat("p_0"), seat("p_1", 4, [1, 2, 3, 4])] });
+    expect(screen.getByRole("listitem", { name: "Ravi's hand" })).toHaveTextContent("Out of cards");
+    expect(screen.getByRole("listitem", { name: "Asha's hand" })).not.toHaveTextContent(
+      "Out of cards",
+    );
+  });
+
   it("R-CAMBIO-04 round over: every hand is listed and only the host can start the next round", async () => {
     const lastRound = {
       roundNumber: 1,

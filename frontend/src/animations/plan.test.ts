@@ -58,6 +58,19 @@ describe("step 3.3 what each public event moves", () => {
     expect(moves[2]).toEqual({ kind: "look", at: "slot-p_1-4", wait: 0 });
   });
 
+  it("R-CAMBIO-06 the stack that empties a hand is announced at once, another stack is not", () => {
+    const stacked = [
+      event("CARD_STACKED", { playerId: "p_1", slot: "1", rank: "FOUR", suit: "CLUBS" }),
+    ];
+    expect(planMoves(stacked, [seat("p_1", 4, [1, 2, 3, 4])])).toContainEqual({
+      kind: "banner",
+      playerId: "p_1",
+      about: "out",
+      wait: 0,
+    });
+    expect(planMoves(stacked, [seat("p_1", 4, [1])]).some((m) => m.kind === "banner")).toBe(false);
+  });
+
   it("skips the show when a flood of events means the page is catching up", () => {
     const flood = Array.from({ length: 11 }, () => event("DREW_FROM_DECK", { playerId: "p_1" }));
     expect(planMoves(flood)).toEqual([]);

@@ -16,6 +16,7 @@ import { Panel } from "@/components/common/Panel";
 import { LookPicker } from "@/components/card/LookPicker";
 import { GameTable } from "@/components/table/GameTable";
 import { Results } from "@/components/table/Results";
+import { ResultsScreen } from "@/components/table/ResultsScreen";
 import { GamePanel } from "./GamePanel";
 import { LeaveButton } from "./LeaveButton";
 import { LockBar } from "./LockBar";
@@ -47,6 +48,7 @@ export function RoomPage({ code }: { code: string }) {
   const clockOffsetMs = useAppSelector((s) => s.game.clockOffsetMs);
   const [loadError, setLoadError] = useState("");
   const [leaving, setLeaving] = useState(false);
+  const [closedGame, setClosedGame] = useState(0);
 
   // Whether this browser holds a seat in this room. Nothing else changes it while the page is open.
   const stored = useSyncExternalStore(
@@ -169,7 +171,22 @@ export function RoomPage({ code }: { code: string }) {
                     }
                   />
                 </section>
-                {!started && game?.view.standings && (
+                {!started && game?.view.standings && closedGame !== game.view.version && (
+                  <ResultsScreen
+                    fixed
+                    view={game.view}
+                    names={game.names}
+                    onClose={() => setClosedGame(game.view.version)}
+                  >
+                    <Results
+                      view={game.view}
+                      names={game.names}
+                      isHost={false}
+                      onNextRound={() => {}}
+                    />
+                  </ResultsScreen>
+                )}
+                {!started && game?.view.standings && closedGame === game.view.version && (
                   <div className="w-full max-w-3xl">
                     <Panel title="Last game">
                       <Results

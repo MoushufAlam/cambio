@@ -233,6 +233,107 @@ body {
   }
 }
 
+/* Out of cards: a different colour and tilt from a Cambio call, so the two are never mistaken. */
+.banner-out {
+  rotate: 4deg;
+  background: #2ee6a8;
+}
+
+.out-tag {
+  border-radius: 999px;
+  background: #2ee6a8;
+  color: var(--color-ink);
+  padding: 0 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+/* The headline of the results. */
+.splash {
+  align-self: center;
+  border: 5px solid var(--color-ink);
+  border-radius: 1.5rem;
+  color: var(--color-ink);
+  padding: 0.3rem 2rem;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 2.6rem;
+  font-weight: 700;
+  animation: banner-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.splash-cambio {
+  rotate: -3deg;
+  background: var(--color-gold-400);
+}
+
+.splash-out {
+  rotate: 3deg;
+  background: #2ee6a8;
+}
+
+.leader {
+  background: rgb(255 200 61 / 0.3);
+}
+
+.flip-in {
+  display: block;
+  animation: flip-in 0.4s cubic-bezier(0.3, 0.7, 0.3, 1.4) both;
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  top: -12px;
+  width: 9px;
+  height: 14px;
+  background: var(--color-gold-400);
+  animation: fall 2.8s linear infinite;
+}
+
+.confetti span:nth-child(3n) {
+  background: #ff5d8f;
+}
+
+.confetti span:nth-child(3n + 1) {
+  background: #2ee6a8;
+}
+
+@keyframes banner-pop {
+  from {
+    scale: 0.2;
+    opacity: 0;
+  }
+}
+
+@keyframes flip-in {
+  from {
+    transform: perspective(500px) rotateY(90deg) scale(1.2);
+  }
+}
+
+@keyframes fall {
+  to {
+    translate: 0 100vh;
+    rotate: 540deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash,
+  .flip-in {
+    animation: none;
+  }
+  .confetti {
+    display: none;
+  }
+}
+
 /* A round badge with the player's initials, like a chip at their seat. */
 .badge {
   display: inline-grid;

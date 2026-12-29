@@ -638,6 +638,13 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - The test covers a draw; swap, throw, stack and deal use the same covering path and are not checked frame by frame.
 - Result: PASS (automated). Owner check NOT RUN yet.
 
+### T-0047 — Alerts for Cambio and for an empty hand, new results screen
+- Date: 2026-12-29   Tester: CLAUDE   Branch: step/3.5-endings
+- Failing first: 4 new unit tests. After: frontend unit 152 passed; Playwright 57 passed (real games check both headlines and that "Start the next round" is visible on a 1366x768 screen); lint and type-check clean. Backend unchanged.
+- Problems found in screenshots and fixed: the table showed through the results; the results were squeezed into the table's height and cut off the next-round button.
+- Screenshots read by Claude: docs/evidence/T-0047_*.png.
+- Result: PASS (automated). Owner check NOT RUN yet.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

@@ -15,6 +15,7 @@ import { ActionBar } from "./ActionBar";
 import { EventLog } from "./EventLog";
 import { Piles } from "./Piles";
 import { Results } from "./Results";
+import { ResultsScreen } from "./ResultsScreen";
 import { SeatRow } from "./SeatRow";
 
 interface Props {
@@ -24,15 +25,27 @@ interface Props {
   isHost: boolean;
   clockOffsetMs: number;
   onCommand: (type: CommandType, payload?: CommandPayload) => void;
+  /** Keep the results over this table only, when several tables share one window (the sandbox). */
+  resultsInPlace?: boolean;
 }
 
 /**
  * The table: piles, every hand, the turn buttons, reveals and scores. It shows what the server sent and sends
  * commands the server listed as allowed; it never decides a move (H3). Plain on purpose: Phase 3 restyles it.
  */
-export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }: Props) {
+export function GameTable({
+  game,
+  events,
+  me,
+  isHost,
+  clockOffsetMs,
+  onCommand,
+  resultsInPlace,
+}: Props) {
   const now = useNow(250) + clockOffsetMs;
   const [pick, setPick] = useState<number | null>(null);
+  // Which round's results the player has closed, to look at the table again.
+  const [closed, setClosed] = useState("");
   const [pressed, setPressed] = useState<ReadonlySet<string>>(new Set());
   // Also kept in a ref: the second click of a double-click can arrive before React has re-rendered.
   const sent = useRef(new Set<string>());
@@ -69,13 +82,35 @@ export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }
     onCommand("STACK", payload);
   }
 
+  const resultsKey = `${view.round}:${view.phase}`;
+  const results = (
+    <Results
+      view={view}
+      names={game.names}
+      isHost={isHost}
+      onNextRound={() => onCommand("NEXT_ROUND")}
+    />
+  );
+
   return (
     <div ref={root} className="relative flex w-full flex-col">
       <FlightLayer flights={flights} movement={look.movement} onDone={done} />
       {banner && (
-        <p role="alert" className="banner">
-          {name(banner)} calls Cambio!
+        <p role="alert" className={`banner ${banner.about === "out" ? "banner-out" : ""}`}>
+          {banner.about === "out"
+            ? `${name(banner.playerId)} is out of cards!`
+            : `${name(banner.playerId)} calls Cambio!`}
         </p>
+      )}
+      {view.lastRound && closed !== resultsKey && (
+        <ResultsScreen
+          fixed={!resultsInPlace}
+          view={view}
+          names={game.names}
+          onClose={() => setClosed(resultsKey)}
+        >
+          {results}
+        </ResultsScreen>
       )}
       <div className="@container flex w-full flex-col gap-4">
         <div
@@ -151,12 +186,19 @@ export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }
         )}
 
         <Panel title="Scores">
-          <Results
-            view={view}
-            names={game.names}
-            isHost={isHost}
-            onNextRound={() => onCommand("NEXT_ROUND")}
-          />
+          {!view.lastRound && results}
+          {view.lastRound && closed === resultsKey && (
+            <div className="flex flex-col gap-3">
+              <button
+                type="button"
+                className="self-center font-bold underline"
+                onClick={() => setClosed("")}
+              >
+                Show results
+              </button>
+              {results}
+            </div>
+          )}
         </Panel>
         <EventLog events={events} />
       </div>
