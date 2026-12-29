@@ -735,4 +735,82 @@ class GameServiceTest {
 				.contains("actor=timer, action=PEEK_TIME_UP");
 		assertThat(log).doesNotContain("SPADES").doesNotContain("HEARTS").doesNotContain("DIAMONDS").doesNotContain(asha.token());
 	}
+
+	// ---------- reconnecting in each phase (step 4.2) ----------
+
+	/** Ravi drops and comes back: what he is shown must be exactly what he was shown before. */
+	private void assertRaviGetsTheSamePictureBack(Phase expected) {
+		assertThat(game().phase()).isEqualTo(expected);
+		var before = view(ravi).view();
+		String state = snapshot();
+
+		dropRavi();
+		raviComesBack();
+
+		// Only the message counter may differ: the browser uses it to drop older pictures.
+		assertThat(view(ravi).view()).usingRecursiveComparison().ignoringFields("version").isEqualTo(before);
+		assertThat(view(ravi).view().version()).as("never goes backwards").isGreaterThanOrEqualTo(before.version());
+		assertThat(snapshot()).as("reconnecting changed nothing in the game").isEqualTo(state);
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 reconnecting during the peek shows my two cards again until they are due to be hidden")
+	void r_room_04_reconnectDuringPeek() {
+		send(asha, Type.START_GAME);
+
+		assertThat(view(ravi).view().reveals()).hasSize(2);
+		assertRaviGetsTheSamePictureBack(Phase.PEEK);
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 R-SEC-02 a reveal that has expired is not sent again on reconnect")
+	void r_room_04_expiredRevealIsNotResent() {
+		send(asha, Type.START_GAME);
+		dropRavi();
+		clock.advance(Duration.ofSeconds(9));
+
+		raviComesBack();
+
+		assertThat(view(ravi).view().reveals()).isEmpty();
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 reconnecting on my own turn, before and after drawing")
+	void r_room_04_reconnectOnMyTurn() {
+		itIsRavisTurn();
+		assertRaviGetsTheSamePictureBack(Phase.TURN_START);
+
+		send(ravi, Type.DRAW_DECK);
+		assertRaviGetsTheSamePictureBack(Phase.AWAITING_PLACEMENT);
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 reconnecting during stack time and while holding a power")
+	void r_room_04_reconnectDuringStackTimeAndPower() {
+		itIsRavisTurn();
+		drawAndDiscard(ravi);   // a Queen
+		assertRaviGetsTheSamePictureBack(Phase.STACK_WINDOW);
+
+		timer.running().fire();
+		assertRaviGetsTheSamePictureBack(Phase.AWAITING_POWER);
+	}
+
+	@Test
+	@DisplayName("R-ROOM-04 reconnecting while the round results are shown")
+	void r_room_04_reconnectAtRoundEnd() {
+		startAndEndPeek();
+		// Cambio is allowed once everyone has had a turn.
+		for (RoomAccessResponse who : List.of(asha, ravi, meena)) {
+			drawAndDiscard(who);
+			while (game().phase() != Phase.TURN_START) {
+				timer.running().fire();
+			}
+		}
+		send(asha, Type.CALL_CAMBIO);
+		while (game().phase() != Phase.ROUND_OVER) {
+			timer.running().fire();
+		}
+
+		assertRaviGetsTheSamePictureBack(Phase.ROUND_OVER);
+	}
 }

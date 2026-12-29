@@ -844,3 +844,15 @@ First unit run had 3 failures: two socket tests listed only the old subscription
 - Counts: backend 351, frontend unit 168, browser 64, failed 0
 
 First browser run had 1 failure: the new name plate's padding put my hand 2 px below a 768 px screen (look.spec.ts:115). Padding removed, test unchanged.
+
+## T-0061
+
+- Date/time: 2026-12-30
+- Step / phase: 4.2 / Phase 4 (first part)
+- Type: service tests, E2E refresh in each phase
+- Tester: CLAUDE
+- Commit: working tree on step/4.2-reconnect, from 862f1f0
+- Environment: Windows 11, Java 21.0.12.1, Node v26.13.1, headless Chromium, backend on 8090
+- Counts: backend 356 passed; browser full run 65 passed and 1 failed, then the 2 reload tests rerun: 2 passed
+
+Failures on the way were mistakes in the new tests (message counter, Cambio before a full turn each, an extra time-up) and one run against a server jar rebuilt while running. No application code changed. NOT RUN: Wi-Fi off and lid closed (owner).
