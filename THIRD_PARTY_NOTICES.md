@@ -20,6 +20,6 @@ Used only for the "Classic" look. All other card faces and backs are our own dra
 
 The OFL allows use, embedding and redistribution of these fonts, including in commercial products, as long as they are not sold on their own and the licence stays with them.
 
-## Fonts on the logo sheet
+## Fonts in the logo and on the logo sheet
 
 Lilita One, Titan One and Bungee (SIL Open Font License 1.1) and Luckiest Guy (Apache License 2.0), from Google Fonts.

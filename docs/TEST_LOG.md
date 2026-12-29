@@ -752,3 +752,17 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Commit: working tree on step/3.7-logo-3, from 805afb8
 - Result: PASS
 - NOT RUN: unit and browser tests (only the dev-only logo sheet changed)
+
+## T-0055
+
+- Date/time: 2026-12-29
+- Step / phase: logo / Phase 3
+- Type: UNIT, E2E, screenshot
+- Tester: CLAUDE
+- Commit: working tree on step/3.7-ace-logo, from c0cb859
+- Environment: Windows 11, frontend against the dev backend on 8090
+- Command(s) run: `npm run lint`, `npm run typecheck`, `npx vitest run`, `npx playwright test`, screenshots of home and room
+- Counts: unit 159, browser 58, failed 0
+- Result: PASS
+- Notes: selecting the logo from a script returns no text. The logo's frame was widened after the test run (left edge was clipped).
+- NOT RUN: backend (unchanged)
