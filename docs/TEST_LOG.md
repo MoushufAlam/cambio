@@ -675,3 +675,18 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Failures: none
 - Result: PASS
 - NOT RUN: listening to the sounds (Claude cannot hear); real tablet. Backend not re-run (no backend change).
+
+## T-0049
+
+- Date/time: 2026-12-29
+- Step / phase: host timers and Cambio sound / Phase 3
+- Type: UNIT, SERVICE, INTEGRATION, E2E
+- Tester: CLAUDE
+- Commit: working tree on step/3.7-timers, from f464e8d
+- Environment: Windows 11, Java 21.0.12, frontend against the dev backend on 8090
+- Command(s) run: `./mvnw -q package`, `npm run lint`, `npm run typecheck`, `npx vitest run`, `npx playwright test`
+- Rules covered: R-POWER-10, R-STACK-08, R-PEN-04
+- Counts: backend 342, unit 157, browser 58, failed 0
+- Failures: first run had 1 backend error (wrong slot number in the new test), 3 unit and 1 browser failures (new labels renamed existing ones); fixed, labels kept as before
+- Result: PASS
+- NOT RUN: listening to the new sound (Claude cannot hear)

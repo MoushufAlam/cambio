@@ -208,6 +208,25 @@ class GameServiceTest {
 	}
 
 	@Test
+	@DisplayName("R-POWER-10, R-STACK-08, R-PEN-04 the host chooses how long cards are seen")
+	void r_power_10_hostChoosesViewingTimes() {
+		rooms.updateSettings(asha.code(), asha.token(), new SettingsRequest(null, null, null, null, null, null, null, null, null, null, null, 15, 7, 6));
+		String[] jackFirst = DECK.clone();
+		jackFirst[16] = "JS";
+		jackFirst[18] = "9D";
+		factory.useDeck(jackFirst);
+		startAndEndPeek();
+		drawAndDiscard(asha);
+		timer.running().fire();   // R-STACK-08: the stack time comes first
+
+		send(asha, Type.USE_POWER, new Payload(null, ravi.playerId(), 1, null));
+
+		assertThat(timer.running().delay).as("the look after a Jack").isEqualTo(Duration.ofSeconds(7));
+		assertThat(view(asha).view().reveals()).singleElement()
+				.satisfies(r -> assertThat(r.expiresAtEpochMs()).isEqualTo(clock.instant().plusSeconds(15).toEpochMilli()));
+	}
+
+	@Test
 	@DisplayName("R-STACK-07 a late timer from an earlier wait changes nothing")
 	void r_stack_07_staleTimersDoNothing() {
 		send(asha, Type.START_GAME);

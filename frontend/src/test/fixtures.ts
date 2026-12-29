@@ -12,6 +12,9 @@ export const settings: SettingsInfo = {
   undealtPenaltyPoints: 50,
   seating: "RANDOM_START",
   reconnectSeconds: 60,
+  viewSeconds: 10,
+  lookSeconds: 5,
+  flashSeconds: 3,
 };
 
 /** A room whose first player is the host. Names are listed in join order; p_0 is the host. */

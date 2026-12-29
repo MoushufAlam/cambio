@@ -15,6 +15,9 @@ package com.cambio.game.engine;
  * @param undealtPenaltyPoints      R-PEN-02: points per penalty card that could not be dealt
  * @param seating                   R-SETUP-07: how players are placed around the table
  * @param reconnectSeconds          R-ROOM-04: how long the table waits for a player whose connection dropped (30 to 600)
+ * @param viewSeconds               R-POWER-10: how long a card seen through a power stays visible (3 to 20)
+ * @param lookSeconds               R-STACK-08: how long the table waits after a Jack (3 to 20)
+ * @param flashSeconds              R-PEN-04: how long a wrongly stacked card is shown (2 to 10)
  */
 public record GameSettings(
 		int rounds,
@@ -27,7 +30,10 @@ public record GameSettings(
 		int correctCambioOthersBonus,
 		int undealtPenaltyPoints,
 		Seating seating,
-		int reconnectSeconds) {
+		int reconnectSeconds,
+		int viewSeconds,
+		int lookSeconds,
+		int flashSeconds) {
 
 	public GameSettings {
 		require(rounds >= 1, "rounds must be at least 1");
@@ -41,6 +47,16 @@ public record GameSettings(
 		require(undealtPenaltyPoints >= 0, "undealtPenaltyPoints must not be negative");
 		require(seating != null, "seating is required");
 		require(reconnectSeconds >= 30 && reconnectSeconds <= 600, "reconnectSeconds must be 30 to 600");
+		require(viewSeconds >= 3 && viewSeconds <= 20, "viewSeconds must be 3 to 20");
+		require(lookSeconds >= 3 && lookSeconds <= 20, "lookSeconds must be 3 to 20");
+		require(flashSeconds >= 2 && flashSeconds <= 10, "flashSeconds must be 2 to 10");
+	}
+
+	/** The same settings with the default card viewing times. */
+	public GameSettings(int rounds, int minCircles, int peekSeconds, int stackSeconds, int powerSeconds, int turnSeconds,
+			int wrongCambioPenalty, int correctCambioOthersBonus, int undealtPenaltyPoints, Seating seating, int reconnectSeconds) {
+		this(rounds, minCircles, peekSeconds, stackSeconds, powerSeconds, turnSeconds, wrongCambioPenalty,
+				correctCambioOthersBonus, undealtPenaltyPoints, seating, reconnectSeconds, 10, 5, 3);
 	}
 
 	/** The same settings with the seats in the join order, as most rule tests need an exact table. */
@@ -64,7 +80,7 @@ public record GameSettings(
 
 	public GameSettings withSeating(Seating newSeating) {
 		return new GameSettings(rounds, minCircles, peekSeconds, stackSeconds, powerSeconds, turnSeconds, wrongCambioPenalty,
-				correctCambioOthersBonus, undealtPenaltyPoints, newSeating, reconnectSeconds);
+				correctCambioOthersBonus, undealtPenaltyPoints, newSeating, reconnectSeconds, viewSeconds, lookSeconds, flashSeconds);
 	}
 
 	private static void require(boolean ok, String message) {

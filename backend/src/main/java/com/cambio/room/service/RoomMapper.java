@@ -25,7 +25,8 @@ final class RoomMapper {
 
 	static SettingsInfo info(GameSettings s) {
 		return new SettingsInfo(s.rounds(), s.minCircles(), s.peekSeconds(), s.stackSeconds(), s.powerSeconds(), s.turnSeconds(),
-				s.wrongCambioPenalty(), s.correctCambioOthersBonus(), s.undealtPenaltyPoints(), s.seating().name(), s.reconnectSeconds());
+				s.wrongCambioPenalty(), s.correctCambioOthersBonus(), s.undealtPenaltyPoints(), s.seating().name(), s.reconnectSeconds(),
+				s.viewSeconds(), s.lookSeconds(), s.flashSeconds());
 	}
 
 	/** Missing fields keep the value they have in {@code base}; invalid values are refused by GameSettings itself. */
@@ -41,7 +42,10 @@ final class RoomMapper {
 				pick(r.correctCambioOthersBonus(), base.correctCambioOthersBonus()),
 				pick(r.undealtPenaltyPoints(), base.undealtPenaltyPoints()),
 				seating(r.seating(), base.seating()),
-				pick(r.reconnectSeconds(), base.reconnectSeconds()));
+				pick(r.reconnectSeconds(), base.reconnectSeconds()),
+				pick(r.viewSeconds(), base.viewSeconds()),
+				pick(r.lookSeconds(), base.lookSeconds()),
+				pick(r.flashSeconds(), base.flashSeconds()));
 	}
 
 	private static Seating seating(String requested, Seating current) {

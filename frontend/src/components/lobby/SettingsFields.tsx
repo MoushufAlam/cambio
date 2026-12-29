@@ -1,7 +1,8 @@
 "use client";
 
 import { Field, inputClass } from "@/components/common/Field";
-import { SEATING_LABEL } from "@/lib/settings";
+import { DEFAULT_SETTINGS, SEATING_LABEL } from "@/lib/settings";
+import { TIMERS } from "@/lib/timers";
 import type { Seating, SettingsInfo } from "@/types/api";
 
 type NumberKey = {
@@ -10,16 +11,6 @@ type NumberKey = {
 
 // The server checks every value; the min and max here only help the person typing.
 const EXTRA: { key: NumberKey; label: string; min: number; max?: number }[] = [
-  { key: "turnSeconds", label: "Turn timer, seconds (0 = off)", min: 0 },
-  { key: "peekSeconds", label: "Start peek, seconds (3 to 15)", min: 3, max: 15 },
-  { key: "stackSeconds", label: "Stack window, seconds (3 to 10)", min: 3, max: 10 },
-  { key: "powerSeconds", label: "Power time, seconds (5 to 30)", min: 5, max: 30 },
-  {
-    key: "reconnectSeconds",
-    label: "Time to come back after a disconnect, seconds (30 to 600)",
-    min: 30,
-    max: 600,
-  },
   { key: "wrongCambioPenalty", label: "Points added for a wrong Cambio call", min: 0 },
   {
     key: "correctCambioOthersBonus",
@@ -70,6 +61,46 @@ export function SettingsFields({ values, onChange, disabled = false, expanded = 
           </select>
         </Field>
       </div>
+      <fieldset className="rounded-xl bg-black/20 px-3 py-2">
+        <legend className="float-left mb-1 w-full font-bold text-cream-200">
+          Timers, in seconds
+        </legend>
+        <div className="clear-left grid gap-3 sm:grid-cols-2">
+          {TIMERS.map((t) => (
+            <Field
+              key={t.key}
+              label={`${t.label}, seconds (${t.max ? `${t.min} to ${t.max}` : "0 = off"})`}
+            >
+              <input
+                className={inputClass}
+                type="number"
+                min={t.min}
+                max={t.max}
+                disabled={disabled}
+                value={values[t.key]}
+                onChange={(e) => set(t.key, Number(e.target.value))}
+              />
+            </Field>
+          ))}
+        </div>
+        <p className="mt-2 text-sm text-cream/70">
+          Defaults: {TIMERS.map((t) => `${t.label} ${DEFAULT_SETTINGS[t.key]}`).join(" · ")}
+        </p>
+        {!disabled && (
+          <button
+            type="button"
+            className="mt-2 min-h-11 font-bold underline"
+            onClick={() =>
+              onChange({
+                ...values,
+                ...Object.fromEntries(TIMERS.map((t) => [t.key, DEFAULT_SETTINGS[t.key]])),
+              })
+            }
+          >
+            Use the default timers
+          </button>
+        )}
+      </fieldset>
       <details open={expanded || undefined} className="rounded-xl bg-black/20 px-3 py-2">
         <summary className="cursor-pointer font-bold text-cream-200">More settings</summary>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">

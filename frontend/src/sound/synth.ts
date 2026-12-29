@@ -61,6 +61,50 @@ const notes = (
   loud: number,
 ) => list.forEach((note, i) => tone(audio, out, at + i * step, note, note, step * 1.8, loud));
 
+/** A brass-like note: two slightly detuned saws through a filter that opens as it is struck. */
+function brass(
+  audio: AudioContext,
+  out: AudioNode,
+  at: number,
+  pitch: number,
+  seconds: number,
+  loud: number,
+) {
+  const filter = audio.createBiquadFilter();
+  const gain = audio.createGain();
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(pitch * 2, at);
+  filter.frequency.exponentialRampToValueAtTime(pitch * 7, at + 0.05);
+  filter.frequency.exponentialRampToValueAtTime(pitch * 3, at + seconds);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(loud, at + 0.02);
+  gain.gain.setValueAtTime(loud, at + seconds * 0.6);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + seconds);
+  filter.connect(gain).connect(out);
+  for (const detune of [-8, 8]) {
+    const source = audio.createOscillator();
+    source.type = "sawtooth";
+    source.frequency.value = pitch;
+    source.detune.value = detune;
+    source.connect(filter);
+    source.start(at);
+    source.stop(at + seconds + 0.02);
+  }
+}
+
+/** "Cam-bi-o!": three quick stabs, then a held chord with a drum hit, a cymbal and a sparkle. */
+const fanfare: Voice = (a, o, t) => {
+  [0, 0.13, 0.26].forEach((wait) => {
+    brass(a, o, t + wait, 392, 0.11, 0.22);
+    brass(a, o, t + wait, 196, 0.11, 0.18);
+  });
+  const hit = t + 0.42;
+  [130.8, 523.3, 659.3, 784, 1046.5].forEach((pitch) => brass(a, o, hit, pitch, 1.1, 0.13));
+  tone(a, o, hit, 160, 45, 0.35, 0.8, "sine");
+  swish(a, o, hit, 0.9, 6500, 0.35);
+  notes(a, o, hit + 0.12, [1568, 2093, 2637, 3136], 0.07, 0.12);
+};
+
 const VOICES: Record<SoundName, Voice> = {
   deal: (a, o, t) => swish(a, o, t, 0.07, 3200, 0.5),
   draw: (a, o, t) => {
@@ -87,7 +131,7 @@ const VOICES: Record<SoundName, Voice> = {
     [0, 1, 2, 3, 4, 5].forEach((i) => swish(a, o, t + i * 0.06, 0.08, 1800 + i * 250, 0.45)),
   turn: (a, o, t) => notes(a, o, t, [880, 1320], 0.11, 0.3),
   skip: (a, o, t) => tone(a, o, t, 600, 300, 0.14, 0.25),
-  cambio: (a, o, t) => notes(a, o, t, [523, 659, 784, 1047, 1047], 0.11, 0.4),
+  cambio: fanfare,
   out: (a, o, t) => notes(a, o, t, [784, 988, 1175, 1568], 0.07, 0.4),
   win: (a, o, t) => notes(a, o, t, [523, 523, 659, 784, 659, 784, 1047], 0.13, 0.4),
 };
@@ -117,7 +161,9 @@ export function playCues(cues: Cue[]): void {
   if (!audio || !on || volume === 0 || document.hidden) return;
   const master = audio.createGain();
   master.gain.value = volume * 0.6;
-  master.connect(audio.destination);
+  // Keeps a full chord from crackling.
+  const limiter = audio.createDynamicsCompressor();
+  master.connect(limiter).connect(audio.destination);
   for (const { name, wait } of cues) {
     const at = audio.currentTime + wait + 0.01;
     // Several tables in one window (the sandbox) hear the same move: play it once.

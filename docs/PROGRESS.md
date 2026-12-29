@@ -5,12 +5,12 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 3.6 (sound) built and merged; waiting for the owner to listen. Left from 3.5: the stack time countdown ring.
+- **Step:** host timers (D-076) and a new Cambio sound merged; 3.6 sound waits for the owner to listen. Left from 3.5: the stack time countdown ring.
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-29 by Claude Code
 - **Branches:** `main` holds everything up to 3.6 and is pushed to https://github.com/MoushufAlam/cambio (public, owner's choice, D-043).
-- **Latest commit:** see `git log -1` on `main`. Backend 339 tests, frontend 157 unit and 58 browser tests pass.
+- **Latest commit:** see `git log -1` on `main`. Backend 342 tests, frontend 157 unit and 58 browser tests pass.
 - **Latest tag:** `v0.1-engine`
 
 ## Next action (exact)

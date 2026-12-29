@@ -129,4 +129,22 @@ class GameSettingsTest {
 		assertThatThrownBy(() -> new GameSettings(3, 1, 8, 5, 12, 60, 20, 10, -1))
 				.isInstanceOf(InvalidGameSetupException.class);
 	}
+
+	@Test
+	@DisplayName("R-POWER-10, R-STACK-08, R-PEN-04 viewing times default to 10, 5 and 3 seconds")
+	void r_power_10_viewingTimeDefaults() {
+		GameSettings s = GameSettings.defaults(3);
+		assertThat(s.viewSeconds()).isEqualTo(10);
+		assertThat(s.lookSeconds()).isEqualTo(5);
+		assertThat(s.flashSeconds()).isEqualTo(3);
+	}
+
+	@Test
+	@DisplayName("R-POWER-10, R-STACK-08, R-PEN-04 viewing times outside their ranges are refused")
+	void r_power_10_viewingTimesOutOfRange() {
+		for (int[] bad : new int[][] { { 2, 5, 3 }, { 21, 5, 3 }, { 10, 2, 3 }, { 10, 21, 3 }, { 10, 5, 1 }, { 10, 5, 11 } }) {
+			assertThatThrownBy(() -> new GameSettings(3, 1, 8, 5, 12, 60, 20, 10, 50, Seating.JOIN_ORDER, 60, bad[0], bad[1], bad[2]))
+					.isInstanceOf(InvalidGameSetupException.class);
+		}
+	}
 }

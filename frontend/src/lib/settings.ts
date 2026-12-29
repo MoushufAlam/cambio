@@ -13,6 +13,9 @@ export const DEFAULT_SETTINGS: SettingsInfo = {
   correctCambioOthersBonus: 10,
   undealtPenaltyPoints: 50,
   reconnectSeconds: 60,
+  viewSeconds: 10,
+  lookSeconds: 5,
+  flashSeconds: 3,
 };
 
 export const SEATING_LABEL = {

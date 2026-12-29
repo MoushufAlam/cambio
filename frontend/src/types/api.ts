@@ -16,6 +16,9 @@ export interface SettingsInfo {
   seating: Seating;
   /** R-ROOM-04: how long the table waits for a player whose connection dropped. */
   reconnectSeconds: number;
+  viewSeconds: number;
+  lookSeconds: number;
+  flashSeconds: number;
 }
 
 /** Every field is optional except rounds when creating; a missing one keeps its default. */

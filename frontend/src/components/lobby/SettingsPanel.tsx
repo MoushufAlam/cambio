@@ -5,6 +5,7 @@ import { Button } from "@/components/common/Button";
 import { Panel } from "@/components/common/Panel";
 import { errorText } from "@/lib/errorText";
 import { SEATING_LABEL } from "@/lib/settings";
+import { TIMERS } from "@/lib/timers";
 import { api } from "@/services/api";
 import type { RoomInfo, SettingsInfo } from "@/types/api";
 import { SettingsFields } from "./SettingsFields";
@@ -65,10 +66,7 @@ function ReadOnly({ settings: s }: { settings: SettingsInfo }) {
     ["Rounds", String(s.rounds)],
     ["Seating", SEATING_LABEL[s.seating]],
     ["Full circles before Cambio", String(s.minCircles)],
-    ["Turn timer", s.turnSeconds === 0 ? "Off" : `${s.turnSeconds} s`],
-    ["Start peek", `${s.peekSeconds} s`],
-    ["Stack window", `${s.stackSeconds} s`],
-    ["Power time", `${s.powerSeconds} s`],
+    ...TIMERS.map((t): [string, string] => [t.label, s[t.key] === 0 ? "Off" : `${s[t.key]} s`]),
     ["Wrong Cambio call", `+${s.wrongCambioPenalty} points`],
     ["Others after a correct call", `+${s.correctCambioOthersBonus} points`],
     ["Penalty card that cannot be dealt", `+${s.undealtPenaltyPoints} points`],

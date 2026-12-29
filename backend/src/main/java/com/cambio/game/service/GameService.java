@@ -399,13 +399,13 @@ public class GameService {
 		session.setTimer(waitId, clock.instant().plus(length), timer.after(length, () -> timeUp(code, session, waitId)));
 	}
 
-	// R-PEEK-02, R-TURN-09 (0 = off), R-POWER-05, R-STACK-07.
+	// R-PEEK-02, R-TURN-09 (0 = off), R-POWER-05, R-STACK-07, R-STACK-08 (the look after a Jack).
 	private static int secondsFor(Game game) {
 		return switch (game.phase()) {
 			case PEEK -> game.settings().peekSeconds();
 			case TURN_START, AWAITING_PLACEMENT -> game.settings().turnSeconds();
 			case AWAITING_POWER -> game.settings().powerSeconds();
-			case STACK_WINDOW -> game.settings().stackSeconds();
+			case STACK_WINDOW -> game.stackWindow().stackable() ? game.settings().stackSeconds() : game.settings().lookSeconds();
 			case ROUND_OVER, GAME_OVER -> 0;
 		};
 	}
