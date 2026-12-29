@@ -38,6 +38,8 @@ export function AnimationsPreview() {
   const [latest, setLatest] = useState<GameEvent[]>([]);
   const [round, setRound] = useState(1);
   const [peek, setPeek] = useState(false);
+  // A made-up stack time, to see its ring run out.
+  const [stackUntil, setStackUntil] = useState<number | null>(null);
   // Who has a card in hand on the made-up table: after Draw or Take discard, until Swap or Throw.
   const [holder, setHolder] = useState<string | null>(null);
   // A made-up end of a round or of the game, to see the announcement and the leaderboard.
@@ -47,15 +49,17 @@ export function AnimationsPreview() {
     view: {
       version: 1,
       viewerId: "p_0",
-      phase: ended
-        ? ended === "game"
-          ? "GAME_OVER"
-          : "ROUND_OVER"
-        : peek
-          ? "PEEK"
-          : holder
-            ? "AWAITING_PLACEMENT"
-            : "TURN_START",
+      phase: stackUntil
+        ? "STACK_WINDOW"
+        : ended
+          ? ended === "game"
+            ? "GAME_OVER"
+            : "ROUND_OVER"
+          : peek
+            ? "PEEK"
+            : holder
+              ? "AWAITING_PLACEMENT"
+              : "TURN_START",
       round,
       currentPlayerId: holder ?? "p_0",
       drawPileSize: 30,
@@ -71,7 +75,7 @@ export function AnimationsPreview() {
         playerId: `p_${i}`,
         cumulativeScore: ended ? [21, 9, 34, 17][i] : 0,
       })),
-      stackWindow: null,
+      stackWindow: stackUntil ? { id: stackUntil, rank: "SEVEN", stackable: true } : null,
       pendingPower: null,
       heldCard: holder === "p_0" ? { card: CARD, fromDiscard: false } : null,
       reveals: [],
@@ -105,7 +109,7 @@ export function AnimationsPreview() {
       allowedActions: [],
     },
     names: Object.fromEntries(NAMES.map((name, i) => [`p_${i}`, name])),
-    waitEndsAtEpochMs: null,
+    waitEndsAtEpochMs: stackUntil,
     serverTimeEpochMs: 0,
     absentUntilEpochMs: {},
     events: latest,
@@ -123,11 +127,23 @@ export function AnimationsPreview() {
           className="rounded-xl bg-gold-400 px-3 py-2 font-bold text-ink"
           onClick={() => {
             setEnded(null);
+            setStackUntil(null);
             setPeek(true);
             setRound((r) => r + 1);
           }}
         >
           Deal
+        </button>
+        <button
+          type="button"
+          className="rounded-xl bg-gold-400 px-3 py-2 font-bold text-ink"
+          onClick={() => {
+            setEnded(null);
+            setPeek(false);
+            setStackUntil(Date.now() + 5000);
+          }}
+        >
+          Stack time
         </button>
         {(["round", "game"] as const).map((kind) => (
           <button
@@ -139,6 +155,7 @@ export function AnimationsPreview() {
               setHolder(null);
               setRound((r) => r + 1);
               setEnded(kind);
+              setStackUntil(null);
               setLatest([{ type: "ROUND_SCORED", data: {} }]);
             }}
           >
@@ -153,6 +170,7 @@ export function AnimationsPreview() {
             // New objects each time, so the table sees them as new events.
             onClick={() => {
               setEnded(null);
+              setStackUntil(null);
               setPeek(false);
               setHolder(label === "Draw" ? "p_0" : label === "Take discard" ? "p_2" : null);
               const fresh = batch.map((e) => ({ ...e }));

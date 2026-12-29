@@ -87,6 +87,13 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 - Cause: the test keeps about 100 rooms open and "fired the newest timer" to end the peek; sometimes that was another room's disconnect countdown, so the draw was rightly refused (WRONG_PHASE). The server was correct. Why one of the test's sockets dropped is not investigated.
 - Fix: the test fires the 8 second peek timer. 12 of 12 runs and 2 full runs passed afterwards.
 
+### B-0013 — A sandbox browser test failed once in a full run
+- Severity: S3 (test only, so far)
+- Status: OPEN, watching
+- Found: 2026-12-29 by CLAUDE (T-0056): e2e/sandbox.spec.ts "R-STACK-08 one page, chosen cards..." failed once on a toContainText wait; passed alone and in the next full run.
+- Cause: not known.
+- Regression test: the test itself. Not changed.
+
 ### B-0012 — Some sounds are not heard the first time
 - Severity: S3 (sound only)
 - Status: FIX TO BE CONFIRMED by the owner (not reproducible here)

@@ -533,3 +533,56 @@ body {
   outline: 3px solid var(--color-gold-300);
   outline-offset: 2px;
 }
+
+/* The countdown ring of stack time. */
+.time-ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.35);
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1.1rem;
+}
+
+.time-ring svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+  fill: none;
+  stroke-width: 5;
+}
+
+.time-ring-track {
+  stroke: rgb(255 255 255 / 0.15);
+}
+
+.time-ring-left {
+  stroke: var(--color-gold-400);
+  stroke-dasharray: 100;
+  stroke-linecap: round;
+  animation: ring-drain var(--ring-time) linear forwards;
+}
+
+.time-ring[data-look] .time-ring-left {
+  stroke: #2ee6a8;
+}
+
+@keyframes ring-drain {
+  70% {
+    stroke: var(--color-gold-400);
+  }
+  100% {
+    stroke: #ff5d6c;
+    stroke-dashoffset: 100;
+  }
+}
+
+/* The seconds still count down; only the movement goes. */
+@media (prefers-reduced-motion: reduce) {
+  .time-ring-left {
+    animation: none;
+  }
+}

@@ -18,6 +18,7 @@ import { Piles } from "./Piles";
 import { Results } from "./Results";
 import { ResultsScreen } from "./ResultsScreen";
 import { SeatRow } from "./SeatRow";
+import { TimeRing } from "./TimeRing";
 
 interface Props {
   game: GameViewMessage;
@@ -141,7 +142,7 @@ export function GameTable({
               </h2>
               <p role="status" className="text-sm font-bold leading-snug">
                 {prompt(view, me, game.names, kingPick)}
-                {secondsLeft !== null && view.phase !== "ROUND_OVER" && (
+                {secondsLeft !== null && !view.stackWindow && view.phase !== "ROUND_OVER" && (
                   <span
                     data-testid="wait-seconds"
                     className="ml-2 rounded-full bg-black/30 px-3 py-0.5"
@@ -150,6 +151,14 @@ export function GameTable({
                   </span>
                 )}
               </p>
+              {view.stackWindow && secondsLeft !== null && game.waitEndsAtEpochMs && (
+                <TimeRing
+                  key={view.stackWindow.id}
+                  msLeft={game.waitEndsAtEpochMs - now}
+                  seconds={secondsLeft}
+                  look={!view.stackWindow.stackable}
+                />
+              )}
               <Piles view={view} />
               <ActionBar view={view} onSend={(type) => onCommand(type)} />
             </section>

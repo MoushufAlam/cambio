@@ -766,3 +766,18 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Result: PASS
 - Notes: selecting the logo from a script returns no text. The logo's frame was widened after the test run (left edge was clipped).
 - NOT RUN: backend (unchanged)
+
+## T-0056
+
+- Date/time: 2026-12-29
+- Step / phase: 3.5 stack time ring / Phase 3
+- Type: UNIT, E2E, screenshot
+- Tester: CLAUDE
+- Commit: working tree on step/3.5-ring, from 8cbd3ed
+- Environment: Windows 11, frontend against the dev backend on 8090
+- Command(s) run: `npm run lint`, `npm run typecheck`, `npx vitest run`, `npx playwright test`
+- Rules covered: R-STACK-07, R-STACK-08
+- Counts: unit 161; browser 58 on the last full run
+- Failures: one full run had 57 passed and 1 failed (B-0013), which passed alone and in the next full run
+- Result: PASS with a flaky test noted
+- NOT RUN: backend (unchanged); a real game with another player

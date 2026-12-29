@@ -5,12 +5,12 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** host timers (D-076) and a new Cambio sound merged; 3.6 sound waits for the owner to listen. Left from 3.5: the stack time countdown ring.
+- **Step:** 3.5 done (stack time ring). Waiting for the owner to play a game and check sounds, results screen and timers. Logo chosen (D-079).
 - **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-29 by Claude Code
 - **Branches:** `main` holds everything up to 3.6 and is pushed to https://github.com/MoushufAlam/cambio (public, owner's choice, D-043).
-- **Latest commit:** see `git log -1` on `main`. Backend 342 tests, frontend 157 unit and 58 browser tests pass.
+- **Latest commit:** see `git log -1` on `main`. Backend 342 tests, frontend 161 unit and 58 browser tests pass.
 - **Latest tag:** `v0.1-engine`
 
 ## Next action (exact)
@@ -18,7 +18,7 @@ Claude Code: update this file at the end of every session. It is how the project
 **Recommended model:** opusplan.
 
 ```
-Add the stack time countdown ring (rest of step 3.5) from docs/plan/PHASE_3_LOOKS.md.
+I played a game. Here is what I saw: <your notes>. Then start step 3.7 (visual check) from docs/plan/PHASE_3_LOOKS.md.
 ```
 
 Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase 0 exit).
@@ -75,7 +75,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 3.2 | Visual foundation | TODO | | | |
 | 3.3 | Animation system | TODO | | | |
 | 3.4 | Core animations | TODO | | | |
-| 3.5 | Rule animations | PARTLY | | | Alerts and results screen done (D-074, T-0047); countdown ring left |
+| 3.5 | Rule animations | BUILT, owner to check | | | D-074, D-077, T-0056 |
 | 3.6 | Sound and polish (optional) | BUILT, owner to listen | | | D-075, T-0048 |
 | 3.7 | Visual QA and playtest | TODO | | | |
 | 3.8 | Phase 3 exit | TODO | | | |
