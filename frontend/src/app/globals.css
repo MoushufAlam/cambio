@@ -511,11 +511,7 @@ body {
 }
 
 /* Whose turn it is glows. Only the strength of a fixed glow changes, which the browser does smoothly. */
-.table-grid .seat[data-turn] {
-  position: relative;
-}
-
-.table-grid .seat[data-turn]::after {
+.table-grid .seat[data-turn] .nameplate::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -536,7 +532,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .table-grid .seat[data-turn]::after {
+  .table-grid .seat[data-turn] .nameplate::after {
     animation: none;
     opacity: 0.8;
   }

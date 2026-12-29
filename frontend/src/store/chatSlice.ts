@@ -43,12 +43,10 @@ const chatSlice = createSlice({
     chatReceived(state, action: PayloadAction<{ entry: ChatEntry; me: string | undefined }>) {
       const { entry, me } = action.payload;
       if (entry.playerId === me) state.error = null;
-      if (entry.emote) {
-        state.emotes[entry.playerId] = { id: entry.id, emote: entry.emote };
-        return;
-      }
       state.messages = merge(state.messages, [entry]);
-      if (!state.open && entry.playerId !== me) state.unread++;
+      // An emote floats over the seat, where everyone sees it, so it does not count as unread.
+      if (entry.emote) state.emotes[entry.playerId] = { id: entry.id, emote: entry.emote };
+      else if (!state.open && entry.playerId !== me) state.unread++;
     },
     /** Only the emote that started the timer is removed, not a newer one. */
     emoteExpired(state, action: PayloadAction<{ playerId: string; id: number }>) {

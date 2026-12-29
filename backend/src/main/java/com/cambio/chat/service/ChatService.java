@@ -36,7 +36,7 @@ public class ChatService {
 	private static final class Talk {
 		/** Player names as the room last announced them; read without the room's lock. */
 		final Map<String, String> names = new ConcurrentHashMap<>();
-		final ArrayDeque<ChatEntry> texts = new ArrayDeque<>();   // guarded by itself
+		final ArrayDeque<ChatEntry> entries = new ArrayDeque<>();   // guarded by itself
 		final AtomicLong lastId = new AtomicLong();
 	}
 
@@ -73,13 +73,11 @@ public class ChatService {
 		if (!limiter.tryAcquire(roomCode + ':' + playerId)) {
 			throw new ChatRejectedException(request.commandId(), ErrorCode.RATE_LIMITED);
 		}
-		synchronized (talk.texts) {
+		synchronized (talk.entries) {
 			ChatEntry entry = new ChatEntry(talk.lastId.incrementAndGet(), playerId, name, text, request.emote(), clock.millis());
-			if (isText) {   // an emote is of the moment and is not kept
-				talk.texts.addLast(entry);
-				if (talk.texts.size() > REMEMBERED) {
-					talk.texts.removeFirst();
-				}
+			talk.entries.addLast(entry);
+			if (talk.entries.size() > REMEMBERED) {
+				talk.entries.removeFirst();
 			}
 			return entry;
 		}
@@ -87,8 +85,8 @@ public class ChatService {
 
 	public ChatHistory history(String roomCode) {
 		Talk talk = talk(roomCode);
-		synchronized (talk.texts) {
-			return new ChatHistory(List.copyOf(talk.texts));
+		synchronized (talk.entries) {
+			return new ChatHistory(List.copyOf(talk.entries));
 		}
 	}
 

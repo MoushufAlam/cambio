@@ -210,3 +210,11 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 - Frequency: always
 - Suspected area: guess — hand compaction after removal
 - Regression test: StackRulesTest#r_stack_05_wrongStackReturnsCardToSameSlot
+
+## B-0016
+
+- Seen: 2026-12-30, owner, with 11 cards in one hand.
+- What: the glow around the player whose turn it is stayed a fixed box while penalty cards spilled out of it.
+- Fix: the glow and a solid gold plate are on the name only (D-081).
+- Test: none automated for the look; e2e/look.spec.ts turn glow and own-hand-on-screen checks pass. Screenshot checked by Claude.
+- Status: FIXED, owner check left.
