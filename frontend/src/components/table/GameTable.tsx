@@ -3,6 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { FlightLayer } from "@/animations/FlightLayer";
 import { useTableMoves } from "@/animations/useTableMoves";
+import type { Emotes } from "@/components/chat/EmoteBubble";
 import { Panel } from "@/components/common/Panel";
 import { useLook } from "@/hooks/useLook";
 import { devPagesEnabled } from "@/components/dev/enabled";
@@ -30,6 +31,8 @@ interface Props {
   onCommand: (type: CommandType, payload?: CommandPayload) => void;
   /** Keep the results over this table only, when several tables share one window (the sandbox). */
   resultsInPlace?: boolean;
+  /** Quick emotes floating over seats right now. */
+  emotes?: Emotes;
 }
 
 /**
@@ -44,6 +47,7 @@ export function GameTable({
   clockOffsetMs,
   onCommand,
   resultsInPlace,
+  emotes,
 }: Props) {
   const now = useNow(250) + clockOffsetMs;
   useTableSounds(game.view, game.events, me);
@@ -188,6 +192,7 @@ export function GameTable({
                 onAction={act}
                 pressed={pressed}
                 onStack={stack}
+                emote={emotes?.[seat.playerId]}
               />
             ))}
           </ul>

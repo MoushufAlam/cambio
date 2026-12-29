@@ -151,10 +151,10 @@ A power is resolved when its card is thrown by a normal action. Resolving a powe
 
 | ID | Tag | Rule | Tests |
 |---|---|---|---|
-| R-CHAT-01 | [C] | Players in a room can chat with text, emojis and quick emotes. | later phase: 4.1 |
-| R-CHAT-02 | [D] | Messages are at most 200 characters; at most 5 messages per 5 seconds per player. | later phase: 4.1 |
-| R-CHAT-03 | [D] | The room keeps the last 100 messages; a rejoining player receives them. | later phase: 4.1 |
-| R-CHAT-04 | [D] | Messages are shown as plain text only. No HTML is ever rendered. | later phase: 4.1 |
+| R-CHAT-01 | [C] | Players in a room can chat with text, emojis and quick emotes. | ChatServiceTest#r_chat_01_*, ChatSocketTest#r_chat_03_*; frontend: ChatPanel.test.tsx, e2e/chat.spec.ts |
+| R-CHAT-02 | [D] | Messages are at most 200 characters; at most 5 messages per 5 seconds per player. | ChatServiceTest#r_chat_02_*; frontend: ChatPanel.test.tsx, e2e/chat.spec.ts |
+| R-CHAT-03 | [D] | The room keeps the last 100 messages; a rejoining player receives them. | ChatServiceTest#r_chat_03_*, ChatSocketTest#r_chat_03_*; e2e/chat.spec.ts (reload) |
+| R-CHAT-04 | [D] | Messages are shown as plain text only. No HTML is ever rendered. | ChatSocketTest#r_chat_03_*, ChatServiceTest#r_chat_02_cleaning; ChatPanel.test.tsx, e2e/chat.spec.ts (attack text) |
 
 ## 13. Security and fairness
 

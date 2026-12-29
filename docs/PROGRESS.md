@@ -5,12 +5,12 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 3.7 visual check: automatic part done (T-0058). Owner part left: a playtest with 4 or more friends. Then 3.8 (phase 3 exit).
-- **Phase file to read:** `docs/plan/PHASE_2_MULTIPLAYER.md`
+- **Step:** 4.1 chat and emotes: built and tested (T-0059), waiting for the owner's check. Still open: 3.7 playtest with 4+ friends, then 3.8 (phase 3 exit).
+- **Phase file to read:** `docs/plan/PHASE_4_RELEASE.md`
 - **Overall status:** IN PROGRESS
-- **Last updated:** 2026-12-29 by Claude Code
-- **Branches:** `main` holds everything up to 3.6 and is pushed to https://github.com/MoushufAlam/cambio (public, owner's choice, D-043).
-- **Latest commit:** see `git log -1` on `main`. Backend 342 tests, frontend 161 unit and 62 browser tests pass.
+- **Last updated:** 2026-12-30 by Claude Code
+- **Branches:** `main` holds everything up to 4.1 and is pushed to https://github.com/MoushufAlam/cambio (public, owner's choice, D-043).
+- **Latest commit:** see `git log -1` on `main`. Backend 351 tests, frontend 168 unit and 64 browser tests pass.
 - **Latest tag:** `v0.1-engine`
 
 ## Next action (exact)
@@ -18,7 +18,7 @@ Claude Code: update this file at the end of every session. It is how the project
 **Recommended model:** opusplan.
 
 ```
-I played a game. Here is what I saw: <your notes>. Then start step 3.7 (visual check) from docs/plan/PHASE_3_LOOKS.md.
+I checked chat. Here is what I saw: <your notes>. Then start step 4.2 from docs/plan/PHASE_4_RELEASE.md.
 ```
 
 Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase 0 exit).
@@ -79,7 +79,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 3.6 | Sound and polish (optional) | BUILT, owner to listen | | | D-075, T-0048 |
 | 3.7 | Visual QA and playtest | OWNER PLAYTEST LEFT | | | T-0058, B-0015 |
 | 3.8 | Phase 3 exit | TODO | | | |
-| 4.1 | Chat and emotes | TODO | | | |
+| 4.1 | Chat and emotes | TESTING | Claude (automated); owner check left | 2026-12-30 | T-0059, D-080 |
 | 4.2 | Reconnect and disconnect handling | TODO | | | |
 | 4.3 | Anti-peek measures | TODO | | | |
 | 4.4 | Leak audit | TODO | | | |

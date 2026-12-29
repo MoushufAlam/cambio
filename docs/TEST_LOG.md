@@ -819,3 +819,16 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 | No console errors | PASS in these runs (not a whole game to the end) |
 | Contrast and readability | NOT RUN as a measurement; owner to judge |
 | 4+ friend playtest | NOT RUN (owner) |
+
+## T-0059
+
+- Date/time: 2026-12-30
+- Step / phase: 4.1 / Phase 4
+- Type: unit, service, socket integration, E2E, screenshots
+- Tester: CLAUDE
+- Commit: working tree on step/4.1-chat, from ea202d1
+- Environment: Windows 11, Java 21.0.12.1, Node v26.13.1, headless Chromium, backend on 8090
+- Commands: `./mvnw -q package`; `npx vitest run`; `E2E_API_PORT=8090 npx playwright test`; `tsc --noEmit`; `npm run lint`
+- Counts: backend 351, frontend unit 168, browser 64, failed 0
+
+First unit run had 3 failures: two socket tests listed only the old subscriptions (extended, D-080), and the chat button read as "Chat1 unread" to a screen reader (fixed in the button). Covered: XSS text shown literally, history after reload, emote on the sender's seat without moving it, 1000-character paste blocked, sixth message refused. NOT RUN: owner's manual check (4.1 is Manual verify: YES).

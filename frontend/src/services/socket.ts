@@ -8,6 +8,7 @@ import type {
   GameViewMessage,
   RoomEvent,
 } from "@/types/game";
+import type { ChatEntry, ChatError, ChatHistory, ChatSay } from "@/types/chat";
 
 export type ConnectionStatus = "connecting" | "connected" | "reconnecting" | "refused";
 
@@ -18,12 +19,16 @@ export interface SocketCallbacks {
   onGameEvents(message: GameEventsMessage): void;
   onView(message: GameViewMessage): void;
   onCommandError(error: CommandError): void;
+  onChat(entry: ChatEntry): void;
+  onChatHistory(history: ChatHistory): void;
+  onChatError(error: ChatError): void;
   /** The server refused this player for good (bad token, room gone): do not retry. */
   onRefused(code: string): void;
 }
 
 export interface RoomSocket {
   send(type: CommandType, payload?: CommandPayload): void;
+  say(message: ChatSay): void;
   close(): void;
 }
 
@@ -52,6 +57,9 @@ export const createRoomSocket: SocketFactory = ({ code, token }, rawCallbacks) =
     onView: (message) => !closed && rawCallbacks.onView(message),
     onCommandError: (error) => !closed && rawCallbacks.onCommandError(error),
     onRefused: (reason) => !closed && rawCallbacks.onRefused(reason),
+    onChat: (entry) => !closed && rawCallbacks.onChat(entry),
+    onChatHistory: (history) => !closed && rawCallbacks.onChatHistory(history),
+    onChatError: (error) => !closed && rawCallbacks.onChatError(error),
   };
 
   const client = new Client({
@@ -94,6 +102,19 @@ export const createRoomSocket: SocketFactory = ({ code, token }, rawCallbacks) =
       const view = parse<GameViewMessage>(message);
       if (view) callbacks.onView(view);
     });
+    client.subscribe(`/topic/room/${code}/chat`, (message) => {
+      const entry = parse<ChatEntry>(message);
+      if (entry) callbacks.onChat(entry);
+    });
+    client.subscribe("/user/queue/chat-errors", (message) => {
+      const error = parse<ChatError>(message);
+      if (error) callbacks.onChatError(error);
+    });
+    // Answers once with what was said before (R-CHAT-03).
+    client.subscribe(`/app/room/${code}/chat`, (message) => {
+      const history = parse<ChatHistory>(message);
+      if (history) callbacks.onChatHistory(history);
+    });
   };
 
   client.onStompError = (frame) => {
@@ -119,6 +140,13 @@ export const createRoomSocket: SocketFactory = ({ code, token }, rawCallbacks) =
       client.publish({
         destination: `/app/room/${code}/command`,
         body: JSON.stringify({ commandId: newId(), type, payload: payload ?? null }),
+      });
+    },
+    say(message) {
+      if (!client.connected) return;
+      client.publish({
+        destination: `/app/room/${code}/chat`,
+        body: JSON.stringify({ commandId: newId(), ...message }),
       });
     },
     close() {

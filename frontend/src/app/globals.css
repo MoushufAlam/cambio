@@ -599,3 +599,41 @@ body {
     animation: none;
   }
 }
+
+/* A quick emote over its sender's seat: it pops in, floats up a little and fades (about 3 seconds). */
+.emote {
+  position: absolute;
+  top: -1.5rem;
+  left: 50%;
+  z-index: 30;
+  translate: -50% 0;
+  font-size: 2.5rem;
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6));
+  animation: emote-float 3s ease-out forwards;
+}
+
+@keyframes emote-float {
+  0% {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.4);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0) scale(1.15);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-1rem) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emote {
+    animation: none;
+  }
+}
