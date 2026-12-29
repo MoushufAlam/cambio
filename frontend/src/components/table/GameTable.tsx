@@ -5,6 +5,7 @@ import { FlightLayer } from "@/animations/FlightLayer";
 import { useTableMoves } from "@/animations/useTableMoves";
 import { Panel } from "@/components/common/Panel";
 import { useLook } from "@/hooks/useLook";
+import { devPagesEnabled } from "@/components/dev/enabled";
 import { useNow } from "@/hooks/useNow";
 import { cardText } from "@/lib/cards";
 import { TABLES } from "@/lib/look";
@@ -221,7 +222,8 @@ export function GameTable({
             </div>
           )}
         </Panel>
-        <EventLog events={events} />
+        {/* For bug reports while developing; players never see it. */}
+        {devPagesEnabled() && <EventLog events={events} />}
       </div>
     </div>
   );

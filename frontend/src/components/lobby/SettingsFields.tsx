@@ -62,7 +62,7 @@ export function SettingsFields({ values, onChange, disabled = false, expanded = 
         </Field>
       </div>
       <details open={expanded || undefined} className="rounded-xl bg-black/20 px-3 py-2">
-        <summary className="cursor-pointer font-bold text-cream-200">
+        <summary className="min-h-11 cursor-pointer content-center font-bold text-cream-200">
           Timers and more settings
         </summary>
         <fieldset className="rounded-xl bg-black/20 px-3 py-2">

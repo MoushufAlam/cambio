@@ -43,18 +43,21 @@ export function Results({
 
   return (
     <div className="flex flex-col gap-4">
-      <Podium
-        places={board.map((s) => ({
-          playerId: s.playerId,
-          name: name(s.playerId),
-          points: s.cumulativeScore,
-          place: 1 + board.filter((o) => o.cumulativeScore < s.cumulativeScore).length,
-          seat: Math.max(
-            0,
-            view.seats.findIndex((x) => x.playerId === s.playerId),
-          ),
-        }))}
-      />
+      {/* Nobody is on top before a round has been scored. */}
+      {last && (
+        <Podium
+          places={board.map((s) => ({
+            playerId: s.playerId,
+            name: name(s.playerId),
+            points: s.cumulativeScore,
+            place: 1 + board.filter((o) => o.cumulativeScore < s.cumulativeScore).length,
+            seat: Math.max(
+              0,
+              view.seats.findIndex((x) => x.playerId === s.playerId),
+            ),
+          }))}
+        />
+      )}
       <table className="w-full border-separate border-spacing-y-1 text-left">
         <caption className="sr-only">Scores</caption>
         <thead>

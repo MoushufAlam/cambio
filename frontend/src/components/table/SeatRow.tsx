@@ -51,7 +51,7 @@ export function SeatRow({
       data-anchor={handAnchor(seat.playerId)}
       data-turn={onTurn || undefined}
       style={{ "--col": place.column, "--row": place.row } as React.CSSProperties}
-      className={`seat relative self-center justify-self-center rounded-2xl px-2 py-1 ${isMe ? "[--card-w:3.25rem]" : "[--card-w:2.5rem]"} ${onTurn ? "bg-black/25 ring-2 ring-gold-400" : ""} ${seat.left ? "opacity-50" : ""}`}
+      className={`seat relative max-w-full min-w-0 self-center justify-self-center rounded-2xl px-2 py-1 ${isMe ? "[--card-w:3.25rem]" : "[--card-w:2.5rem]"} ${onTurn ? "bg-black/25 ring-2 ring-gold-400" : ""} ${seat.left ? "opacity-50" : ""}`}
     >
       {holding && (
         <span
@@ -62,7 +62,7 @@ export function SeatRow({
           {view.heldCard && <span className="sr-only">{cardText(view.heldCard.card)}</span>}
         </span>
       )}
-      <p className="mb-1 flex items-center whitespace-nowrap justify-center gap-2 text-sm font-bold">
+      <p className="mb-1 flex max-w-full items-center whitespace-nowrap justify-center gap-2 text-sm font-bold">
         {/* Drawn by CSS from the attribute, so the badge is decoration and not part of the text. */}
         <span
           aria-hidden="true"
@@ -70,7 +70,10 @@ export function SeatRow({
           data-initials={initials(name)}
           style={{ backgroundColor: avatarColor(colour) }}
         />
-        {name}
+        {/* A long name is cut short rather than pushing into the next seat; hovering shows it all. */}
+        <span title={name} className="max-w-48 min-w-0 truncate">
+          {name}
+        </span>
         {isMe && <span className="sr-only">You</span>}
         {onTurn && <span className="sr-only">Turn</span>}
         {out && <span className="out-tag">Out of cards</span>}

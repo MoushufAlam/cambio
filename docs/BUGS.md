@@ -87,6 +87,14 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 - Cause: the test keeps about 100 rooms open and "fired the newest timer" to end the peek; sometimes that was another room's disconnect countdown, so the draw was rightly refused (WRONG_PHASE). The server was correct. Why one of the test's sockets dropped is not investigated.
 - Fix: the test fires the 8 second peek timer. 12 of 12 runs and 2 full runs passed afterwards.
 
+### B-0015 — Seats collide on an upright tablet with long names
+- Severity: S2
+- Status: FIXED
+- Found: 2026-12-29 by CLAUDE (step 3.7): at 820x1180 with 4 to 8 players and 20-character names, seats overlapped and left the table.
+- Root cause: names could not shrink or wrap (made worse by B-0014's no-wrap change).
+- Regression test: e2e/visual.spec.ts "step 3.7 eight players with 20-character names..."
+- Fix: a long name is cut short with the full name on hover. Also fixed: Make host, Remove and two fold headers were under 44 px; a three-way crowned podium showed before any round was scored; the "Debug: public events" panel is now only in developer builds.
+
 ### B-0014 — The table jumps when things appear
 - Severity: S3 (looks and feel)
 - Status: FIXED (tests green; owner to confirm)

@@ -795,3 +795,27 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Counts: unit 161, browser 61, failed 0
 - Result: PASS
 - NOT RUN: backend (unchanged); more than two penalty cards at once on a narrow screen
+
+## T-0058 — Step 3.7 visual check
+
+- Date/time: 2026-12-29
+- Step / phase: 3.7 / Phase 3
+- Type: E2E, scripted measurements, screenshots
+- Tester: CLAUDE
+- Commit: working tree on step/3.7-visual-qa, from d01edfc
+- Environment: Windows 11, headless Chromium, frontend against the dev backend on 8090
+- Counts: unit 161, browser 62, failed 0
+
+| Checklist item | Result |
+|---|---|
+| 1366x768, 1536x864, 1920x1080, 1180x820, 820x1180 with 2, 4, 6, 8 players: no overlaps | PASS after B-0015 |
+| 20-character names not overflowing | PASS (cut short, full name on hover) |
+| Touch targets 44 px on tablet (table and waiting room) | PASS after fixes; fold header fixed after the measurement |
+| Frame rate, 8-player deal | PASS: median 16.7 ms, worst 16.8 to 33 ms (headless, this laptop) |
+| Slow 4G, one player | PASS: same state as the host after 6 moves |
+| Tab hidden and shown mid-game | PASS (hidden was simulated) |
+| Reduced motion | PASS (e2e/movement.spec.ts) |
+| Face-down card DOM scan | PASS (existing tests) |
+| No console errors | PASS in these runs (not a whole game to the end) |
+| Contrast and readability | NOT RUN as a measurement; owner to judge |
+| 4+ friend playtest | NOT RUN (owner) |

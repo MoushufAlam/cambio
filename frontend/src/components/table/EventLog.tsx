@@ -4,7 +4,9 @@ import type { GameEvent } from "@/types/game";
 export function EventLog({ events }: { events: GameEvent[] }) {
   return (
     <details className="rounded-xl bg-black/25 p-3 text-sm">
-      <summary className="cursor-pointer font-bold">Debug: public events ({events.length})</summary>
+      <summary className="min-h-11 cursor-pointer content-center font-bold">
+        Debug: public events ({events.length})
+      </summary>
       <ol className="mt-2 max-h-48 overflow-auto font-mono text-xs">
         {events.map((e, i) => (
           <li key={i}>

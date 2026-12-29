@@ -104,7 +104,7 @@ export function MakeHostButton({ name, onConfirm }: { name: string; onConfirm: (
       type="button"
       onClick={click}
       aria-label={asking ? `Really make ${name} host` : `Make ${name} host`}
-      className={`rounded-full px-3 py-0.5 text-xs font-bold ${asking ? "bg-gold-400 text-ink" : "bg-black/30 text-cream-200 hover:bg-gold-400/60"}`}
+      className={`min-h-11 min-w-11 rounded-full px-3 text-xs font-bold ${asking ? "bg-gold-400 text-ink" : "bg-black/30 text-cream-200 hover:bg-gold-400/60"}`}
     >
       {asking ? "Sure?" : "Make host"}
     </button>
@@ -119,7 +119,7 @@ export function RemoveButton({ name, onConfirm }: { name: string; onConfirm: () 
       type="button"
       onClick={click}
       aria-label={asking ? `Really remove ${name}` : `Remove ${name}`}
-      className={`rounded-full px-3 py-0.5 text-xs font-bold ${asking ? "bg-ruby text-white" : "bg-black/30 text-cream-200 hover:bg-ruby/60"}`}
+      className={`min-h-11 min-w-11 rounded-full px-3 text-xs font-bold ${asking ? "bg-ruby text-white" : "bg-black/30 text-cream-200 hover:bg-ruby/60"}`}
     >
       {asking ? "Sure?" : "Remove"}
     </button>
