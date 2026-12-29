@@ -90,5 +90,6 @@ export function gameMessage(
     waitEndsAtEpochMs: wait,
     serverTimeEpochMs: Date.now(),
     absentUntilEpochMs: {},
+    events: [],
   };
 }

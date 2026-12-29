@@ -632,6 +632,12 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - After the change: backend 339 passed (was 338); Playwright 56 passed; lint clean. With the refill switched off, 3 tests fail (checked after writing the fix, not before).
 - Result: PASS (automated)
 
+### T-0046 — No early card before a flight (B-0011)
+- Date: 2026-12-29   Tester: OWNER (found it), CLAUDE (fix)   Branch: step/3.3e-no-flash
+- Failing first: the new frame-by-frame browser test (11 early frames). After: 0 early frames on both screens; backend 339 passed, frontend unit 148 passed, Playwright 57 passed, lint and type-check clean.
+- The test covers a draw; swap, throw, stack and deal use the same covering path and are not checked frame by frame.
+- Result: PASS (automated). Owner check NOT RUN yet.
+
 ### EXAMPLE — do not count. T-0000 — Stack: wrong stack returns card to same slot
 - Date/time: 2026-12-20 19:10
 - Step / phase: 1.6 / Phase 1

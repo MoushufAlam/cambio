@@ -57,6 +57,7 @@ export function TablePreview({ players }: { players: number }) {
     waitEndsAtEpochMs: null,
     serverTimeEpochMs: 0,
     absentUntilEpochMs: {},
+    events: [],
   };
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col items-center gap-4 px-4 py-4">

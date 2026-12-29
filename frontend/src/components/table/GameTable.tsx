@@ -40,7 +40,7 @@ export function GameTable({ game, events, me, isHost, clockOffsetMs, onCommand }
   const view = game.view;
   const look = useLook();
   const felt = TABLES[look.table];
-  const { root, flights, banner, done } = useTableMoves(game.view, events, look.movement);
+  const { root, flights, banner, done } = useTableMoves(game.view, game.events, look.movement);
   const places = seatPlaces(
     view.seats.length,
     view.seats.findIndex((s) => s.playerId === me),

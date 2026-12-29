@@ -162,3 +162,53 @@ test("R-TURN-04 B-0009 taking the discard shows the card held beside the hand; i
     await table.close();
   }
 });
+
+/** Watches every frame: was the card ever visible at its new place before the flying one had landed there? */
+async function watchForEarlyCard(page: Page, spot: string) {
+  await page.evaluate((selector) => {
+    const seen = window as unknown as { early: number; flew: boolean; done: boolean };
+    seen.early = 0;
+    seen.flew = false;
+    seen.done = false;
+    const frame = () => {
+      const target = document.querySelector<HTMLElement>(selector);
+      const inAir = document.querySelectorAll('[data-testid="flights"] > *').length > 0;
+      if (inAir) seen.flew = true;
+      // Once it has flown and landed, the card belongs there.
+      if (seen.flew && !inAir) seen.done = true;
+      if (target && !seen.done && getComputedStyle(target).opacity !== "0") seen.early++;
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }, spot);
+}
+
+test("R-TURN-02 B-0011 a drawn card is never seen at its spot before it has flown there", async ({
+  browser,
+  request,
+}) => {
+  const table = await Table.deal(browser, request, {
+    hands: [
+      ["ACE_HEARTS", "TWO_HEARTS", "TWO_SPADES", "THREE_HEARTS", "THREE_SPADES"],
+      ["FOUR_HEARTS", "FIVE_HEARTS", "SIX_HEARTS", "SEVEN_HEARTS", "EIGHT_HEARTS"],
+    ],
+    discardTop: "SIX_CLUBS",
+    drawPile: ["TWO_DIAMONDS", "THREE_DIAMONDS"],
+  });
+  try {
+    for (const n of [1, 2]) await watchForEarlyCard(table.player(n), '[data-anchor^="held-"]');
+
+    await table.player(1).getByRole("button", { name: "Draw a card" }).click();
+
+    for (const n of [1, 2]) {
+      const page = table.player(n);
+      await expect
+        .poll(() => page.evaluate(() => (window as unknown as { done: boolean }).done))
+        .toBe(true);
+      const early = await page.evaluate(() => (window as unknown as { early: number }).early);
+      expect(early, `frames on player ${n}'s screen showing the card too soon`).toBe(0);
+    }
+  } finally {
+    await table.close();
+  }
+});

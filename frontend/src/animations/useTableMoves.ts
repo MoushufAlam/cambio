@@ -22,11 +22,14 @@ function measure(element: HTMLElement, base: DOMRect): Box {
  * Plays the moves on top of a table whose real state is already shown. Places are found by their
  * data-anchor inside this table only, so several tables on one page (the sandbox) do not mix up.
  */
-export function useTableMoves(view: PlayerView, events: GameEvent[], movement: Movement) {
+export function useTableMoves(view: PlayerView, news: GameEvent[], movement: Movement) {
   const root = useRef<HTMLDivElement>(null);
   const [flights, setFlights] = useState<Flight[]>([]);
   const [banner, setBanner] = useState<string | null>(null);
-  const seen = useRef<GameEvent | undefined>(events[events.length - 1]);
+  // Whatever came with the view on screen when the table appeared has already happened.
+  const played = useRef(news);
+  // The cards kept unseen until the flying copy lands, by flight.
+  const hidden = useRef(new Map<number, Animation>());
   const dealt = useRef(0);
   const nextId = useRef(0);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
@@ -85,11 +88,15 @@ export function useTableMoves(view: PlayerView, events: GameEvent[], movement: M
           const target = find(move.to);
           const landing = move.to.startsWith("slot-")
             ? target?.querySelector<HTMLElement>("[data-picture]")
-            : move.to.startsWith("held-")
-              ? target
-              : null;
-          const ms = (move.wait + MOVEMENTS[feel.current].flight * 0.85) * 1000;
-          landing?.animate?.([{ opacity: 0 }, { opacity: 0 }], { duration: ms });
+            : move.to === "deck"
+              ? null
+              : target;
+          // Held unseen until the flying copy is gone (see done below), so the two are never on screen together.
+          const cover = landing?.animate?.([{ opacity: 0 }, { opacity: 0 }], {
+            duration: 1,
+            fill: "forwards",
+          });
+          if (cover) hidden.current.set(started[started.length - 1].id, cover);
         } else {
           const at = find(move.at);
           at?.animate?.(
@@ -109,31 +116,31 @@ export function useTableMoves(view: PlayerView, events: GameEvent[], movement: M
     [later],
   );
 
-  // New public events since the last look. The matching view arrives just after them, so wait a moment.
-  useEffect(() => {
-    const from = seen.current ? events.lastIndexOf(seen.current) + 1 : 0;
-    const fresh = events.slice(from);
-    if (fresh.length === 0) return;
-    seen.current = events[events.length - 1];
-    later(() => play(planMoves(fresh)), 80);
-  }, [events, play, later]);
+  // Events arrive inside the view they led to, and are played before the browser paints it: otherwise the card
+  // is seen at its new place first, and only then flies there (B-0011).
+  useLayoutEffect(() => {
+    if (played.current === news) return;
+    played.current = news;
+    play(planMoves(news));
+  }, [news, play]);
 
   // A new round is dealt when its peek begins (the page may have opened only now, after the event).
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (view.phase !== "PEEK" || dealt.current === view.round) return;
     dealt.current = view.round;
-    const seats = view.seats;
-    later(() => play(planDeal(seats, MOVEMENTS[feel.current].stagger, DEAL_LIMIT)), 30);
-  }, [view.phase, view.round, view.seats, play, later]);
+    play(planDeal(view.seats, MOVEMENTS[feel.current].stagger, DEAL_LIMIT));
+  }, [view.phase, view.round, view.seats, play]);
 
   useEffect(() => {
     const pending = timers.current;
     return () => pending.forEach(clearTimeout);
   }, []);
 
-  const done = useCallback(
-    (id: number) => setFlights((current) => current.filter((f) => f.id !== id)),
-    [],
-  );
+  const done = useCallback((id: number) => {
+    // The real card shows in the same moment the flying one is taken away.
+    hidden.current.get(id)?.cancel();
+    hidden.current.delete(id);
+    setFlights((current) => current.filter((f) => f.id !== id));
+  }, []);
   return { root, flights, banner, done };
 }

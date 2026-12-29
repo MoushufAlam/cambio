@@ -12,6 +12,7 @@ function message(absent: Record<string, number>, awayId?: string): GameViewMessa
     waitEndsAtEpochMs: null,
     serverTimeEpochMs: Date.now(),
     absentUntilEpochMs: absent,
+    events: [],
   };
 }
 

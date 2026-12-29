@@ -365,7 +365,7 @@ public class GameService {
 	public Optional<GameViewMessage> currentView(String code, String playerId) {
 		return rooms.withRoom(code, room -> {
 			rooms.requirePlayer(room, playerId);
-			return isSeated(room, playerId) ? Optional.of(viewFor(room, playerId)) : Optional.empty();
+			return isSeated(room, playerId) ? Optional.of(viewFor(room, playerId, List.of())) : Optional.empty();
 		});
 	}
 
@@ -481,7 +481,7 @@ public class GameService {
 		Map<String, GameViewMessage> perPlayer = new LinkedHashMap<>();
 		for (RoomPlayer player : room.players()) {
 			if (isSeated(room, player.playerId())) {
-				perPlayer.put(player.playerId(), viewFor(room, player.playerId()));
+				perPlayer.put(player.playerId(), viewFor(room, player.playerId(), publicEvents));
 			}
 		}
 		publisher.publishEvent(new GameChanged(room.code(), new GameEventsMessage(room.version(), publicEvents), perPlayer));
@@ -491,12 +491,12 @@ public class GameService {
 		return room.game() != null && room.game().names().containsKey(playerId);
 	}
 
-	private GameViewMessage viewFor(Room room, String playerId) {
+	private GameViewMessage viewFor(Room room, String playerId, List<EventView> publicEvents) {
 		GameSession session = room.game();
 		Long endsAt = session.waitEndsAt() == null ? null : session.waitEndsAt().toEpochMilli();
 		Map<String, Long> absent = new LinkedHashMap<>();
 		session.graceEnds().forEach((id, ends) -> absent.put(id, ends.toEpochMilli()));
 		return new GameViewMessage(views.viewFor(session.game(), playerId, room.version(), session.reveals()), session.names(), endsAt,
-				clock.instant().toEpochMilli(), absent);
+				clock.instant().toEpochMilli(), absent, publicEvents);
 	}
 }

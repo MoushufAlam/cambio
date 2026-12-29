@@ -1,7 +1,7 @@
 "use client";
 
 import { animate } from "motion";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { PlayingCard } from "@/components/card/PlayingCard";
 import type { CardView } from "@/types/game";
 import { MOVEMENTS, type Movement } from "./timing";
@@ -31,7 +31,8 @@ function Flying({
   onDone: (id: number) => void;
 }) {
   const node = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
+  // Before the browser paints, so the card in the air is there in the very frame the real one is covered.
+  useLayoutEffect(() => {
     const element = node.current;
     if (!element || typeof element.animate !== "function") {
       onDone(flight.id);
@@ -62,8 +63,15 @@ function Flying({
   return (
     <span
       ref={node}
-      className="absolute top-0 left-0 block origin-top-left opacity-0"
-      style={{ "--card-w": `${flight.from.width}px` } as React.CSSProperties}
+      className="absolute top-0 left-0 block origin-top-left"
+      style={
+        {
+          "--card-w": `${flight.from.width}px`,
+          // At its starting point at once; a card still waiting its turn (a deal) is not shown yet.
+          transform: `translate(${flight.from.x}px, ${flight.from.y}px)`,
+          opacity: flight.wait > 0 ? 0 : 1,
+        } as React.CSSProperties
+      }
     >
       <PlayingCard card={flight.card} />
     </span>

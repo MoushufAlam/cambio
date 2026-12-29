@@ -87,6 +87,14 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 - Cause: the test keeps about 100 rooms open and "fired the newest timer" to end the peek; sometimes that was another room's disconnect countdown, so the draw was rightly refused (WRONG_PHASE). The server was correct. Why one of the test's sockets dropped is not investigated.
 - Fix: the test fires the 8 second peek timer. 12 of 12 runs and 2 full runs passed afterwards.
 
+### B-0011 — A moving card was seen at its new place before it flew there
+- Severity: S3 (looks)
+- Status: FIXED (tests green; owner to confirm)
+- Found: 2026-12-29 by the OWNER: drawing showed the card at its spot for a moment, then animated it in; the same for watching others.
+- Root cause: the view and the events arrived as two messages, and the animation started 80 ms after the events, so the new card was painted first (about 11 frames).
+- Regression test: e2e/movement.spec.ts "R-TURN-02 B-0011 a drawn card is never seen at its spot before it has flown there" (failed before with 11 frames)
+- Fix: each view carries the events that led to it; they are played before the browser paints that view, the waiting card stays covered until the flying copy is removed, and the copy starts at its starting point at once. The deal uses the same path.
+
 ### B-0009 — A drawn or taken card seemed to go straight into the first slot
 - Severity: S2 (looks like the game made a move for the player)
 - Status: FIXED (tests green; owner to confirm)

@@ -95,6 +95,8 @@ export interface GameViewMessage {
   serverTimeEpochMs: number;
   /** Players whose connection dropped, and when the table stops waiting for them. */
   absentUntilEpochMs: Record<string, number>;
+  /** What happened to get here, so the move and its animation arrive together (B-0011). */
+  events: GameEvent[];
 }
 
 export interface GameEvent {

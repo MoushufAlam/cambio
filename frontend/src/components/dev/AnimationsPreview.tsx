@@ -34,6 +34,7 @@ export function AnimationsPreview() {
     () => false,
   );
   const [events, setEvents] = useState<GameEvent[]>([]);
+  const [latest, setLatest] = useState<GameEvent[]>([]);
   const [round, setRound] = useState(1);
   const [peek, setPeek] = useState(false);
   // Who has a card in hand on the made-up table: after Draw or Take discard, until Swap or Throw.
@@ -68,6 +69,7 @@ export function AnimationsPreview() {
     waitEndsAtEpochMs: null,
     serverTimeEpochMs: 0,
     absentUntilEpochMs: {},
+    events: latest,
   };
 
   return (
@@ -95,7 +97,9 @@ export function AnimationsPreview() {
             onClick={() => {
               setPeek(false);
               setHolder(label === "Draw" ? "p_0" : label === "Take discard" ? "p_2" : null);
-              setEvents((old) => [...old, ...batch.map((e) => ({ ...e }))].slice(-60));
+              const fresh = batch.map((e) => ({ ...e }));
+              setLatest(fresh);
+              setEvents((old) => [...old, ...fresh].slice(-60));
             }}
           >
             {label}
