@@ -77,10 +77,23 @@ body {
 
 /* A hand: columns half a card wide, so the bottom two sit centred under the top three. */
 .hand {
+  --column: calc(var(--card-w) + 0.3rem);
+  /* Room kept on both sides for penalty cards, so the first cards never slide over to make space. */
+  --spare: 0rem;
   display: grid;
-  grid-auto-columns: calc((var(--card-w) + 0.3rem) / 2);
-  justify-content: center;
+  grid-auto-columns: calc(var(--column) / 2);
+  justify-content: start;
+  /* A fixed width: more penalty cards than the spare room holds spill to the right and move nothing. */
+  width: calc(3 * var(--column) + 2 * var(--spare));
+  margin-inline: auto;
+  padding-left: var(--spare);
   row-gap: 0.3rem;
+}
+
+@container (min-width: 60rem) {
+  .hand {
+    --spare: calc(var(--card-w) + 0.3rem);
+  }
 }
 
 /* The game table: one column on a narrow space, and seats around the piles when there is room. */

@@ -125,7 +125,7 @@ export function prompt(
 /** R-STACK-08: stack time comes first; if a power is owed, say that it unlocks afterwards. */
 function stackPrompt(view: PlayerView, me: string, names: Record<string, string>): string {
   const stack = view.allowedActions.includes("STACK")
-    ? "If one of your cards has the same rank as the top discard, press Stack under it. A wrong guess gives you a penalty card."
+    ? "Same rank as the top card? Press Stack. A wrong guess costs a penalty card."
     : "";
   const power = view.pendingPower;
   // D-071: after a Jack the card stays visible a moment, and nobody can stack.

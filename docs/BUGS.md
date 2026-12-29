@@ -87,6 +87,14 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 - Cause: the test keeps about 100 rooms open and "fired the newest timer" to end the peek; sometimes that was another room's disconnect countdown, so the draw was rightly refused (WRONG_PHASE). The server was correct. Why one of the test's sockets dropped is not investigated.
 - Fix: the test fires the 8 second peek timer. 12 of 12 runs and 2 full runs passed afterwards.
 
+### B-0014 — The table jumps when things appear
+- Severity: S3 (looks and feel)
+- Status: FIXED (tests green; owner to confirm)
+- Found: 2026-12-29 by the OWNER: the table grows suddenly and cards shift when a card is drawn.
+- Root cause: the Stack buttons, the ring, the drawn card, the turn buttons and penalty cards all took new room when they appeared (drawing changed the table height by 71 px).
+- Regression test: e2e/steady.spec.ts "R-TURN-07 nothing on the table moves..." at 1400, 1000 and 820 px (failed before the fix)
+- Fix: every one of them has its place held all the time; Stack buttons lie over the card's lower edge; the hand has a fixed width and penalty cards spill to its right.
+
 ### B-0013 — A sandbox browser test failed once in a full run
 - Severity: S3 (test only, so far)
 - Status: OPEN, watching

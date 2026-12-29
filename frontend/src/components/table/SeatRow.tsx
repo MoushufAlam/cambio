@@ -62,7 +62,7 @@ export function SeatRow({
           {view.heldCard && <span className="sr-only">{cardText(view.heldCard.card)}</span>}
         </span>
       )}
-      <p className="mb-1 flex flex-wrap items-center justify-center gap-2 text-sm font-bold">
+      <p className="mb-1 flex items-center whitespace-nowrap justify-center gap-2 text-sm font-bold">
         {/* Drawn by CSS from the attribute, so the badge is decoration and not part of the text. */}
         <span
           aria-hidden="true"
@@ -89,7 +89,7 @@ export function SeatRow({
             <div
               key={slot.slot}
               data-anchor={slotAnchor(seat.playerId, slot.slot)}
-              className="flex flex-col items-center gap-0.5"
+              className="relative flex flex-col items-center"
               style={{
                 gridRow: handCell(slot.slot).row,
                 gridColumn: `${handCell(slot.slot).column} / span 2`,
@@ -108,7 +108,8 @@ export function SeatRow({
                   aria-label={stack.label}
                   disabled={pressed.has(stack.key)}
                   onClick={() => onStack(stack)}
-                  className="rounded-full bg-gold-400 px-3 py-1 text-xs font-bold text-ink hover:bg-gold-300 disabled:opacity-40"
+                  // Laid over the card's lower edge: it takes no room, so no hand grows when stack time starts.
+                  className="absolute -bottom-1 z-10 rounded-full bg-gold-400 px-2 py-1 text-xs font-bold text-ink shadow-md hover:bg-gold-300 disabled:opacity-40"
                 >
                   Stack
                 </button>

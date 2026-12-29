@@ -10,7 +10,7 @@ Claude Code: update this file at the end of every session. It is how the project
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-29 by Claude Code
 - **Branches:** `main` holds everything up to 3.6 and is pushed to https://github.com/MoushufAlam/cambio (public, owner's choice, D-043).
-- **Latest commit:** see `git log -1` on `main`. Backend 342 tests, frontend 161 unit and 58 browser tests pass.
+- **Latest commit:** see `git log -1` on `main`. Backend 342 tests, frontend 161 unit and 61 browser tests pass.
 - **Latest tag:** `v0.1-engine`
 
 ## Next action (exact)

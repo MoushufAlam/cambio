@@ -7,8 +7,10 @@ import type { PlayerView } from "@/types/game";
 export function Piles({ view }: { view: PlayerView }) {
   const layers = Math.min(5, Math.ceil(view.drawPileSize / 10));
   return (
-    <div className="flex items-end justify-center gap-6 [--card-w:3.25rem]">
-      <div className="flex flex-col items-center gap-1">
+    <div className="flex items-end justify-center gap-4 [--card-w:3.25rem]">
+      {/* As wide as the held card on the other side, so the piles stay in the middle. */}
+      <span aria-hidden="true" className="w-(--card-w) shrink-0" />
+      <div className="flex w-16 shrink-0 flex-col items-center gap-1 whitespace-nowrap">
         <span data-anchor="deck" className="relative block">
           {Array.from({ length: Math.max(0, layers - 1) }, (_, i) => (
             <span
@@ -30,7 +32,7 @@ export function Piles({ view }: { view: PlayerView }) {
           Draw pile <b data-testid="draw-count">{view.drawPileSize}</b>
         </span>
       </div>
-      <div className="flex flex-col items-center gap-1">
+      <div className="flex w-16 shrink-0 flex-col items-center gap-1 whitespace-nowrap">
         <span data-anchor="discard" className="block">
           {view.discardTop ? (
             <PlayingCard card={view.discardTop} />
@@ -43,17 +45,20 @@ export function Piles({ view }: { view: PlayerView }) {
           {view.discardTop ? cardText(view.discardTop) : "empty"}
         </span>
       </div>
-      {view.heldCard && view.currentPlayerId === view.viewerId && (
-        <div className="flex flex-col items-center gap-1">
-          <span
-            data-anchor={heldAnchor(view.viewerId)}
-            className="block rotate-6 rounded-lg ring-4 ring-gold-400"
-          >
-            <PlayingCard card={view.heldCard.card} />
-          </span>
-          <span className="text-xs font-bold text-gold-300">In your hand</span>
-        </div>
-      )}
+      {/* Always there, empty until a card is held. */}
+      <div className="flex w-(--card-w) shrink-0 flex-col items-center gap-1">
+        {view.heldCard && view.currentPlayerId === view.viewerId && (
+          <>
+            <span
+              data-anchor={heldAnchor(view.viewerId)}
+              className="block rotate-6 rounded-lg ring-4 ring-gold-400"
+            >
+              <PlayingCard card={view.heldCard.card} />
+            </span>
+            <span className="text-xs font-bold whitespace-nowrap text-gold-300">In hand</span>
+          </>
+        )}
+      </div>
     </div>
   );
 }

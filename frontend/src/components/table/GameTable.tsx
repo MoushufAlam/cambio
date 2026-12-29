@@ -140,27 +140,35 @@ export function GameTable({
               <h2 id={roundId} className="font-display text-base font-semibold text-gold-300">
                 Round {view.round}
               </h2>
-              <p role="status" className="text-sm font-bold leading-snug">
-                {prompt(view, me, game.names, kingPick)}
-                {secondsLeft !== null && !view.stackWindow && view.phase !== "ROUND_OVER" && (
-                  <span
-                    data-testid="wait-seconds"
-                    className="ml-2 rounded-full bg-black/30 px-3 py-0.5"
-                  >
-                    {secondsLeft} s
-                  </span>
-                )}
+              <p
+                role="status"
+                className="grid h-20 place-content-center @min-[60rem]:h-12 text-sm font-bold leading-snug"
+              >
+                <span>
+                  {prompt(view, me, game.names, kingPick)}
+                  {secondsLeft !== null && !view.stackWindow && view.phase !== "ROUND_OVER" && (
+                    <span
+                      data-testid="wait-seconds"
+                      className="ml-2 rounded-full bg-black/30 px-3 py-0.5"
+                    >
+                      {secondsLeft} s
+                    </span>
+                  )}
+                </span>
               </p>
-              {view.stackWindow && secondsLeft !== null && game.waitEndsAtEpochMs && (
-                <TimeRing
-                  key={view.stackWindow.id}
-                  msLeft={game.waitEndsAtEpochMs - now}
-                  seconds={secondsLeft}
-                  look={!view.stackWindow.stackable}
-                />
-              )}
               <Piles view={view} />
-              <ActionBar view={view} onSend={(type) => onCommand(type)} />
+              {/* The ring and the buttons take turns in a box that keeps its height, so nothing jumps. */}
+              <div className="flex h-24 flex-col items-center justify-center">
+                {view.stackWindow && secondsLeft !== null && game.waitEndsAtEpochMs && (
+                  <TimeRing
+                    key={view.stackWindow.id}
+                    msLeft={game.waitEndsAtEpochMs - now}
+                    seconds={secondsLeft}
+                    look={!view.stackWindow.stackable}
+                  />
+                )}
+                <ActionBar view={view} onSend={(type) => onCommand(type)} />
+              </div>
             </section>
           </div>
 

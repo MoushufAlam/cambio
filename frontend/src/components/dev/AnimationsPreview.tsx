@@ -38,6 +38,8 @@ export function AnimationsPreview() {
   const [latest, setLatest] = useState<GameEvent[]>([]);
   const [round, setRound] = useState(1);
   const [peek, setPeek] = useState(false);
+  // A penalty card after "Wrong stack", to see that the hand does not move to make room for it.
+  const [penalty, setPenalty] = useState(false);
   // A made-up stack time, to see its ring run out.
   const [stackUntil, setStackUntil] = useState<number | null>(null);
   // Who has a card in hand on the made-up table: after Draw or Take discard, until Swap or Throw.
@@ -69,14 +71,20 @@ export function AnimationsPreview() {
         playerId: `p_${i}`,
         left: false,
         away: false,
-        slots: [1, 2, 3, 4, 5].map((slot) => ({ slot, state: "FACE_DOWN" as const })),
+        slots: (penalty && i === 0 ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5]).map((slot) => ({
+          slot,
+          state: "FACE_DOWN" as const,
+        })),
       })),
       scores: NAMES.map((_, i) => ({
         playerId: `p_${i}`,
         cumulativeScore: ended ? [21, 9, 34, 17][i] : 0,
       })),
       stackWindow: stackUntil ? { id: stackUntil, rank: "SEVEN", stackable: true } : null,
-      pendingPower: null,
+      // With a power waiting, stack time has its longest message.
+      pendingPower: stackUntil
+        ? { rank: "QUEEN", playerId: "p_0", viewedPlayerId: null, viewedSlot: -1 }
+        : null,
       heldCard: holder === "p_0" ? { card: CARD, fromDiscard: false } : null,
       reveals: [],
       lastRound: ended
@@ -106,7 +114,17 @@ export function AnimationsPreview() {
               winner: rank === 0,
             }))
           : null,
-      allowedActions: [],
+      // The buttons a real player would see at this moment, so the layout can be judged.
+      allowedActions:
+        ended || peek
+          ? []
+          : stackUntil
+            ? ["STACK"]
+            : holder === "p_0"
+              ? ["DISCARD"]
+              : holder
+                ? []
+                : ["DRAW_DECK", "TAKE_DISCARD", "CALL_CAMBIO", "SKIP_TURN"],
     },
     names: Object.fromEntries(NAMES.map((name, i) => [`p_${i}`, name])),
     waitEndsAtEpochMs: stackUntil,
@@ -117,7 +135,7 @@ export function AnimationsPreview() {
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col items-center gap-3 px-4 py-3">
-      <div className="fixed top-3 right-3 z-50 flex items-center gap-2">
+      <div className="relative z-50 flex items-center gap-2 self-end">
         <SoundButton />
         <LookPicker />
       </div>
@@ -174,6 +192,7 @@ export function AnimationsPreview() {
               setPeek(false);
               setHolder(label === "Draw" ? "p_0" : label === "Take discard" ? "p_2" : null);
               const fresh = batch.map((e) => ({ ...e }));
+              setPenalty(label === "Wrong stack");
               setLatest(fresh);
               setEvents((old) => [...old, ...fresh].slice(-60));
             }}
