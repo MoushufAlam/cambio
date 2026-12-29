@@ -731,3 +731,15 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Counts: unit 159, browser 58, failed 0
 - Result: PASS
 - NOT RUN: backend (unchanged)
+
+## T-0053
+
+- Date/time: 2026-12-29
+- Step / phase: logo ideas, second batch (dev page only) / Phase 3
+- Type: screenshot, lint, typecheck, build
+- Tester: CLAUDE
+- Commit: working tree on step/3.7-logo-2, from c047fbe
+- Command(s) run: `npm run lint`, `npm run typecheck`, `npm run build`, screenshots of /dev/logos
+- Result: PASS
+- NOT RUN: unit and browser tests (only the dev-only logo sheet changed)
+
