@@ -54,7 +54,7 @@ export function SeatRow({
       data-anchor={handAnchor(seat.playerId)}
       data-turn={onTurn || undefined}
       style={{ "--col": place.column, "--row": place.row } as React.CSSProperties}
-      className={`seat relative max-w-full min-w-0 self-center justify-self-center rounded-2xl px-2 py-1 ${isMe ? "[--card-w:3.25rem]" : "[--card-w:2.5rem]"} ${onTurn ? "bg-black/25 ring-2 ring-gold-400" : ""} ${seat.left ? "opacity-50" : ""}`}
+      className={`seat relative max-w-full min-w-0 self-center justify-self-center rounded-2xl px-2 py-1 ${isMe ? "[--card-w:3.25rem]" : "[--card-w:2.5rem]"} ${seat.left ? "opacity-50" : ""}`}
     >
       <EmoteBubble shown={emote} />
       {holding && (
@@ -66,7 +66,10 @@ export function SeatRow({
           {view.heldCard && <span className="sr-only">{cardText(view.heldCard.card)}</span>}
         </span>
       )}
-      <p className="mb-1 flex max-w-full items-center whitespace-nowrap justify-center gap-2 text-sm font-bold">
+      {/* Whose turn it is shows on the name only: penalty cards can make a hand wider than its seat. */}
+      <p
+        className={`nameplate relative mx-auto mb-1 flex w-fit max-w-full items-center justify-center gap-2 rounded-full pr-3 pl-0.5 text-sm font-bold whitespace-nowrap ${onTurn ? "bg-gold-400 text-ink" : ""}`}
+      >
         {/* Drawn by CSS from the attribute, so the badge is decoration and not part of the text. */}
         <span
           aria-hidden="true"

@@ -55,7 +55,13 @@ export function ChatPanel({ me }: { me: string }) {
                 <b className={m.playerId === me ? "text-gold-300" : ""}>
                   <bdi>{m.name}</bdi>:
                 </b>{" "}
-                <bdi>{m.text}</bdi>
+                {m.emote ? (
+                  <span role="img" aria-label={EMOTES[m.emote].label} className="text-xl">
+                    {EMOTES[m.emote].picture}
+                  </span>
+                ) : (
+                  <bdi>{m.text}</bdi>
+                )}
               </li>
             ))}
           </ul>

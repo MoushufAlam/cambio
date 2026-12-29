@@ -76,8 +76,17 @@ test("R-CHAT-01 R-CHAT-02 an emote floats over the sender's seat, long text is b
   // In the waiting room the emote sits on Ravi's chair, not Asha's.
   await ravi.getByRole("button", { name: "Send emote: Clapping" }).click();
   const chairs = asha.getByRole("list", { name: "Players" }).getByRole("listitem");
-  await expect(chairs.filter({ hasText: "Ravi" }).getByRole("img", { name: "Clapping" })).toBeVisible();
-  await expect(chairs.filter({ hasText: "Asha" }).getByRole("img", { name: "Clapping" })).toHaveCount(0);
+  await expect(
+    chairs.filter({ hasText: "Ravi" }).getByRole("img", { name: "Clapping" }),
+  ).toBeVisible();
+  await expect(
+    chairs.filter({ hasText: "Asha" }).getByRole("img", { name: "Clapping" }),
+  ).toHaveCount(0);
+  // The sender sees it too: in the chat and on their own chair.
+  await expect(messages(ravi).getByRole("img", { name: "Clapping" })).toBeVisible();
+  await expect(
+    ravi.getByRole("list", { name: "Players" }).getByRole("img", { name: "Clapping" }),
+  ).toBeVisible();
 
   await asha.getByRole("button", { name: "Start game" }).click();
   await expect(ravi.locator(".table-grid .seat")).toHaveCount(2);

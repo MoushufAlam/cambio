@@ -106,7 +106,7 @@ describe("chat panel", () => {
     expect(screen.getByText("Too long: 201 of 200.")).toBeTruthy();
   });
 
-  it("R-CHAT-01 an emote is kept for a moment and is not a message", () => {
+  it("R-CHAT-01 an emote floats for a moment and stays in the chat", () => {
     vi.useFakeTimers();
     const { store, socket } = setup();
     open();
@@ -118,6 +118,6 @@ describe("chat panel", () => {
     act(() => void vi.advanceTimersByTime(EMOTE_MS));
 
     expect(store.getState().chat.emotes).toEqual({});
-    expect(store.getState().chat.messages).toEqual([]);
+    expect(screen.getByRole("list", { name: "Messages" }).textContent).toContain("Ravi: 🔥");
   });
 });

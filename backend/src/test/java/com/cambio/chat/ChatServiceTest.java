@@ -2,6 +2,7 @@ package com.cambio.chat;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -66,7 +67,8 @@ class ChatServiceTest {
 		});
 		ChatEntry emote = chat.post(asha.code(), asha.playerId(), new ChatRequest("e", null, ChatRequest.Emote.FIRE));
 		assertThat(emote.emote()).isEqualTo(ChatRequest.Emote.FIRE);
-		assertThat(chat.history(asha.code()).messages()).extracting(ChatEntry::text).containsExactly("hello");
+		assertThat(chat.history(asha.code()).messages()).extracting(ChatEntry::text, ChatEntry::emote)
+				.containsExactly(tuple("hello", null), tuple(null, ChatRequest.Emote.FIRE));
 	}
 
 	@Test
