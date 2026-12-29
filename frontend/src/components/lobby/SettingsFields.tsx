@@ -61,48 +61,50 @@ export function SettingsFields({ values, onChange, disabled = false, expanded = 
           </select>
         </Field>
       </div>
-      <fieldset className="rounded-xl bg-black/20 px-3 py-2">
-        <legend className="float-left mb-1 w-full font-bold text-cream-200">
-          Timers, in seconds
-        </legend>
-        <div className="clear-left grid gap-3 sm:grid-cols-2">
-          {TIMERS.map((t) => (
-            <Field
-              key={t.key}
-              label={`${t.label}, seconds (${t.max ? `${t.min} to ${t.max}` : "0 = off"})`}
-            >
-              <input
-                className={inputClass}
-                type="number"
-                min={t.min}
-                max={t.max}
-                disabled={disabled}
-                value={values[t.key]}
-                onChange={(e) => set(t.key, Number(e.target.value))}
-              />
-            </Field>
-          ))}
-        </div>
-        <p className="mt-2 text-sm text-cream/70">
-          Defaults: {TIMERS.map((t) => `${t.label} ${DEFAULT_SETTINGS[t.key]}`).join(" · ")}
-        </p>
-        {!disabled && (
-          <button
-            type="button"
-            className="mt-2 min-h-11 font-bold underline"
-            onClick={() =>
-              onChange({
-                ...values,
-                ...Object.fromEntries(TIMERS.map((t) => [t.key, DEFAULT_SETTINGS[t.key]])),
-              })
-            }
-          >
-            Use the default timers
-          </button>
-        )}
-      </fieldset>
       <details open={expanded || undefined} className="rounded-xl bg-black/20 px-3 py-2">
-        <summary className="cursor-pointer font-bold text-cream-200">More settings</summary>
+        <summary className="cursor-pointer font-bold text-cream-200">
+          Timers and more settings
+        </summary>
+        <fieldset className="rounded-xl bg-black/20 px-3 py-2">
+          <legend className="float-left mb-1 w-full font-bold text-cream-200">
+            Timers, in seconds
+          </legend>
+          <div className="clear-left grid gap-3 sm:grid-cols-2">
+            {TIMERS.map((t) => (
+              <Field
+                key={t.key}
+                label={`${t.label}, seconds (${t.max ? `${t.min} to ${t.max}` : "0 = off"})`}
+              >
+                <input
+                  className={inputClass}
+                  type="number"
+                  min={t.min}
+                  max={t.max}
+                  disabled={disabled}
+                  value={values[t.key]}
+                  onChange={(e) => set(t.key, Number(e.target.value))}
+                />
+              </Field>
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-cream/70">
+            Defaults: {TIMERS.map((t) => `${t.label} ${DEFAULT_SETTINGS[t.key]}`).join(" · ")}
+          </p>
+          {!disabled && (
+            <button
+              type="button"
+              className="mt-2 min-h-11 font-bold underline"
+              onClick={() =>
+                onChange({
+                  ...values,
+                  ...Object.fromEntries(TIMERS.map((t) => [t.key, DEFAULT_SETTINGS[t.key]])),
+                })
+              }
+            >
+              Use the default timers
+            </button>
+          )}
+        </fieldset>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Field label="Full circles before Cambio may be called">
             <select

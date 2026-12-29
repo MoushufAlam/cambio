@@ -718,3 +718,16 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Counts: unit 159, browser 58, failed 0
 - Result: PASS
 - NOT RUN: listening to the new tunes; backend (unchanged). Third podium step height changed after the run.
+
+## T-0052
+
+- Date/time: 2026-12-29
+- Step / phase: logo / Phase 3
+- Type: UNIT, E2E, screenshot
+- Tester: CLAUDE
+- Commit: working tree on step/3.7-logo, from 1e07f4d
+- Environment: Windows 11, frontend against the dev backend on 8090
+- Command(s) run: `npm run lint`, `npm run typecheck`, `npx vitest run`, `npx playwright test`
+- Counts: unit 159, browser 58, failed 0
+- Result: PASS
+- NOT RUN: backend (unchanged)

@@ -533,3 +533,22 @@ body {
   outline: 3px solid var(--color-gold-300);
   outline-offset: 2px;
 }
+
+/* The logo: the gold badge that shouts at the end of a round. */
+.logo-badge {
+  display: inline-block;
+  rotate: -3deg;
+  border: 0.1em solid var(--color-ink);
+  border-radius: 0.5em;
+  background: var(--color-gold-400);
+  box-shadow: 0 0.12em 0 rgb(0 0 0 / 0.45);
+  color: var(--color-ink);
+  padding: 0.05em 0.55em;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.logo-badge span::after {
+  content: "!";
+}
