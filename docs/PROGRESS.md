@@ -5,7 +5,7 @@ Claude Code: update this file at the end of every session. It is how the project
 ## Current position
 
 - **Phase:** 2 (Multiplayer) in progress. Phase 1 is DONE and tagged v0.1-engine. Phase 0 still open: 0.5, 0.6, 0.8.
-- **Step:** 4.2 reconnect: refresh and reconnect in every phase tested (T-0061). Waiting on the owner: should a second tab replace the first (spec of 4.2; changes a passing test)? Owner checks of 4.1 and 3.7 still open.
+- **Step:** 4.3 anti-peek built (T-0062), owner check left. 4.2 still waits on one answer: should a second tab replace the first? Owner checks of 4.1 and 3.7 open.
 - **Phase file to read:** `docs/plan/PHASE_4_RELEASE.md`
 - **Overall status:** IN PROGRESS
 - **Last updated:** 2026-12-30 by Claude Code
@@ -18,7 +18,7 @@ Claude Code: update this file at the end of every session. It is how the project
 **Recommended model:** opusplan.
 
 ```
-Answer on the second tab: <yes, the new tab takes over / no, keep both>. Then finish step 4.2.
+I checked hiding and sounds: <your notes>. Second tab: <new tab takes over / keep both>. Then start step 4.4.
 ```
 
 Still to do with the owner: 0.5 (permissions), 0.6 (orientation check), 0.8 (phase 0 exit).
@@ -81,7 +81,7 @@ Status values: TODO, PLANNING, BUILDING, TESTING, BLOCKED, DONE.
 | 3.8 | Phase 3 exit | TODO | | | |
 | 4.1 | Chat and emotes | TESTING | Claude (automated); owner check left | 2026-12-30 | T-0059, D-080 |
 | 4.2 | Reconnect and disconnect handling | BUILDING | Claude (automated) | 2026-12-30 | T-0061 |
-| 4.3 | Anti-peek measures | TODO | | | |
+| 4.3 | Anti-peek measures | TESTING | Claude (automated); owner check left | 2026-12-30 | T-0062, D-082 |
 | 4.4 | Leak audit | TODO | | | |
 | 4.5 | Hardening | TODO | | | |
 | 4.6 | Bot soak test | TODO | | | |

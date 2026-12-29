@@ -8,14 +8,17 @@ import { Panel } from "@/components/common/Panel";
 import { useLook } from "@/hooks/useLook";
 import { devPagesEnabled } from "@/components/dev/enabled";
 import { useNow } from "@/hooks/useNow";
+import { useScreenGuard } from "@/hooks/useScreenGuard";
 import { cardText } from "@/lib/cards";
 import { TABLES } from "@/lib/look";
 import { seatPlaces } from "@/lib/seats";
 import { useTableSounds } from "@/sound/useTableSounds";
+import { useTickSound } from "@/sound/useTickSound";
 import { prompt, type SlotAction } from "@/lib/slotActions";
 import type { CommandPayload, CommandType, GameEvent, GameViewMessage } from "@/types/game";
 import { ActionBar } from "./ActionBar";
 import { EventLog } from "./EventLog";
+import { LeftNotice } from "./LeftNotice";
 import { Piles } from "./Piles";
 import { Results } from "./Results";
 import { ResultsScreen } from "./ResultsScreen";
@@ -73,6 +76,9 @@ export function GameTable({
   const secondsLeft = game.waitEndsAtEpochMs
     ? Math.max(0, Math.ceil((game.waitEndsAtEpochMs - now) / 1000))
     : null;
+  useTickSound(view, me, secondsLeft);
+  useScreenGuard(live.length > 0, () => onCommand("SCREEN_LEFT"));
+  const urgent = secondsLeft !== null && secondsLeft <= 10;
 
   function act(action: SlotAction) {
     if (action.kind === "pick") {
@@ -103,6 +109,7 @@ export function GameTable({
   return (
     <div ref={root} className="relative flex w-full flex-col">
       <FlightLayer flights={flights} movement={look.movement} onDone={done} />
+      <LeftNotice news={game.events} name={name} />
       {banner && (
         <p role="alert" className={`banner ${banner.about === "out" ? "banner-out" : ""}`}>
           {banner.about === "out"
@@ -125,6 +132,8 @@ export function GameTable({
       <div className="@container flex w-full flex-col gap-4">
         <div
           className="table-grid table-top"
+          // No menu on the cards: nothing to "save image" or inspect with one click.
+          onContextMenu={(e) => e.preventDefault()}
           data-pattern={felt.pattern}
           style={
             {
@@ -154,7 +163,8 @@ export function GameTable({
                   {secondsLeft !== null && !view.stackWindow && view.phase !== "ROUND_OVER" && (
                     <span
                       data-testid="wait-seconds"
-                      className="ml-2 rounded-full bg-black/30 px-3 py-0.5"
+                      data-urgent={urgent || undefined}
+                      className="countdown ml-2"
                     >
                       {secondsLeft} s
                     </span>

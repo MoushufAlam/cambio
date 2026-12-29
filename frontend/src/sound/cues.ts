@@ -20,7 +20,9 @@ export type SoundName =
   | "out"
   | "round"
   | "win"
-  | "skip";
+  | "skip"
+  | "tick"
+  | "hurry";
 
 export interface Cue {
   name: SoundName;

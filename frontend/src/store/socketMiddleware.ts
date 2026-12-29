@@ -12,7 +12,7 @@ import {
   textSubmitted,
 } from "./chatSlice";
 import { connectionReset, refused, statusChanged, statusReset } from "./connectionSlice";
-import { commandRefused, gameEventsReceived, viewReceived } from "./gameSlice";
+import { commandRefused, gameEventsReceived, revealsHidden, viewReceived } from "./gameSlice";
 import type { RootState } from "./rootReducer";
 import { roomInfoReceived } from "./roomSlice";
 
@@ -107,6 +107,7 @@ export function createSocketMiddleware(factory: SocketFactory): Middleware<objec
       }
       if (commandSent.match(action)) {
         socket?.send(action.payload.type, action.payload.payload);
+        if (action.payload.type === "SCREEN_LEFT") store.dispatch(revealsHidden());
         return next(action);
       }
       if (chatSent.match(action)) {

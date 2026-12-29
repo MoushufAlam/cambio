@@ -856,3 +856,15 @@ First browser run had 1 failure: the new name plate's padding put my hand 2 px b
 - Counts: backend 356 passed; browser full run 65 passed and 1 failed, then the 2 reload tests rerun: 2 passed
 
 Failures on the way were mistakes in the new tests (message counter, Cambio before a full turn each, an extra time-up) and one run against a server jar rebuilt while running. No application code changed. NOT RUN: Wi-Fi off and lid closed (owner).
+
+## T-0062
+
+- Date/time: 2026-12-30
+- Step / phase: 4.3 / Phase 4 (and owner feedback on the turn plate and clock sound)
+- Type: unit, E2E, screenshot
+- Tester: CLAUDE
+- Commit: working tree on step/4.3-anti-peek, from 5081b8e
+- Environment: Windows 11, Node v26.13.1, headless Chromium, backend on 8090
+- Counts: frontend unit 171, browser 71, failed 0. Backend not changed (356 at T-0061).
+
+Found on the way: a refresh counted as leaving (fixed in useScreenGuard); the new notice was a second "status" region and broke 3 table tests (notice fixed, tests unchanged). Tab switch, blur and PrintScreen are simulated events. NOT RUN: a real tab switch, leaving real full screen, real PrintScreen, an OS screenshot, and listening to the ticks (owner).

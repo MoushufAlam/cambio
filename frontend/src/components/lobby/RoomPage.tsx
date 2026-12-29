@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ChatPanel } from "@/components/chat/ChatPanel";
+import { FullScreenButton } from "@/components/common/FullScreenButton";
 import { Logo } from "@/components/common/Logo";
 import { commandErrorText, errorText } from "@/lib/errorText";
 import { api } from "@/services/api";
@@ -107,6 +108,7 @@ export function RoomPage({ code }: { code: string }) {
           <ConnectionBadge status={status} />
           <SoundButton />
           <LookPicker />
+          <FullScreenButton />
           <LeaveButton
             started={!!info && info.state !== "LOBBY"}
             disabled={leaving}
@@ -205,6 +207,10 @@ export function RoomPage({ code }: { code: string }) {
                     </Panel>
                   </div>
                 )}
+                <p className="max-w-xl text-center text-sm text-cream-200">
+                  Fair play: cards hide if you switch away while one is showing, and the table is
+                  told. A web page cannot stop screenshots or a phone camera, so play kindly.
+                </p>
                 <LockBar room={info} isHost={isHost} token={session?.token ?? ""} />
                 <StartBar
                   isHost={isHost}
