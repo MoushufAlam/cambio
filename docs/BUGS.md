@@ -211,7 +211,7 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 - Suspected area: guess — hand compaction after removal
 - Regression test: StackRulesTest#r_stack_05_wrongStackReturnsCardToSameSlot
 
-## B-0016
+### B-0016 — Turn glow stays a fixed box while penalty cards spill out
 
 - Seen: 2026-12-30, owner, with 11 cards in one hand.
 - What: the glow around the player whose turn it is stayed a fixed box while penalty cards spilled out of it.
