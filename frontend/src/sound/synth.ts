@@ -170,6 +170,15 @@ const VOICES: Record<SoundName, Voice> = {
     [0, 1, 2, 3, 4, 5].forEach((i) => swish(a, o, t + i * 0.06, 0.08, 1800 + i * 250, 0.45)),
   turn: (a, o, t) => notes(a, o, t, [880, 1320], 0.11, 0.3),
   skip: (a, o, t) => tone(a, o, t, 600, 300, 0.14, 0.25),
+  // The clock: a dry wooden click, then a sharper double one.
+  tick: (a, o, t) => {
+    tone(a, o, t, 1250, 900, 0.05, 0.45, "square");
+    swish(a, o, t, 0.03, 4200, 0.3);
+  },
+  hurry: (a, o, t) => {
+    tone(a, o, t, 1800, 1500, 0.07, 0.55, "square");
+    tone(a, o, t + 0.14, 1800, 1500, 0.07, 0.4, "square");
+  },
   cambio: fanfare,
   out: (a, o, t) => notes(a, o, t, [784, 988, 1175, 1568], 0.07, 0.4),
   round: roundTune,

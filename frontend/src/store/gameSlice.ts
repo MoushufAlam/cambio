@@ -48,6 +48,10 @@ const gameSlice = createSlice({
         (r) => r.expiresAtEpochMs > action.payload,
       );
     },
+    /** R-PEEK-04: I looked away, so whatever I was seeing leaves the store at once. */
+    revealsHidden(state) {
+      if (state.view) state.view.view.reveals = [];
+    },
     gameCleared() {
       return initialState;
     },
@@ -60,6 +64,7 @@ export const {
   commandRefused,
   errorDismissed,
   revealsExpired,
+  revealsHidden,
   gameCleared,
 } = gameSlice.actions;
 export default gameSlice.reducer;
