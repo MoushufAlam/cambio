@@ -36,7 +36,8 @@ test("step 3.6 nothing sounds before I touch the page, moves make sound, and mut
   expect(await read(page, "sounds")).toBe(0);
 
   await page.getByRole("button", { name: "Swap", exact: true }).click();
-  await expect.poll(() => read(page, "sounds")).toBeGreaterThan(0);
+  // More than one: the first is the faint noise that keeps the speakers on.
+  await expect.poll(() => read(page, "sounds")).toBeGreaterThan(1);
 
   await page.getByRole("button", { name: "Sound" }).click();
   await expect(page.getByRole("button", { name: "Sound" })).toHaveAttribute(

@@ -1,5 +1,5 @@
 import type { Cue, SoundName } from "./cues";
-import { readSound } from "./settings";
+import { readSound, subscribeSound } from "./settings";
 
 // Every sound is made here from plain tones and noise: no audio files, so nothing to license or download.
 
@@ -137,7 +137,46 @@ const VOICES: Record<SoundName, Voice> = {
 };
 
 let audio: AudioContext | null = null;
+let master: GainNode | null = null;
+let awake: GainNode | null = null;
 const lastPlayed = new Map<SoundName, number>();
+
+/** How far ahead a sound is scheduled, so its start is not cut off. */
+const LEAD = 0.06;
+/** Far too quiet to hear, but not silence: speakers and headsets stay on. */
+const HUM = 0.0002;
+
+const hum = () => (readSound().on && readSound().volume > 0 ? HUM : 0);
+
+/**
+ * Many speakers, Bluetooth ones above all, switch off after a moment of silence and swallow the next short
+ * sound. A faint endless noise keeps them on while sound is wanted.
+ */
+function keepOutputAwake(context: AudioContext) {
+  const buffer = context.createBuffer(1, context.sampleRate, context.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.loop = true;
+  awake = context.createGain();
+  awake.gain.value = hum();
+  source.connect(awake).connect(context.destination);
+  source.start();
+  subscribeSound(() => {
+    if (awake) awake.gain.value = hum();
+  });
+}
+
+function open() {
+  if (audio || typeof window.AudioContext !== "function") return;
+  audio = new window.AudioContext();
+  master = audio.createGain();
+  // Keeps a full chord from crackling.
+  const limiter = audio.createDynamicsCompressor();
+  master.connect(limiter).connect(audio.destination);
+  keepOutputAwake(audio);
+}
 
 /**
  * Browsers allow sound only after the player has touched the page; until then this stays silent and creates
@@ -145,8 +184,8 @@ const lastPlayed = new Map<SoundName, number>();
  */
 export function wakeSoundOnFirstTouch(): () => void {
   const wake = () => {
-    if (!audio && typeof window.AudioContext === "function") audio = new window.AudioContext();
-    void audio?.resume();
+    open();
+    if (audio && audio.state !== "running") void audio.resume();
   };
   window.addEventListener("pointerdown", wake);
   window.addEventListener("keydown", wake);
@@ -156,19 +195,23 @@ export function wakeSoundOnFirstTouch(): () => void {
   };
 }
 
-export function playCues(cues: Cue[]): void {
-  const { on, volume } = readSound();
-  if (!audio || !on || volume === 0 || document.hidden) return;
-  const master = audio.createGain();
-  master.gain.value = volume * 0.6;
-  // Keeps a full chord from crackling.
-  const limiter = audio.createDynamicsCompressor();
-  master.connect(limiter).connect(audio.destination);
+function schedule(context: AudioContext, out: GainNode, cues: Cue[]) {
+  out.gain.value = readSound().volume * 0.6;
   for (const { name, wait } of cues) {
-    const at = audio.currentTime + wait + 0.01;
+    const at = context.currentTime + wait + LEAD;
     // Several tables in one window (the sandbox) hear the same move: play it once.
     if (Math.abs((lastPlayed.get(name) ?? -1) - at) < 0.04) continue;
     lastPlayed.set(name, at);
-    VOICES[name](audio, master, at);
+    VOICES[name](context, out, at);
   }
+}
+
+export function playCues(cues: Cue[]): void {
+  const { on, volume } = readSound();
+  const context = audio;
+  const out = master;
+  if (!context || !out || !on || volume === 0 || document.hidden) return;
+  if (context.state === "running") schedule(context, out, cues);
+  // A paused clock stands still: wait for it, or the sounds pile up on one instant and are lost.
+  else void context.resume().then(() => schedule(context, out, cues));
 }

@@ -690,3 +690,17 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Failures: first run had 1 backend error (wrong slot number in the new test), 3 unit and 1 browser failures (new labels renamed existing ones); fixed, labels kept as before
 - Result: PASS
 - NOT RUN: listening to the new sound (Claude cannot hear)
+
+## T-0050
+
+- Date/time: 2026-12-29
+- Step / phase: B-0012 / Phase 3
+- Type: UNIT, E2E
+- Tester: CLAUDE
+- Commit: working tree on fix/sound-first-go, from 4bdc347
+- Environment: Windows 11, frontend against the dev backend on 8090
+- Command(s) run: `npm run lint`, `npm run typecheck`, `npx vitest run`, `npx playwright test`
+- Rules covered: none (sound)
+- Counts: unit 157, browser 58, failed 0
+- Result: PASS
+- NOT RUN: listening on real speakers or headphones; backend (unchanged)

@@ -87,6 +87,15 @@ Other end states: `WON'T FIX` (with reason and owner agreement), `DUPLICATE` (of
 - Cause: the test keeps about 100 rooms open and "fired the newest timer" to end the peek; sometimes that was another room's disconnect countdown, so the draw was rightly refused (WRONG_PHASE). The server was correct. Why one of the test's sockets dropped is not investigated.
 - Fix: the test fires the 8 second peek timer. 12 of 12 runs and 2 full runs passed afterwards.
 
+### B-0012 — Some sounds are not heard the first time
+- Severity: S3 (sound only)
+- Status: FIX TO BE CONFIRMED by the owner (not reproducible here)
+- Found: 2026-12-29 by the OWNER: some sounds only play when the button is spammed.
+- Checked: in the automated browser every move starts its sound on the first press, so the wiring is right.
+- Likely cause (not proven): the output device sleeps after silence and swallows short sounds. Also possible: sounds scheduled 10 ms ahead or while the audio clock was paused.
+- Regression test: none possible, the fault is in the audio hardware. e2e/sound.spec.ts still covers that moves start sounds.
+- Fix: a faint inaudible noise keeps the device awake while sound is on; sounds are scheduled 60 ms ahead and only once the audio clock runs.
+
 ### B-0011 — A moving card was seen at its new place before it flew there
 - Severity: S3 (looks)
 - Status: FIXED (tests green; owner to confirm)
