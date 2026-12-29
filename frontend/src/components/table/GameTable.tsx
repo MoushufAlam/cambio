@@ -106,6 +106,8 @@ export function GameTable({
       )}
       {view.lastRound && closed !== resultsKey && (
         <ResultsScreen
+          key={resultsKey}
+          announce={game.events.some((e) => e.type === "ROUND_SCORED")}
           fixed={!resultsInPlace}
           view={view}
           names={game.names}

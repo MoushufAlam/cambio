@@ -105,6 +105,45 @@ const fanfare: Voice = (a, o, t) => {
   notes(a, o, hit + 0.12, [1568, 2093, 2637, 3136], 0.07, 0.12);
 };
 
+/** The leaderboard after a round: a short rising phrase and a chord. About 2 seconds. */
+const roundTune: Voice = (a, o, t) => {
+  notes(a, o, t, [523, 659, 784, 659], 0.16, 0.3);
+  const end = t + 0.68;
+  [261.6, 523.3, 659.3, 784].forEach((pitch) => brass(a, o, end, pitch, 0.9, 0.1));
+  tone(a, o, end, 150, 50, 0.3, 0.5, "sine");
+};
+
+/** The end of the game: a march of about 4 seconds with bass, drums and a long last chord. */
+const victoryTune: Voice = (a, o, t) => {
+  const beat = 0.19;
+  // [beats from the start, pitch, beats long]
+  const melody = [
+    [0, 523, 1],
+    [1, 523, 1],
+    [2, 523, 1],
+    [3, 659, 2],
+    [5, 587, 1],
+    [6, 659, 1],
+    [7, 784, 3],
+    [10, 698, 1],
+    [11, 784, 1],
+    [12, 880, 2],
+    [14, 988, 1],
+  ];
+  for (const [at, pitch, long] of melody)
+    brass(a, o, t + at * beat, pitch, long * beat * 0.95, 0.2);
+  [131, 131, 175, 175, 196, 196, 175, 196].forEach((pitch, i) => {
+    brass(a, o, t + i * beat * 2, pitch, beat * 1.4, 0.14);
+    tone(a, o, t + i * beat * 2, 150, 50, 0.18, 0.5, "sine");
+    swish(a, o, t + (i * 2 + 1) * beat, 0.08, 4000, 0.3);
+  });
+  const end = t + 16 * beat;
+  [130.8, 523.3, 659.3, 784, 1046.5].forEach((pitch) => brass(a, o, end, pitch, 1.6, 0.12));
+  tone(a, o, end, 160, 40, 0.5, 0.8, "sine");
+  swish(a, o, end, 1.4, 6500, 0.35);
+  notes(a, o, end + 0.15, [1568, 2093, 2637, 3136, 4186], 0.08, 0.1);
+};
+
 const VOICES: Record<SoundName, Voice> = {
   deal: (a, o, t) => swish(a, o, t, 0.07, 3200, 0.5),
   draw: (a, o, t) => {
@@ -133,7 +172,8 @@ const VOICES: Record<SoundName, Voice> = {
   skip: (a, o, t) => tone(a, o, t, 600, 300, 0.14, 0.25),
   cambio: fanfare,
   out: (a, o, t) => notes(a, o, t, [784, 988, 1175, 1568], 0.07, 0.4),
-  win: (a, o, t) => notes(a, o, t, [523, 523, 659, 784, 659, 784, 1047], 0.13, 0.4),
+  round: roundTune,
+  win: victoryTune,
 };
 
 let audio: AudioContext | null = null;

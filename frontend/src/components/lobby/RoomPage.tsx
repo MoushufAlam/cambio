@@ -175,6 +175,8 @@ export function RoomPage({ code }: { code: string }) {
                 </section>
                 {!started && game?.view.standings && closedGame !== game.view.version && (
                   <ResultsScreen
+                    key={game.view.round}
+                    announce={game.events.some((e) => e.type === "ROUND_SCORED")}
                     fixed
                     view={game.view}
                     names={game.names}

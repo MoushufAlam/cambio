@@ -334,6 +334,151 @@ body {
   }
 }
 
+/* The end of a round: first who ended it (the table stays visible behind), then the leaderboard. */
+.announce-backdrop {
+  background: rgb(6 30 24 / 0.84);
+}
+
+.results-backdrop {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(255 200 61 / 0.22), transparent 55%),
+    var(--color-felt-950);
+}
+
+.caller {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1.7rem;
+  animation: banner-pop 0.5s 0.15s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.badge.podium-face {
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 3px solid var(--color-ink);
+  font-size: 1.1rem;
+}
+
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+.podium-spot {
+  --metal: #e0a06a;
+  --height: 3.2rem;
+  display: flex;
+  width: 7.5rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  animation: rise-up 0.5s 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+.podium-spot[data-place="1"] {
+  --metal: var(--color-gold-400);
+  --height: 5.6rem;
+  animation-delay: 0.75s;
+}
+
+.podium-spot[data-place="2"] {
+  --metal: #cfd8e3;
+  --height: 4.2rem;
+  animation-delay: 0.25s;
+}
+
+.crown {
+  width: 2.2rem;
+  color: var(--color-gold-400);
+}
+
+.podium-name::after {
+  content: attr(data-name);
+  display: block;
+  max-width: 7.5rem;
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podium-step {
+  display: flex;
+  width: 100%;
+  height: var(--height);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--color-ink);
+  border-radius: 0.8rem 0.8rem 0 0;
+  background: var(--metal);
+  color: var(--color-ink);
+  font-family: var(--font-display), system-ui, sans-serif;
+  line-height: 1.1;
+}
+
+.podium-step::before {
+  content: attr(data-rank);
+  font-size: 1.5rem;
+}
+
+.podium-step::after {
+  content: attr(data-points);
+  font-size: 0.8rem;
+}
+
+.score-row {
+  animation: slide-in 0.4s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+
+/* Beside the one who ended the round: was the call right? The sentence below says it in words. */
+.call-right::after,
+.call-wrong::after {
+  border-radius: 999px;
+  padding: 0 0.5rem;
+  color: var(--color-ink);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.call-right::after {
+  content: "called it ✓";
+  background: #2ee6a8;
+}
+
+.call-wrong::after {
+  content: "wrong call ✗";
+  background: #ff8a96;
+}
+
+@keyframes rise-up {
+  from {
+    translate: 0 2rem;
+    opacity: 0;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    translate: -2rem 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caller,
+  .podium-spot,
+  .score-row {
+    animation: none;
+  }
+}
+
 /* A round badge with the player's initials, like a chip at their seat. */
 .badge {
   display: inline-grid;

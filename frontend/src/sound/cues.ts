@@ -1,6 +1,8 @@
 import type { GameEvent, SeatView } from "@/types/game";
 
-// Which sound belongs to which public event, and when. Pure, so it can be tested without a speaker.
+// Which sound belongs to which public event, and when. The tunes for the end of a round and of the game are
+// played by the results screen as it appears.
+// Pure, so it can be tested without a speaker.
 
 export type SoundName =
   | "deal"
@@ -16,6 +18,7 @@ export type SoundName =
   | "turn"
   | "cambio"
   | "out"
+  | "round"
   | "win"
   | "skip";
 
@@ -65,8 +68,6 @@ function cueFor({ type, data }: GameEvent, me: string, seats: SeatView[]): Cue[]
       return data.playerId === me ? [cue("turn", 0.35)] : [];
     case "CAMBIO_CALLED":
       return [cue("cambio")];
-    case "GAME_ENDED":
-      return [cue("win", 1.1)];
     default:
       return [];
   }

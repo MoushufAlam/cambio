@@ -3,6 +3,7 @@ import { Button } from "@/components/common/Button";
 import { avatarColor, initials } from "@/lib/avatar";
 import { cardText } from "@/lib/cards";
 import type { PlayerView } from "@/types/game";
+import { Podium } from "./Podium";
 
 /**
  * The leaderboard (lowest total wins), every hand once a round ends (R-CAMBIO-04) and the final ranking.
@@ -42,6 +43,18 @@ export function Results({
 
   return (
     <div className="flex flex-col gap-4">
+      <Podium
+        places={board.map((s) => ({
+          playerId: s.playerId,
+          name: name(s.playerId),
+          points: s.cumulativeScore,
+          place: 1 + board.filter((o) => o.cumulativeScore < s.cumulativeScore).length,
+          seat: Math.max(
+            0,
+            view.seats.findIndex((x) => x.playerId === s.playerId),
+          ),
+        }))}
+      />
       <table className="w-full border-separate border-spacing-y-1 text-left">
         <caption className="sr-only">Scores</caption>
         <thead>
@@ -61,16 +74,26 @@ export function Results({
           </tr>
         </thead>
         <tbody>
-          {board.map((s) => {
+          {board.map((s, row) => {
             // Equal totals share a place.
             const place = 1 + board.filter((o) => o.cumulativeScore < s.cumulativeScore).length;
             return (
-              <tr key={s.playerId} className={place === 1 ? "leader" : "bg-black/25"}>
+              <tr
+                key={s.playerId}
+                className={`score-row ${place === 1 ? "leader" : "bg-black/25"}`}
+                style={{ animationDelay: `${0.3 + row * 0.12}s` }}
+              >
                 <td className="rounded-l-xl px-2 py-1 text-center font-display text-lg">{place}</td>
                 <td className="py-1">
                   <span className="flex items-center gap-2 font-bold">
                     {badge(s.playerId)}
                     {name(s.playerId)}
+                    {last?.callerId === s.playerId && (
+                      <span
+                        aria-hidden="true"
+                        className={last.callerCorrect ? "call-right" : "call-wrong"}
+                      />
+                    )}
                   </span>
                 </td>
                 {last && (

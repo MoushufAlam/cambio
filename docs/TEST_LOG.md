@@ -704,3 +704,17 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Counts: unit 157, browser 58, failed 0
 - Result: PASS
 - NOT RUN: listening on real speakers or headphones; backend (unchanged)
+
+## T-0051
+
+- Date/time: 2026-12-29
+- Step / phase: 3.5 end of round and game / Phase 3
+- Type: UNIT, E2E, screenshot
+- Tester: CLAUDE
+- Commit: working tree on step/3.5-results, from b4f34a5
+- Environment: Windows 11, frontend against the dev backend on 8090
+- Command(s) run: `npm run lint`, `npm run typecheck`, `npx vitest run`, `npx playwright test`
+- Rules covered: R-CAMBIO-06, R-SCORE-06
+- Counts: unit 159, browser 58, failed 0
+- Result: PASS
+- NOT RUN: listening to the new tunes; backend (unchanged). Third podium step height changed after the run.
