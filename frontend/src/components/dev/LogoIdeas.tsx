@@ -1,626 +1,507 @@
 import type { ReactNode } from "react";
 
-// Logo sketches for the owner to choose from, all drawn here. Nothing in the game uses them.
-// Second batch: the owner liked only the first ones, so every idea grows from the dealt hand or the badge.
+// Logo proposals for the owner to choose from. Nothing in the game uses them.
+// Built the way hit game logos are: chunky letters, stacked outlines around the whole word, depth below,
+// a shine on top, and one letter that belongs to the game.
 
-const INK = "#1d1b19";
+const INK = "#1b1020";
 const CREAM = "#fff7e6";
-const GOLD = "#ffc83d";
-const RUBY = "#d62839";
-const MINT = "#2ee6a8";
-const SKY = "#3b9dff";
-const PINK = "#ff5d8f";
-const PURPLE = "#8b5cf6";
-const NIGHT = "#141b33";
-const CANDY = [RUBY, "#f28c1b", "#139a6b", SKY, PURPLE, PINK];
+const SPADE = "M0-12C6-5 12-1 12 4a6 6 0 0 1-10 4l3 7h-10l3-7a6 6 0 0 1-10-4C-12-1-6-5 0-12z";
 
-const SUITS = {
-  spade: "M0-12C6-5 12-1 12 4a6 6 0 0 1-10 4l3 7h-10l3-7a6 6 0 0 1-10-4C-12-1-6-5 0-12z",
-  heart: "M0 12C-8 5-13 0-13-5a7 7 0 0 1 13-3 7 7 0 0 1 13 3C13 0 8 5 0 12z",
-  diamond: "M0-13 10 0 0 13-10 0z",
-  club: "M0-12a6 6 0 0 1 4 10 6 6 0 1 1-2 9l3 8h-10l3-8a6 6 0 1 1-2-9 6 6 0 0 1 4-10z",
-};
-type SuitName = keyof typeof SUITS;
-const ORDER: SuitName[] = ["spade", "heart", "club", "diamond", "spade", "heart"];
-const suitColour = (suit: SuitName) => (suit === "heart" || suit === "diamond" ? RUBY : INK);
-const LETTERS = [..."CAMBIO"];
-const FONT = { fontFamily: "var(--font-display), system-ui, sans-serif" };
-
-function Text({
-  x = 0,
-  y = 0,
-  size,
-  fill = INK,
-  children,
-  stroke,
-  width,
-}: {
-  x?: number;
-  y?: number;
-  size: number;
-  fill?: string;
-  children: ReactNode;
-  stroke?: string;
-  width?: number;
-}) {
-  return (
-    <text
-      x={x}
-      y={y}
-      textAnchor="middle"
-      fontSize={size}
-      fontWeight={700}
-      fill={fill}
-      style={FONT}
-      stroke={stroke}
-      strokeWidth={width}
-      strokeLinejoin="round"
-      paintOrder="stroke"
-    >
-      {children}
-    </text>
-  );
-}
-
-const Suit = ({
-  suit,
-  x,
-  y,
-  s = 1,
-  fill,
-}: {
-  suit: SuitName;
-  x: number;
-  y: number;
-  s?: number;
-  fill?: string;
-}) => (
-  <path
-    d={SUITS[suit]}
-    transform={`translate(${x} ${y}) scale(${s})`}
-    fill={fill ?? suitColour(suit)}
-  />
-);
-
-const Card = ({
-  w = 38,
-  h = 56,
-  fill = CREAM,
-  edge = INK,
-  children,
-}: {
-  w?: number;
-  h?: number;
-  fill?: string;
-  edge?: string;
-  children?: ReactNode;
-}) => (
-  <>
-    <rect
-      x={-w / 2}
-      y={-h / 2}
-      width={w}
-      height={h}
-      rx={6}
-      fill={fill}
-      stroke={edge}
-      strokeWidth={3}
-    />
-    {children}
-  </>
-);
-
-const Back = ({ fill = SKY }: { fill?: string }) => (
-  <Card fill={fill}>
-    <rect
-      x={-13}
-      y={-22}
-      width={26}
-      height={44}
-      rx={4}
-      fill="none"
-      stroke={CREAM}
-      strokeWidth={2}
-    />
-    <Text y={7} size={20} fill={CREAM}>
-      C
-    </Text>
-  </Card>
-);
-
-/** A card at (x, y), tilted. */
-const At = ({
-  x,
-  y,
-  turn = 0,
-  children,
-}: {
+/** One letter's place: its centre, baseline and tilt. A missing char leaves room for a drawing. */
+interface Spot {
+  char: string;
   x: number;
   y: number;
   turn?: number;
-  children: ReactNode;
-}) => <g transform={`translate(${x} ${y}) rotate(${turn})`}>{children}</g>;
+  size?: number;
+}
 
-/** Cards along one curve, like a hand held out. */
-function Fan({
-  n,
-  top = 56,
-  radius = 200,
-  step = 9.6,
-  card,
+interface Style {
+  font: string;
+  size: number;
+  /** Two or three colours, top to bottom. */
+  fill: string[];
+  /** Outlines from the outside in: colour and how far each reaches beyond the letter. */
+  rings: [string, number][];
+  depth: number;
+  side: string;
+  shine?: boolean;
+}
+
+function Glyph({
+  spot,
+  font,
+  size,
+  fill,
+  stroke,
+  width = 0,
+  dx = 0,
+  dy = 0,
+  clip,
 }: {
-  n: number;
-  top?: number;
-  radius?: number;
-  step?: number;
-  card: (i: number) => ReactNode;
+  spot: Spot;
+  font: string;
+  size: number;
+  fill: string;
+  stroke?: string;
+  width?: number;
+  dx?: number;
+  dy?: number;
+  clip?: string;
 }) {
   return (
+    <g transform={`translate(${spot.x + dx} ${spot.y + dy}) rotate(${spot.turn ?? 0})`}>
+      <text
+        textAnchor="middle"
+        fontSize={spot.size ?? size}
+        fill={fill}
+        stroke={stroke}
+        strokeWidth={width}
+        strokeLinejoin="round"
+        clipPath={clip}
+        style={{ fontFamily: `var(${font})` }}
+      >
+        {spot.char}
+      </text>
+    </g>
+  );
+}
+
+/** The whole word layer by layer, so the outlines merge into one solid shape like a sticker. */
+function Lettering({ id, spots, style }: { id: string; spots: Spot[]; style: Style }) {
+  const { font, size, fill, rings, depth, side, shine = true } = style;
+  const base = { font, size };
+  const steps = Array.from({ length: depth }, (_, i) => depth - i);
+  const outer = rings[0];
+  return (
     <>
-      {Array.from({ length: n }, (_, i) => (
-        <g
-          key={i}
-          transform={`rotate(${(i - (n - 1) / 2) * step} 120 ${top + radius}) translate(120 ${top})`}
-        >
-          {card(i)}
+      <defs>
+        <linearGradient id={`${id}-fill`} x1="0" y1="0" x2="0" y2="1">
+          {fill.map((c, i) => (
+            <stop key={c + i} offset={i / Math.max(1, fill.length - 1)} stopColor={c} />
+          ))}
+        </linearGradient>
+        <clipPath id={`${id}-top`}>
+          <rect x={-200} y={-size} width={400} height={size * 0.6} />
+        </clipPath>
+      </defs>
+      {outer &&
+        steps.map((d) =>
+          spots.map((s, i) => (
+            <Glyph
+              key={`${d}-${i}`}
+              {...base}
+              spot={s}
+              dy={d}
+              dx={d * 0.35}
+              fill={side}
+              stroke={side}
+              width={outer[1] * 2}
+            />
+          )),
+        )}
+      {rings.map(([colour, reach]) =>
+        spots.map((s, i) => (
+          <Glyph
+            key={`${colour}-${i}`}
+            {...base}
+            spot={s}
+            fill={colour}
+            stroke={colour}
+            width={reach * 2}
+          />
+        )),
+      )}
+      {spots.map((s, i) => (
+        <g key={i}>
+          <Glyph {...base} spot={s} fill={`url(#${id}-fill)`} />
+          {shine && (
+            <g opacity={0.35}>
+              <Glyph {...base} spot={s} fill="white" clip={`url(#${id}-top)`} />
+            </g>
+          )}
         </g>
       ))}
     </>
   );
 }
 
-const Letter = ({ i, fill }: { i: number; fill?: string }) => (
-  <>
-    <Text y={4} size={28} fill={fill ?? suitColour(ORDER[i])}>
-      {LETTERS[i]}
-    </Text>
-    <Suit suit={ORDER[i]} x={0} y={18} s={0.45} fill={fill} />
-  </>
-);
-
-/** The gold badge, with its shadow. */
-function Badge({
-  x = 120,
-  y = 68,
-  w = 172,
-  h = 60,
-  turn = -3,
-  fill = GOLD,
-  text = "Cambio!",
-  colour = INK,
+/** A playing card with depth, for standing in for a letter. */
+function Card({
+  x,
+  y,
+  turn = 0,
+  w = 66,
+  h = 94,
+  face = CREAM,
+  children,
 }: {
-  x?: number;
-  y?: number;
+  x: number;
+  y: number;
+  turn?: number;
   w?: number;
   h?: number;
-  turn?: number;
-  fill?: string;
-  text?: string;
-  colour?: string;
+  face?: string;
+  children?: ReactNode;
 }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${turn})`}>
-      <rect x={-w / 2} y={-h / 2 + 6} width={w} height={h} rx={h * 0.3} fill="rgb(0 0 0 / 0.45)" />
-      <rect
-        x={-w / 2}
-        y={-h / 2}
-        width={w}
-        height={h}
-        rx={h * 0.3}
-        fill={fill}
-        stroke={INK}
-        strokeWidth={5}
-      />
-      <Text y={h * 0.22} size={h * 0.66} fill={colour}>
-        {text}
-      </Text>
+      <rect x={-w / 2 - 6} y={-h / 2 + 2} width={w + 12} height={h + 12} rx={14} fill={INK} />
+      <rect x={-w / 2 - 6} y={-h / 2 - 6} width={w + 12} height={h + 12} rx={14} fill={INK} />
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={9} fill={face} />
+      {children}
     </g>
   );
 }
 
-const HAND: [string, ReactNode][] = [
-  [
-    "Hand with suits",
-    <Fan
-      key="h"
-      n={6}
-      card={(i) => (
-        <Card>
-          <Letter i={i} />
-        </Card>
-      )}
-    />,
-  ],
-  [
-    "Candy hand",
-    <Fan
-      key="h"
-      n={6}
-      card={(i) => (
-        <Card fill={CANDY[i]}>
-          <Text y={10} size={30} fill={CREAM}>
-            {LETTERS[i]}
-          </Text>
-        </Card>
-      )}
-    />,
-  ],
-  [
-    "Golden hand",
-    <Fan
-      key="h"
-      n={6}
-      card={(i) => (
-        <Card fill={GOLD}>
-          <Text y={10} size={30}>
-            {LETTERS[i]}
-          </Text>
-        </Card>
-      )}
-    />,
-  ],
-  [
-    "Night hand",
-    <Fan
-      key="h"
-      n={6}
-      card={(i) => (
-        <Card fill={NIGHT} edge={i % 2 ? PINK : MINT}>
-          <Text y={10} size={30} fill={i % 2 ? PINK : MINT}>
-            {LETTERS[i]}
-          </Text>
-        </Card>
-      )}
-    />,
-  ],
-  [
-    "Hand with shout",
-    <g key="h">
-      <Fan
-        n={6}
-        top={38}
-        card={(i) => (
-          <Card w={36} h={52}>
-            <Letter i={i} />
-          </Card>
-        )}
-      />
-      <Badge y={103} w={112} h={34} text="stack it!" />
-    </g>,
-  ],
-  [
-    "One card swapping",
-    <g key="h">
-      {LETTERS.map((_, i) => (
-        <At key={i} x={25 + i * 38} y={i === 3 ? 42 : 76} turn={i === 3 ? 14 : 0}>
-          <Card w={34} h={52} fill={i === 3 ? GOLD : CREAM}>
-            <Letter i={i} />
-          </Card>
-        </At>
-      ))}
-      <path
-        d="M143 80q16 16 0 30M137 109l6 2 2-7"
-        fill="none"
-        stroke={MINT}
-        strokeWidth={4}
-        strokeLinecap="round"
-      />
-    </g>,
-  ],
-  [
-    "Table hand, two rows",
-    <g key="h">
-      {LETTERS.map((_, i) => (
-        <At key={i} x={76 + (i % 3) * 44} y={i < 3 ? 33 : 96} turn={((i % 3) - 1) * 3}>
-          <Card>
-            <Letter i={i} />
-          </Card>
-        </At>
-      ))}
-    </g>,
-  ],
-  [
-    "Thrown on the table",
-    <g key="h">
-      {LETTERS.map((_, i) => (
-        <At
-          key={i}
-          x={30 + i * 36}
-          y={[70, 56, 76, 58, 74, 62][i]}
-          turn={[-16, 10, -5, 14, -11, 8][i]}
-        >
-          <Card w={38}>
-            <Letter i={i} />
-          </Card>
-        </At>
-      ))}
-    </g>,
-  ],
-  [
-    "Hand with a hidden one",
-    <Fan
-      key="h"
-      n={7}
-      step={9.2}
-      card={(i) =>
-        i < 6 ? (
-          <Card w={33}>
-            <Letter i={i} />
-          </Card>
-        ) : (
-          <g transform="scale(.87 1)">
-            <Back fill={RUBY} />
-          </g>
-        )
-      }
-    />,
-  ],
-  [
-    "Real card corners",
-    <Fan
-      key="h"
-      n={6}
-      top={66}
-      radius={170}
-      step={11}
-      card={(i) => (
-        <Card w={50} h={78}>
-          <Text x={-13} y={-18} size={24} fill={suitColour(ORDER[i])}>
-            {LETTERS[i]}
-          </Text>
-          <Suit suit={ORDER[i]} x={-13} y={-4} s={0.55} />
-        </Card>
-      )}
-    />,
-  ],
-  [
-    "Word over the hand",
-    <g key="h">
-      <Fan n={5} top={36} radius={110} step={19} card={(i) => <Back fill={CANDY[i]} />} />
-      <Text x={120} y={122} size={44} fill={CREAM} stroke={INK} width={8}>
-        CAMBIO
-      </Text>
-    </g>,
-  ],
-  [
-    "Ace to King hand",
-    <Fan
-      key="h"
-      n={6}
-      card={(i) => (
-        <Card>
-          <Text x={-9} y={-14} size={13} fill={suitColour(ORDER[i])}>
-            {["A", "K", "Q", "J", "10", "9"][i]}
-          </Text>
-          <Text y={14} size={27}>
-            {LETTERS[i]}
-          </Text>
-        </Card>
-      )}
-    />,
-  ],
-];
+const row = (chars: string, xs: number[], ys: number[], turns: number[]): Spot[] =>
+  [...chars].map((char, i) => ({ char, x: xs[i], y: ys[i], turn: turns[i] }));
 
-const BADGE: [string, ReactNode][] = [
-  [
-    "Badge on a hand",
-    <g key="b">
-      <Fan
-        n={5}
-        top={32}
-        radius={120}
-        step={17}
-        card={(i) => (
-          <Card>
-            <Suit suit={ORDER[i]} x={0} y={-12} s={0.9} />
-          </Card>
-        )}
-      />
-      <Badge y={96} />
-    </g>,
-  ],
-  [
-    "Two cards behind",
-    <g key="b">
-      <At x={60} y={32} turn={-22}>
-        <Back />
-      </At>
-      <At x={180} y={32} turn={22}>
-        <Back fill={PINK} />
-      </At>
-      <Badge y={88} />
-    </g>,
-  ],
-  [
-    "Crowned badge",
-    <g key="b">
-      <Badge y={80} />
-      <path
-        d="M94 47 88 14l18 15 14-22 14 22 18-15-6 33z"
-        fill={GOLD}
-        stroke={INK}
-        strokeWidth={5}
-        strokeLinejoin="round"
-      />
-    </g>,
-  ],
-  [
-    "Badge with swap arrows",
-    <g key="b">
-      <path
-        d="M62 24q58-30 116 0M168 9l12 16-20 4"
-        fill="none"
-        stroke={MINT}
-        strokeWidth={7}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M178 112q-58 30-116 0M72 127l-12-16 20-4"
-        fill="none"
-        stroke={CREAM}
-        strokeWidth={7}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <Badge y={68} w={166} />
-    </g>,
-  ],
-  [
-    "Double-layer sticker",
-    <g key="b">
-      <Badge y={74} w={184} h={66} turn={5} fill={RUBY} text="" />
-      <Badge y={66} w={176} h={62} turn={-4} />
-    </g>,
-  ],
-  [
-    "Badge with suits",
-    <g key="b">
-      <Badge />
-      <Suit suit="spade" x={32} y={24} s={1.3} fill={CREAM} />
-      <Suit suit="heart" x={208} y={24} s={1.2} />
-      <Suit suit="diamond" x={34} y={110} s={1.1} />
-      <Suit suit="club" x={206} y={110} s={1.2} fill={CREAM} />
-    </g>,
-  ],
-  [
-    "Sunburst badge",
-    <g key="b">
-      {Array.from({ length: 12 }, (_, i) => (
-        <path
-          key={i}
-          d="M0 0-9-64H9z"
-          transform={`translate(120 66) rotate(${i * 30})`}
-          fill={GOLD}
-          opacity={0.35}
+const BACKDROP = ["#f0527a", "#ffb703", "#06c28a", "#3a9bff", "#8b5cf6"];
+
+const LOGOS: { name: string; like: string; ground: string; art: ReactNode }[] = [
+  {
+    name: "Ace in the word",
+    like: "Balatro: a real card is one of the letters",
+    ground: "#0d3b33",
+    art: (
+      <>
+        <Lettering
+          id="a"
+          spots={[
+            { char: "C", x: 82, y: 148, turn: -6 },
+            { char: "M", x: 226, y: 146 },
+            { char: "B", x: 308, y: 146, turn: 2 },
+            { char: "I", x: 362, y: 148, turn: -2 },
+            { char: "O", x: 424, y: 148, turn: 6 },
+          ]}
+          style={{
+            font: "--logo-lilita",
+            size: 108,
+            fill: ["#fffdf5", "#ffe2a8"],
+            rings: [
+              [INK, 11],
+              ["#d62839", 6],
+            ],
+            depth: 10,
+            side: INK,
+          }}
         />
-      ))}
-      <Badge />
-    </g>,
-  ],
-  [
-    "Peeking over",
-    <g key="b">
-      <circle cx={104} cy={38} r={14} fill={CREAM} stroke={INK} strokeWidth={4} />
-      <circle cx={136} cy={38} r={14} fill={CREAM} stroke={INK} strokeWidth={4} />
-      <circle cx={108} cy={35} r={6} fill={INK} />
-      <circle cx={140} cy={35} r={6} fill={INK} />
-      <Badge y={78} turn={0} />
-      <rect x={62} y={43} width={20} height={14} rx={7} fill={CREAM} stroke={INK} strokeWidth={4} />
-      <rect
-        x={158}
-        y={43}
-        width={20}
-        height={14}
-        rx={7}
-        fill={CREAM}
-        stroke={INK}
-        strokeWidth={4}
-      />
-    </g>,
-  ],
-  [
-    "Shouting badge",
-    <g key="b">
-      <path
-        d="M82 88 70 122l44-32z"
-        fill={GOLD}
-        stroke={INK}
-        strokeWidth={5}
-        strokeLinejoin="round"
-      />
-      <Badge y={62} w={186} h={68} turn={0} />
-      <rect x={84} y={86} width={26} height={7} fill={GOLD} />
-    </g>,
-  ],
-  [
-    "Slapped by a card",
-    <g key="b">
-      <Badge x={108} y={86} />
-      <At x={204} y={52} turn={24}>
-        <Card>
-          <Suit suit="spade" x={0} y={0} s={1.1} />
+        <Card x={150} y={104} turn={-9}>
+          <text
+            y={20}
+            textAnchor="middle"
+            fontSize={62}
+            fill={INK}
+            style={{ fontFamily: "var(--logo-lilita)" }}
+          >
+            A
+          </text>
+          <path d={SPADE} transform="translate(0 34) scale(.7)" fill={INK} />
+          <path d={SPADE} transform="translate(-22 -33) scale(.55)" fill={INK} />
         </Card>
-      </At>
-      <path
-        d="M184 8l-6-5M178 22l-10-3M180 38h-10"
-        stroke={CREAM}
-        strokeWidth={4}
-        strokeLinecap="round"
+      </>
+    ),
+  },
+  {
+    name: "Bounce",
+    like: "Stumble Guys: fat tilted letters, thick double outline",
+    ground: "#2456c8",
+    art: (
+      <Lettering
+        id="b"
+        spots={row(
+          "CAMBIO",
+          [70, 144, 232, 318, 374, 436],
+          [140, 128, 142, 126, 142, 132],
+          [-10, 7, -4, 8, -7, 10],
+        )}
+        style={{
+          font: "--logo-lucky",
+          size: 112,
+          fill: ["#fff36b", "#ffb21e", "#ff6a1a"],
+          rings: [
+            [INK, 16],
+            [CREAM, 10],
+            [INK, 4],
+          ],
+          depth: 12,
+          side: INK,
+        }}
       />
-    </g>,
-  ],
-  [
-    "Badge of cards",
-    <g key="b">
-      {[..."Cambio!"].map((c, i) => (
-        <At key={i} x={24 + i * 32} y={68 + (i % 2 ? -4 : 4)} turn={i % 2 ? 4 : -4}>
-          <rect x={-15} y={-24} width={30} height={50} rx={7} fill="rgb(0 0 0 / 0.45)" />
-          <Card w={30} h={48} fill={GOLD}>
-            <Text y={9} size={27}>
-              {c}
-            </Text>
-          </Card>
-        </At>
-      ))}
-    </g>,
-  ],
-  [
-    "Round badge",
-    <g key="b">
-      <circle cx={120} cy={71} r={58} fill="rgb(0 0 0 / 0.45)" />
-      <circle cx={120} cy={65} r={58} fill={GOLD} stroke={INK} strokeWidth={5} />
-      <circle
-        cx={120}
-        cy={65}
-        r={47}
-        fill="none"
-        stroke={INK}
-        strokeWidth={2}
-        strokeDasharray="3 5"
-      />
-      <Badge y={66} w={150} h={46} turn={-8} fill={CREAM} />
-    </g>,
-  ],
-];
-
-function Sheet({
-  title,
-  letter,
-  ideas,
-}: {
-  title: string;
-  letter: string;
-  ideas: [string, ReactNode][];
-}) {
-  return (
-    <section aria-label={title}>
-      <h2 className="mt-6 mb-3 font-display text-xl text-gold-300">{title}</h2>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {ideas.map(([name, art], i) => (
-          <li key={name} className="rounded-2xl bg-felt-950 p-3">
-            <svg viewBox="0 0 240 132" className="h-40 w-full" role="img" aria-label={name}>
-              {art}
-            </svg>
-            <p className="text-center font-bold">
-              {letter}
-              {i + 1}. {name}
-            </p>
-          </li>
+    ),
+  },
+  {
+    name: "Arched over the hand",
+    like: "UNO and Pummel Party: big arched name with cards fanned behind",
+    ground: "#7a1630",
+    art: (
+      <>
+        {BACKDROP.map((c, i) => (
+          <g key={c} transform={`rotate(${(i - 2) * 19} 260 230)`}>
+            <Card x={260} y={70} w={60} h={90} face={c}>
+              <rect
+                x={-20}
+                y={-35}
+                width={40}
+                height={70}
+                rx={6}
+                fill="none"
+                stroke={CREAM}
+                strokeWidth={4}
+              />
+            </Card>
+          </g>
         ))}
-      </ul>
-    </section>
-  );
-}
+        <Lettering
+          id="c"
+          spots={row(
+            "CAMBIO",
+            [78, 146, 232, 316, 370, 432],
+            [182, 162, 152, 152, 162, 182],
+            [-13, -8, -2, 3, 9, 14],
+          )}
+          style={{
+            font: "--logo-titan",
+            size: 96,
+            fill: ["#ffffff", "#ffe27a"],
+            rings: [
+              [INK, 14],
+              ["#139a6b", 8],
+              [INK, 2],
+            ],
+            depth: 11,
+            side: INK,
+          }}
+        />
+      </>
+    ),
+  },
+  {
+    name: "The peek",
+    like: "Among Us: one letter is a character",
+    ground: "#241a3d",
+    art: (
+      <>
+        <Lettering
+          id="d"
+          spots={row(
+            "CAMBI",
+            [66, 138, 224, 306, 367],
+            [146, 146, 146, 146, 146],
+            [-4, 3, -2, 3, -3],
+          )}
+          style={{
+            font: "--logo-lilita",
+            size: 108,
+            fill: ["#8dfbd4", "#14b98a"],
+            rings: [
+              [INK, 12],
+              [CREAM, 7],
+              [INK, 3],
+            ],
+            depth: 9,
+            side: INK,
+          }}
+        />
+        <g transform="translate(6 0)">
+          <circle cx={438} cy={115} r={46} fill={INK} />
+          <circle cx={438} cy={109} r={45} fill={INK} />
+          <circle cx={438} cy={109} r={38} fill="#ffc83d" />
+          <ellipse cx={424} cy={100} rx={11} ry={15} fill="white" stroke={INK} strokeWidth={4} />
+          <ellipse cx={451} cy={100} rx={11} ry={15} fill="white" stroke={INK} strokeWidth={4} />
+          <circle cx={429} cy={104} r={6} fill={INK} />
+          <circle cx={456} cy={104} r={6} fill={INK} />
+          <path
+            d="M424 128q15 11 30-2"
+            fill="none"
+            stroke={INK}
+            strokeWidth={5}
+            strokeLinecap="round"
+          />
+        </g>
+      </>
+    ),
+  },
+  {
+    name: "Neon table",
+    like: "Liar's Bar: glowing tubes in a dark room",
+    ground: "#120812",
+    art: (
+      <g style={{ fontFamily: "var(--logo-bungee)" }} fontSize={82} textAnchor="middle">
+        {[
+          ["#ff2e63", 22, 0.35],
+          ["#ff2e63", 11, 1],
+          ["#ffd9e4", 4, 1],
+        ].map(([c, w, o]) => (
+          <g
+            key={`${c}${w}`}
+            fill="none"
+            stroke={c as string}
+            strokeWidth={w as number}
+            opacity={o as number}
+            strokeLinejoin="round"
+            style={w === 22 ? { filter: "blur(9px)" } : undefined}
+          >
+            <text x={260} y={156}>
+              CAMBIO
+            </text>
+            <path d="M70 186H450" strokeLinecap="round" />
+          </g>
+        ))}
+        <path
+          d={SPADE}
+          transform="translate(260 44) scale(1.7)"
+          fill="none"
+          stroke="#37f2c0"
+          strokeWidth={2.4}
+        />
+      </g>
+    ),
+  },
+  {
+    name: "Royal gold",
+    like: "Slay the Spire: warm storybook gold",
+    ground: "#2a1108",
+    art: (
+      <>
+        <path
+          d="M210 62 196 16l34 24 30-34 30 34 34-24-14 46z"
+          fill="#ffc83d"
+          stroke={INK}
+          strokeWidth={9}
+          strokeLinejoin="round"
+        />
+        <Lettering
+          id="f"
+          spots={row(
+            "CAMBIO",
+            [80, 150, 236, 318, 372, 436],
+            [160, 152, 148, 148, 152, 160],
+            [-7, -4, -1, 1, 4, 7],
+          )}
+          style={{
+            font: "--logo-titan",
+            size: 94,
+            fill: ["#fff6c2", "#ffcb3d", "#c9760a"],
+            rings: [
+              [INK, 12],
+              ["#8c1c13", 7],
+              [INK, 2],
+            ],
+            depth: 9,
+            side: "#3d0c06",
+          }}
+        />
+      </>
+    ),
+  },
+  {
+    name: "The swap",
+    like: "Stumble Guys: one huge word, plus the swap the name means",
+    ground: "#0b6e7a",
+    art: (
+      <>
+        <Card x={74} y={58} turn={-16} w={50} h={72} face="#ff5d8f" />
+        <Card x={446} y={58} turn={16} w={50} h={72} face="#ffc83d" />
+        <path
+          d="M120 42q140-52 278-6M386 14l14 22-25 6"
+          fill="none"
+          stroke={CREAM}
+          strokeWidth={10}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M404 196q-140 34-286 0M134 214l-18-18 24-10"
+          fill="none"
+          stroke="#8dfbd4"
+          strokeWidth={10}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <Lettering
+          id="g"
+          spots={row(
+            "CAMBIO",
+            [86, 160, 250, 336, 392, 454],
+            [148, 148, 148, 148, 148, 148],
+            [-3, 2, -2, 2, -2, 3],
+          )}
+          style={{
+            font: "--logo-lucky",
+            size: 116,
+            fill: ["#ffffff", "#bff4ff"],
+            rings: [
+              [INK, 14],
+              ["#ff6a1a", 8],
+              [INK, 2],
+            ],
+            depth: 13,
+            side: INK,
+          }}
+        />
+      </>
+    ),
+  },
+  {
+    name: "Card letters, solid",
+    like: "Balatro and UNO: the letters are cards with real depth",
+    ground: "#14532d",
+    art: (
+      <>
+        {[..."CAMBIO"].map((c, i) => (
+          <g key={c + i} transform={`rotate(${(i - 2.5) * 12} 260 420)`}>
+            <Card x={260} y={104} w={62} h={92} face={BACKDROP[i % 5]}>
+              <rect
+                x={-25}
+                y={-40}
+                width={50}
+                height={80}
+                rx={6}
+                fill="none"
+                stroke={CREAM}
+                strokeWidth={3}
+              />
+              <text
+                y={21}
+                textAnchor="middle"
+                fontSize={60}
+                fill={CREAM}
+                stroke={INK}
+                strokeWidth={8}
+                paintOrder="stroke"
+                strokeLinejoin="round"
+                style={{ fontFamily: "var(--logo-titan)" }}
+              >
+                {c}
+              </text>
+            </Card>
+          </g>
+        ))}
+      </>
+    ),
+  },
+];
 
 export function LogoIdeas() {
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-6">
-      <h1 className="font-display text-2xl">
-        Logo ideas, second round: tell me the codes you like
-      </h1>
-      <Sheet title="From the dealt hand" letter="H" ideas={HAND} />
-      <Sheet title="From the badge" letter="B" ideas={BADGE} />
+    <main className="mx-auto w-full max-w-6xl px-4 py-6">
+      <h1 className="mb-4 font-display text-2xl">Logo proposals: tell me the number</h1>
+      <ul className="grid gap-4 md:grid-cols-2">
+        {LOGOS.map(({ name, like, ground, art }, i) => (
+          <li key={name} className="rounded-2xl p-3" style={{ backgroundColor: ground }}>
+            <svg viewBox="0 0 520 220" className="w-full" role="img" aria-label={name}>
+              {art}
+            </svg>
+            <p className="text-center font-bold">
+              {i + 1}. {name}
+            </p>
+            <p className="text-center text-sm opacity-75">Idea from {like}</p>
+          </li>
+        ))}
+      </ul>
     </main>
   );
 }

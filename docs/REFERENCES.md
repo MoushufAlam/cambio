@@ -111,3 +111,16 @@ For each reference actually studied:
 5. A recommendation per animation (shuffle, deal, flip, draw, swap, discard, reshuffle).
 
 Clone references into `/tmp/refs` (outside the project), never into the repo.
+
+## Logo fonts (dev-only logo sheet, 2026-12-29)
+
+Loaded through next/font from Google Fonts; no font file is in the repo.
+
+| Font | Licence |
+|---|---|
+| Lilita One | SIL Open Font License 1.1 |
+| Luckiest Guy | Apache License 2.0 |
+| Titan One | SIL Open Font License 1.1 |
+| Bungee | SIL Open Font License 1.1 |
+
+Looked at for technique only (nothing copied): the Steam header art of Balatro, UNO, Stumble Guys, Among Us, Liar's Bar, Slay the Spire and Pummel Party.
