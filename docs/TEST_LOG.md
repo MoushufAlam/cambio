@@ -660,3 +660,18 @@ Every test run is recorded here: automated runs by Claude Code and manual runs b
 - Evidence / output location: console output summarised above
 - Bugs raised: none
 - Notes: slot 1 Ace wrongly stacked returned to slot 1; penalty card became slot 6.
+
+## T-0048
+
+- Date/time: 2026-12-29
+- Step / phase: 3.6 / Phase 3
+- Type: UNIT, E2E
+- Tester: CLAUDE
+- Commit: working tree on step/3.6-sound, from c940f56
+- Environment: Windows 11, frontend against the dev backend on 8090
+- Command(s) run: `npm run lint`, `npm run typecheck`, `npx vitest run`, `npx playwright test`
+- Rules covered: R-TURN-09, R-CAMBIO-06, R-STACK-05 (which sound each gets)
+- Counts: unit 157 passed, browser 58 passed, failed 0
+- Failures: none
+- Result: PASS
+- NOT RUN: listening to the sounds (Claude cannot hear); real tablet. Backend not re-run (no backend change).

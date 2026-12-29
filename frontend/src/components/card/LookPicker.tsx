@@ -4,6 +4,8 @@ import { useState } from "react";
 import { MOVEMENTS, type Movement } from "@/animations/timing";
 import { useLook } from "@/hooks/useLook";
 import { CARD_STYLES, saveLook, TABLES, type CardStyle, type TableColour } from "@/lib/look";
+import { saveSound } from "@/sound/settings";
+import { useSound } from "@/sound/SoundButton";
 import { CardFace } from "./art";
 
 const styles = Object.entries(CARD_STYLES) as [CardStyle, string][];
@@ -14,6 +16,7 @@ const styles = Object.entries(CARD_STYLES) as [CardStyle, string][];
  */
 export function LookPicker() {
   const look = useLook();
+  const sound = useSound();
   const [open, setOpen] = useState(false);
   const choice = (picked: boolean) =>
     `flex flex-col items-center gap-1 rounded-xl p-2 text-xs font-bold ${picked ? "bg-gold-400 text-ink" : "bg-black/30 hover:bg-black/50"}`;
@@ -77,6 +80,17 @@ export function LookPicker() {
               </button>
             ))}
           </fieldset>
+          <label className="flex items-center gap-3 font-bold">
+            Sound volume
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round(sound.volume * 100)}
+              onChange={(e) => saveSound({ on: true, volume: Number(e.target.value) / 100 })}
+              className="flex-1"
+            />
+          </label>
           <fieldset className="flex flex-wrap gap-2">
             <legend className="mb-1 font-bold">Table</legend>
             {(Object.keys(TABLES) as TableColour[]).map((id) => (

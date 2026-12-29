@@ -1,0 +1,128 @@
+import type { Cue, SoundName } from "./cues";
+import { readSound } from "./settings";
+
+// Every sound is made here from plain tones and noise: no audio files, so nothing to license or download.
+
+type Voice = (audio: AudioContext, out: AudioNode, at: number) => void;
+
+function tone(
+  audio: AudioContext,
+  out: AudioNode,
+  at: number,
+  from: number,
+  to: number,
+  seconds: number,
+  loud: number,
+  type: OscillatorType = "triangle",
+) {
+  const source = audio.createOscillator();
+  const gain = audio.createGain();
+  source.type = type;
+  source.frequency.setValueAtTime(from, at);
+  source.frequency.exponentialRampToValueAtTime(to, at + seconds);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(loud, at + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + seconds);
+  source.connect(gain).connect(out);
+  source.start(at);
+  source.stop(at + seconds + 0.02);
+}
+
+/** A short hiss through a filter: paper, shuffles and flicks. */
+function swish(
+  audio: AudioContext,
+  out: AudioNode,
+  at: number,
+  seconds: number,
+  pitch: number,
+  loud: number,
+) {
+  const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * seconds), audio.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++)
+    data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 2;
+  const source = audio.createBufferSource();
+  const filter = audio.createBiquadFilter();
+  const gain = audio.createGain();
+  source.buffer = buffer;
+  filter.type = "bandpass";
+  filter.frequency.value = pitch;
+  gain.gain.value = loud;
+  source.connect(filter).connect(gain).connect(out);
+  source.start(at);
+}
+
+const notes = (
+  audio: AudioContext,
+  out: AudioNode,
+  at: number,
+  list: number[],
+  step: number,
+  loud: number,
+) => list.forEach((note, i) => tone(audio, out, at + i * step, note, note, step * 1.8, loud));
+
+const VOICES: Record<SoundName, Voice> = {
+  deal: (a, o, t) => swish(a, o, t, 0.07, 3200, 0.5),
+  draw: (a, o, t) => {
+    swish(a, o, t, 0.16, 2200, 0.55);
+    tone(a, o, t, 320, 520, 0.12, 0.15);
+  },
+  place: (a, o, t) => {
+    tone(a, o, t, 190, 90, 0.11, 0.5, "sine");
+    swish(a, o, t, 0.05, 1500, 0.35);
+  },
+  swap: (a, o, t) => swish(a, o, t, 0.2, 1700, 0.5),
+  stack: (a, o, t) => {
+    tone(a, o, t, 520, 1040, 0.09, 0.45, "square");
+    tone(a, o, t + 0.07, 780, 1560, 0.12, 0.35, "square");
+  },
+  wrong: (a, o, t) => {
+    tone(a, o, t, 220, 110, 0.22, 0.5, "sawtooth");
+    tone(a, o, t + 0.14, 180, 80, 0.3, 0.45, "sawtooth");
+  },
+  penalty: (a, o, t) => tone(a, o, t, 400, 150, 0.28, 0.35),
+  power: (a, o, t) => notes(a, o, t, [523, 659, 988], 0.06, 0.25),
+  look: (a, o, t) => tone(a, o, t, 900, 1500, 0.16, 0.2, "sine"),
+  shuffle: (a, o, t) =>
+    [0, 1, 2, 3, 4, 5].forEach((i) => swish(a, o, t + i * 0.06, 0.08, 1800 + i * 250, 0.45)),
+  turn: (a, o, t) => notes(a, o, t, [880, 1320], 0.11, 0.3),
+  skip: (a, o, t) => tone(a, o, t, 600, 300, 0.14, 0.25),
+  cambio: (a, o, t) => notes(a, o, t, [523, 659, 784, 1047, 1047], 0.11, 0.4),
+  out: (a, o, t) => notes(a, o, t, [784, 988, 1175, 1568], 0.07, 0.4),
+  win: (a, o, t) => notes(a, o, t, [523, 523, 659, 784, 659, 784, 1047], 0.13, 0.4),
+};
+
+let audio: AudioContext | null = null;
+const lastPlayed = new Map<SoundName, number>();
+
+/**
+ * Browsers allow sound only after the player has touched the page; until then this stays silent and creates
+ * nothing. Call it once on any page that may play.
+ */
+export function wakeSoundOnFirstTouch(): () => void {
+  const wake = () => {
+    if (!audio && typeof window.AudioContext === "function") audio = new window.AudioContext();
+    void audio?.resume();
+  };
+  window.addEventListener("pointerdown", wake);
+  window.addEventListener("keydown", wake);
+  return () => {
+    window.removeEventListener("pointerdown", wake);
+    window.removeEventListener("keydown", wake);
+  };
+}
+
+export function playCues(cues: Cue[]): void {
+  const { on, volume } = readSound();
+  if (!audio || !on || volume === 0 || document.hidden) return;
+  const master = audio.createGain();
+  master.gain.value = volume * 0.6;
+  master.connect(audio.destination);
+  for (const { name, wait } of cues) {
+    const at = audio.currentTime + wait + 0.01;
+    // Several tables in one window (the sandbox) hear the same move: play it once.
+    if (Math.abs((lastPlayed.get(name) ?? -1) - at) < 0.04) continue;
+    lastPlayed.set(name, at);
+    VOICES[name](audio, master, at);
+  }
+}

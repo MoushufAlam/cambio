@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import { LookPicker } from "@/components/card/LookPicker";
+import { SoundButton } from "@/sound/SoundButton";
 import { GameTable } from "@/components/table/GameTable";
 import type { GameEvent, GameViewMessage } from "@/types/game";
 
@@ -74,7 +75,8 @@ export function AnimationsPreview() {
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col items-center gap-3 px-4 py-3">
-      <div className="fixed top-3 right-3 z-50">
+      <div className="fixed top-3 right-3 z-50 flex items-center gap-2">
+        <SoundButton />
         <LookPicker />
       </div>
       <div className="flex max-w-3xl flex-wrap justify-center gap-2">

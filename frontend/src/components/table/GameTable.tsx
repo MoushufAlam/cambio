@@ -9,6 +9,7 @@ import { useNow } from "@/hooks/useNow";
 import { cardText } from "@/lib/cards";
 import { TABLES } from "@/lib/look";
 import { seatPlaces } from "@/lib/seats";
+import { useTableSounds } from "@/sound/useTableSounds";
 import { prompt, type SlotAction } from "@/lib/slotActions";
 import type { CommandPayload, CommandType, GameEvent, GameViewMessage } from "@/types/game";
 import { ActionBar } from "./ActionBar";
@@ -43,6 +44,7 @@ export function GameTable({
   resultsInPlace,
 }: Props) {
   const now = useNow(250) + clockOffsetMs;
+  useTableSounds(game.view, game.events, me);
   const [pick, setPick] = useState<number | null>(null);
   // Which round's results the player has closed, to look at the table again.
   const [closed, setClosed] = useState("");

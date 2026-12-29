@@ -14,6 +14,7 @@ import { commandSent, connectRequested, disconnectRequested } from "@/store/sock
 import { ConnectionBadge } from "./ConnectionBadge";
 import { Panel } from "@/components/common/Panel";
 import { LookPicker } from "@/components/card/LookPicker";
+import { SoundButton } from "@/sound/SoundButton";
 import { GameTable } from "@/components/table/GameTable";
 import { Results } from "@/components/table/Results";
 import { ResultsScreen } from "@/components/table/ResultsScreen";
@@ -102,6 +103,7 @@ export function RoomPage({ code }: { code: string }) {
       {stored === "yes" && !refusal && (
         <div className="flex items-center gap-3">
           <ConnectionBadge status={status} />
+          <SoundButton />
           <LookPicker />
           <LeaveButton
             started={!!info && info.state !== "LOBBY"}
