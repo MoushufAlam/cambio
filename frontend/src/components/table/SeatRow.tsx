@@ -2,6 +2,7 @@ import { slotAction, stackAction, type SlotAction } from "@/lib/slotActions";
 import type { PlayerView, RevealView, SeatView } from "@/types/game";
 import { handAnchor, heldAnchor, slotAnchor } from "@/animations/plan";
 import { PlayingCard } from "@/components/card/PlayingCard";
+import { EmoteBubble, type Emotes } from "@/components/chat/EmoteBubble";
 import { avatarColor, initials } from "@/lib/avatar";
 import { cardText } from "@/lib/cards";
 import { handCell, type Place } from "@/lib/seats";
@@ -20,6 +21,7 @@ export function SeatRow({
   onAction,
   pressed,
   onStack,
+  emote,
 }: {
   place: Place;
   /** Seat number in the list, which gives each player their own badge colour. */
@@ -34,6 +36,7 @@ export function SeatRow({
   /** Stack buttons already pressed in this window: one press per slot (B-0004). */
   pressed: ReadonlySet<string>;
   onStack: (stack: NonNullable<ReturnType<typeof stackAction>>) => void;
+  emote?: Emotes[string];
 }) {
   const isMe = seat.playerId === me;
   const out = !seat.left && seat.slots.length > 0 && seat.slots.every((s) => s.state === "EMPTY");
@@ -53,6 +56,7 @@ export function SeatRow({
       style={{ "--col": place.column, "--row": place.row } as React.CSSProperties}
       className={`seat relative max-w-full min-w-0 self-center justify-self-center rounded-2xl px-2 py-1 ${isMe ? "[--card-w:3.25rem]" : "[--card-w:2.5rem]"} ${onTurn ? "bg-black/25 ring-2 ring-gold-400" : ""} ${seat.left ? "opacity-50" : ""}`}
     >
+      <EmoteBubble shown={emote} />
       {holding && (
         <span
           data-anchor={heldAnchor(seat.playerId)}

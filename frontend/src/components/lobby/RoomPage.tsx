@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { ChatPanel } from "@/components/chat/ChatPanel";
 import { Logo } from "@/components/common/Logo";
 import { commandErrorText, errorText } from "@/lib/errorText";
 import { api } from "@/services/api";
@@ -47,6 +48,7 @@ export function RoomPage({ code }: { code: string }) {
   const game = useAppSelector((s) => s.game.view);
   const events = useAppSelector((s) => s.game.events);
   const clockOffsetMs = useAppSelector((s) => s.game.clockOffsetMs);
+  const emotes = useAppSelector((s) => s.chat.emotes);
   const [loadError, setLoadError] = useState("");
   const [leaving, setLeaving] = useState(false);
   const [closedGame, setClosedGame] = useState(0);
@@ -159,6 +161,7 @@ export function RoomPage({ code }: { code: string }) {
                   <PlayersTable
                     room={info}
                     me={me}
+                    emotes={emotes}
                     onMakeHost={isHost ? makeHost : undefined}
                     onRemove={
                       isHost
@@ -218,6 +221,7 @@ export function RoomPage({ code }: { code: string }) {
                 me={me}
                 isHost={isHost}
                 clockOffsetMs={clockOffsetMs}
+                emotes={emotes}
                 onCommand={(type, payload) => dispatch(commandSent({ type, payload }))}
               />
             )}
@@ -273,6 +277,13 @@ export function RoomPage({ code }: { code: string }) {
     <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col items-center gap-6 px-6 py-8">
       {header}
       {body}
+      {/* Room at the end of the page, so the chat button never covers the last thing on it. */}
+      {stored === "yes" && !refusal && session && (
+        <>
+          <div aria-hidden="true" className="h-8 shrink-0" />
+          <ChatPanel me={session.playerId} />
+        </>
+      )}
     </main>
   );
 }

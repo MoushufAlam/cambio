@@ -57,7 +57,11 @@ final class SocketPlayer extends StompSessionHandlerAdapter {
 
 	/** Subscribes to the room's events and returns once the server really delivers them (no sleeping). */
 	SocketPlayer listen(String room, SimpMessagingTemplate server) throws Exception {
-		String topic = "/topic/room/" + room + "/events";
+		return listenTo("/topic/room/" + room + "/events", server);
+	}
+
+	/** The same for any topic. One topic per player. */
+	SocketPlayer listenTo(String topic, SimpMessagingTemplate server) throws Exception {
 		session().subscribe(topic, this);
 		for (int i = 0; i < 250 && !listening.isDone(); i++) {
 			server.convertAndSend(topic, "probe");

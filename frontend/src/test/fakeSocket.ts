@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import type { ChatSay } from "@/types/chat";
 import type { CommandPayload, CommandType } from "@/types/game";
 import type { RoomSocket, SocketCallbacks, SocketFactory } from "@/services/socket";
 
@@ -6,6 +7,7 @@ export interface FakeSocket extends RoomSocket {
   room: { code: string; token: string };
   callbacks: SocketCallbacks;
   sent: { type: CommandType; payload?: CommandPayload }[];
+  said: ChatSay[];
   closed: boolean;
 }
 
@@ -17,6 +19,10 @@ export function fakeSocketFactory() {
       room,
       callbacks,
       sent: [],
+      said: [],
+      say(message) {
+        socket.said.push(message);
+      },
       closed: false,
       send(type, payload) {
         socket.sent.push({ type, payload });

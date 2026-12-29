@@ -1,5 +1,6 @@
 "use client";
 
+import { EmoteBubble, type Emotes } from "@/components/chat/EmoteBubble";
 import { avatarColor, initials } from "@/lib/avatar";
 import { useConfirm } from "@/hooks/useConfirm";
 import { useLook } from "@/hooks/useLook";
@@ -13,10 +14,12 @@ interface Props {
   onRemove?: (playerId: string) => void;
   /** Only given to the host: hands the host role to somebody else (R-ROOM-11). */
   onMakeHost?: (playerId: string) => void;
+  /** Quick emotes floating over seats right now. */
+  emotes?: Emotes;
 }
 
 /** Who is at the table: avatar, name, host and you badges, and whether each person is online right now. */
-export function PlayersTable({ room, me, onRemove, onMakeHost }: Props) {
+export function PlayersTable({ room, me, onRemove, onMakeHost, emotes }: Props) {
   const empty = Math.max(0, room.capacity - room.players.length);
   const felt = TABLES[useLook().table];
   return (
@@ -37,6 +40,7 @@ export function PlayersTable({ room, me, onRemove, onMakeHost }: Props) {
             key={p.playerId}
             player={p}
             seat={i}
+            emote={emotes?.[p.playerId]}
             isMe={p.playerId === me}
             onRemove={onRemove && p.playerId !== me ? () => onRemove(p.playerId) : undefined}
             onMakeHost={onMakeHost && p.playerId !== me ? () => onMakeHost(p.playerId) : undefined}
@@ -60,7 +64,9 @@ function Seat({
   isMe,
   onRemove,
   onMakeHost,
+  emote,
 }: {
+  emote?: Emotes[string];
   player: PlayerInfo;
   seat: number;
   isMe: boolean;
@@ -68,7 +74,8 @@ function Seat({
   onMakeHost?: () => void;
 }) {
   return (
-    <li className="flex w-24 flex-col items-center gap-1 text-center">
+    <li className="relative flex w-24 flex-col items-center gap-1 text-center">
+      <EmoteBubble shown={emote} />
       <span
         aria-hidden="true"
         className="relative grid size-16 place-items-center rounded-full font-display text-2xl font-bold text-ink shadow-card ring-4 ring-cream/80"

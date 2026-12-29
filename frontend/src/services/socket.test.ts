@@ -57,6 +57,9 @@ function callbacks(): Mocks {
     onView: vi.fn<SocketCallbacks["onView"]>(),
     onCommandError: vi.fn<SocketCallbacks["onCommandError"]>(),
     onRefused: vi.fn<SocketCallbacks["onRefused"]>(),
+    onChat: vi.fn<SocketCallbacks["onChat"]>(),
+    onChatHistory: vi.fn<SocketCallbacks["onChatHistory"]>(),
+    onChatError: vi.fn<SocketCallbacks["onChatError"]>(),
   };
 }
 
@@ -108,6 +111,9 @@ describe("room socket", () => {
       "/user/queue/view",
       "/user/queue/errors",
       "/app/room/ABCDE/view",
+      "/topic/room/ABCDE/chat",
+      "/user/queue/chat-errors",
+      "/app/room/ABCDE/chat",
     ]);
   });
 
@@ -115,7 +121,7 @@ describe("room socket", () => {
     const { client } = open();
     client.onConnect();
 
-    expect(client.subscriptions).toHaveLength(8);
+    expect(client.subscriptions).toHaveLength(14);
   });
 
   it("sorts what the server sends: lobby events, game events, my view, my refusals", () => {
@@ -215,5 +221,22 @@ describe("room socket", () => {
     socket.send("START_GAME");
 
     expect(instances[0].published).toHaveLength(0);
+  });
+});
+
+describe("chat over the socket", () => {
+  it("R-CHAT-01 sends to the room's chat address and passes on what comes back", () => {
+    const { cb, socket, client } = open();
+
+    socket.say({ text: "hi" });
+    client.deliver("/topic/room/ABCDE/chat", { id: 1, text: "hi" });
+    client.deliver("/app/room/ABCDE/chat", { messages: [] });
+    client.deliver("/user/queue/chat-errors", { commandId: "1", code: "RATE_LIMITED" });
+
+    expect(client.published[0].destination).toBe("/app/room/ABCDE/chat");
+    expect(JSON.parse(client.published[0].body)).toMatchObject({ text: "hi" });
+    expect(cb.onChat).toHaveBeenCalledWith({ id: 1, text: "hi" });
+    expect(cb.onChatHistory).toHaveBeenCalledWith({ messages: [] });
+    expect(cb.onChatError).toHaveBeenCalledWith({ commandId: "1", code: "RATE_LIMITED" });
   });
 });

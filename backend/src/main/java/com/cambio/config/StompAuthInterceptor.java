@@ -65,11 +65,15 @@ public class StompAuthInterceptor implements ChannelInterceptor {
 		return ("/topic/room/" + player.roomCode() + "/events").equals(destination)
 				|| ("/app/room/" + player.roomCode() + "/view").equals(destination)
 				|| "/user/queue/view".equals(destination)
-				|| "/user/queue/errors".equals(destination);
+				|| "/user/queue/errors".equals(destination)
+				|| ("/topic/room/" + player.roomCode() + "/chat").equals(destination)
+				|| ("/app/room/" + player.roomCode() + "/chat").equals(destination)
+				|| "/user/queue/chat-errors".equals(destination);
 	}
 
 	private static boolean maySend(PlayerPrincipal player, String destination) {
-		return ("/app/room/" + player.roomCode() + "/command").equals(destination);
+		return ("/app/room/" + player.roomCode() + "/command").equals(destination)
+				|| ("/app/room/" + player.roomCode() + "/chat").equals(destination);
 	}
 
 	private static PlayerPrincipal player(StompHeaderAccessor frame) {

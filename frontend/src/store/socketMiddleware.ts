@@ -2,7 +2,15 @@ import { createAction, type Middleware } from "@reduxjs/toolkit";
 import { api } from "@/services/api";
 import { clearSession } from "@/services/session";
 import type { RoomSocket, SocketFactory } from "@/services/socket";
+import type { ChatSay } from "@/types/chat";
 import type { CommandPayload, CommandType } from "@/types/game";
+import {
+  chatHistoryReceived,
+  chatReceived,
+  chatRefused,
+  emoteExpired,
+  textSubmitted,
+} from "./chatSlice";
 import { connectionReset, refused, statusChanged, statusReset } from "./connectionSlice";
 import { commandRefused, gameEventsReceived, viewReceived } from "./gameSlice";
 import type { RootState } from "./rootReducer";
@@ -15,6 +23,11 @@ export const disconnectRequested = createAction("socket/disconnectRequested");
 export const commandSent = createAction<{ type: CommandType; payload?: CommandPayload }>(
   "socket/commandSent",
 );
+
+export const chatSent = createAction<ChatSay>("socket/chatSent");
+
+/** How long a quick emote floats over a seat. */
+export const EMOTE_MS = 3000;
 
 /**
  * The only place that owns the socket (CLAUDE.md section 5). Components dispatch plain actions; messages
@@ -69,6 +82,16 @@ export function createSocketMiddleware(factory: SocketFactory): Middleware<objec
             onGameEvents: live((message) => store.dispatch(gameEventsReceived(message))),
             onView: live((message) => store.dispatch(viewReceived(message))),
             onCommandError: live((error) => store.dispatch(commandRefused(error))),
+            onChat: live((entry) => {
+              const me = store.getState().room.session?.playerId;
+              store.dispatch(chatReceived({ entry, me }));
+              if (entry.emote) {
+                const { playerId, id } = entry;
+                setTimeout(() => store.dispatch(emoteExpired({ playerId, id })), EMOTE_MS);
+              }
+            }),
+            onChatHistory: live((history) => store.dispatch(chatHistoryReceived(history.messages))),
+            onChatError: live((error) => store.dispatch(chatRefused(error.code))),
             onRefused: live((reason) => {
               clearSession(code);
               store.dispatch(refused({ room: code, reason }));
@@ -84,6 +107,11 @@ export function createSocketMiddleware(factory: SocketFactory): Middleware<objec
       }
       if (commandSent.match(action)) {
         socket?.send(action.payload.type, action.payload.payload);
+        return next(action);
+      }
+      if (chatSent.match(action)) {
+        socket?.say(action.payload);
+        if ("text" in action.payload) store.dispatch(textSubmitted());
         return next(action);
       }
       return next(action);

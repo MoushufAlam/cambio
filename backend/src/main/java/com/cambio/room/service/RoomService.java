@@ -281,6 +281,11 @@ public class RoomService {
 
 	// ---------- helpers ----------
 
+	/** Whether the room is still there. Takes no room lock. */
+	public boolean exists(String code) {
+		return rooms.findByCode(normalizeCode(code)).isPresent();
+	}
+
 	/** Room codes are not case sensitive when typed. */
 	public static String normalizeCode(String code) {
 		return code == null ? "" : code.trim().toUpperCase(Locale.ROOT);
